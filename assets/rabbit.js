@@ -268,5 +268,5 @@ ${kit.SKY}
     putFox(-50); putRabbit(xAt(pos)); layout(); label();
     return api;
   }
-  Reward.register('rabbit', { name: 'Konijn en de vos', brand: 'KlimSlim', sub: 'Oefenen en met het konijn naar de finish springen.', create });
+  Reward.register('rabbit', { name: 'Konijn', create });
 })();

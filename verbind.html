@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verbinden</title>
+<title>Verbinden · KlimSlim</title>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
-.beta{font:600 12px var(--ui);background:#ffb020;color:#2a1d00;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
 #empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:34px 20px;cursor:pointer;flex:1;max-height:440px}
 #empty .ph{width:120px;height:120px;border-radius:32px;background:var(--soft);display:grid;place-items:center}
 #empty .ph svg{width:64px;height:64px;color:var(--g1)}
@@ -65,18 +64,30 @@
 #hideLeft{font:500 15px var(--ui);color:var(--muted)}
 #namer{display:none;flex-direction:column;align-items:center;gap:6px;padding:14px;perspective:900px}
 .name.play #namer{display:flex}
-#nameImg{height:min(33svh,320px);max-width:100%;object-fit:contain;display:block;transition:transform .22s ease-in}
-#nameImg.flip{transform:rotateY(90deg)}
+#nameImg{height:min(33svh,320px);width:100%;object-fit:contain;display:block;transition:transform .22s ease-in}
+#nameImg.turn{transform:rotateY(90deg)}
 #nameLeft{font:500 15px var(--ui);color:var(--muted)}
+#guessRow{display:none;margin:-2px 0}.has.setup #guessRow{display:flex}
 #thumbs{display:none;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
 .has.setup #thumbs{display:flex}
 .th{position:relative;flex:none;width:64px;height:64px;border-radius:14px;border:3px solid transparent;background:var(--card) center/cover no-repeat;cursor:pointer;scroll-snap-align:start;box-shadow:0 3px 0 rgba(0,0,0,.08);padding:0}
 .th.on{border-color:#1b6fd8}
 .th b{position:absolute;right:-4px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#1b6fd8;color:#fff;font:600 13px/22px var(--ui);text-align:center;padding:0 5px}
 .th.add{display:grid;box-sizing:border-box;place-items:center;background:var(--soft);color:var(--ink);border:2px dashed var(--line)}
-.th.add svg{width:28px;height:28px}
+.th.add{display:flex;flex-direction:column;gap:1px;font:600 12px var(--ui)}
+.th.add svg{width:26px;height:26px}
+/* a computer has no camera button: the gallery tile opens the file dialog */
+@media (hover:hover) and (pointer:fine){.th.cam{display:none}}
+/* zoom: the photo moves under a canvas that stays put, so lines stay sharp at any zoom */
+#img{transform-origin:0 0}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2}
+.zoom button{min-width:44px;height:44px;border-radius:22px;border:0;padding:0 12px;background:var(--card);color:var(--ink);font:600 22px/1 var(--ui);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.zoom #zAll{display:none;font-size:15px}.zoomed .zoom #zAll{display:block}
+.zoom #zOut{display:none}.zoomed .zoom #zOut{display:block}
 #known,#unknown{display:none}.name.play:not(.won) #known{display:inline-block}.name.setup #unknown.any{display:inline-block}
 #openRow{margin-top:-4px}.has #openRow{display:none}
+/* each game has its own tile on the home page (verbind.html, ?m=name, ?m=hide): no switching here */
+#kind{display:none}
 .small label{border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);font:600 16px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);display:inline-flex;align-items:center}
 .shared #edit{display:none}.saved #saveP{display:none}
 #loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty,.loading #openRow{display:none}
@@ -87,8 +98,9 @@
   #app.has{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:16px;align-content:start}
   #app.has>.bar{grid-column:1/-1}
   #app.has>#thumbs{grid-column:1}
+  #app.has>#guessRow{grid-column:2;grid-row:2;align-self:start}
   #app.has>#stageWrap{grid-column:1}
-  #app.has>#setup{grid-column:2;grid-row:2/5;align-self:start}
+  #app.has>#setup{grid-column:2;grid-row:3/6;align-self:start}
   #app.has.play>#play{grid-column:1/-1}
   .stage img{max-height:calc(100svh - 170px)}
   .has.play #play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"tip tip" "main hill" "main btns" "main small";column-gap:16px;row-gap:10px;align-items:start}
@@ -105,7 +117,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <div class="bar">
     <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
     <h1><span id="ttl">Verbinden</span> <span class="beta">beta</span></h1>
-    <span style="width:46px"></span>
+    <button class="icon q" id="helpBtn" data-help="verbinden" aria-label="Uitleg">?</button>
   </div>
 
   <label class="card" id="empty" for="file">
@@ -114,12 +126,19 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <small id="emptyMsg">Eén of meer foto's, bijvoorbeeld een werkblad. Ze blijven op je toestel en verdwijnen als je de pagina sluit.</small>
   </label>
   <input type="file" id="file" accept="image/*" multiple>
+  <input type="file" id="cam" accept="image/*" capture="environment">
   <div class="small" id="openRow"><label for="hwfile">Gedeelde oefening openen</label></div>
   <input type="file" id="hwfile">
   <div class="card" id="loading">Oefening laden…</div>
   <div id="thumbs"></div>
+  <!-- above the photo, not below: on a phone the photo fills the screen and the buttons below it are out of reach -->
+  <div class="small" id="guessRow">
+    <button id="guess" class="hl">Raad de vakjes</button>
+    <button id="allPics" class="all" data-k="pic">Alle plaatjes</button>
+    <button id="allBoxes" class="all" data-k="box">Alle vakjes</button>
+  </div>
 
-  <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas></div></div>
+  <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas><div class="zoom"><button id="zAll">Hele foto</button><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button></div></div></div>
 
   <section id="setup">
     <div class="seg" id="kind"><button data-k="connect" class="on">Verbinden</button><button data-k="name">Benoemen</button><button data-k="hide">Verbergen</button></div>
@@ -127,11 +146,6 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <div class="seg" id="tool">
       <button class="g1 on" data-t="1"><span class="dot" style="background:var(--g1)"></span>Groep 1 · <span id="n1">0</span></button>
       <button class="g2" data-t="2"><span class="dot" style="background:var(--g2)"></span>Groep 2 · <span id="n2">0</span></button>
-    </div>
-    <div class="small">
-      <button id="guess" class="hl">Raad de vakjes</button>
-      <button id="allPics" class="all" data-k="pic">Alle plaatjes</button>
-      <button id="allBoxes" class="all" data-k="box">Alle vakjes</button>
     </div>
     <div class="small">
       <button id="undo">Ongedaan</button>
@@ -176,6 +190,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/share.js"></script>
 <script src="assets/detect.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/help.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -188,12 +203,15 @@ let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 const here=()=>shapes.filter(x=>x.p===photos[pi]);
 function thumbs(){
   $('thumbs').innerHTML=photos.map((ph,i)=>{const n=shapes.filter(x=>x.p===ph).length;return `<button class="th${i===pi?' on':''}" data-i="${i}" style="background-image:url('${ph.url}')" aria-label="Foto ${i+1}">${n?`<b>${n}</b>`:''}</button>`}).join('')+
-    `<label class="th add" id="addPh" for="file" aria-label="Foto toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label>`;
+    `<label class="th add cam" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>Camera</label>`+
+    `<label class="th add" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Foto's</label>`;
 }
-function show(i){pi=i;img.src=photos[pi].url;thumbs()}
+function show(i){pi=i;sel=null;disarm();view={z:1,x:0,y:0};img.src=photos[pi].url;applyView();thumbs()}
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.i)});
-$('file').addEventListener('change',()=>{
-  const fs=[...$('file').files];$('file').value='';if(!fs.length)return;
+/* add photos at any time: the circles on the photos already there stay */
+for(const id of ['file','cam'])$(id).addEventListener('change',()=>{const fs=[...$(id).files];$(id).value='';addPhotos(fs)});
+function addPhotos(fs){
+  if(!fs.length)return;
   const first=photos.length;
   let left=fs.length,bad=0;
   const done=()=>{if(--left)return;
@@ -202,7 +220,7 @@ $('file').addEventListener('change',()=>{
     app.classList.add('has');toSetup();show(Math.min(first,photos.length-1));
     if(bad)$('sTip').textContent=bad===fs.length?BAD:`${bad} van de ${fs.length} foto's konden niet geopend worden.`};
   for(const f of fs){const ph={url:URL.createObjectURL(f),img:new Image()};ph.img.onload=done;ph.img.onerror=()=>{ph.bad=true;bad++;URL.revokeObjectURL(ph.url);done()};ph.img.src=ph.url;photos.push(ph)}
-});
+}
 img.onload=()=>fit();
 const BAD='Die foto kon niet geopend worden. Probeer een andere (jpg of png).';
 $('photo').addEventListener('click',()=>{
@@ -212,10 +230,28 @@ $('photo').addEventListener('click',()=>{
 });
 
 /* canvas sizing */
-function fit(){const r=img.getBoundingClientRect();if(!r.width)return;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);draw()}
+/* offsetWidth, not the bounding box: the zoom transform must not change the canvas size */
+function fit(){const w=img.offsetWidth,h=img.offsetHeight;if(!w)return;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()}
 new ResizeObserver(fit).observe(img);
-const P=p=>[p[0]*cv.width,p[1]*cv.height];
-function evPt(e){const r=cv.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
+/* zoom. Shapes are kept in photo coordinates (0..1). The view puts photo point u at u*z+x on the stage (also 0..1);
+   x and y are 0 or less, so the photo always fills the stage. */
+let view={z:1,x:0,y:0};
+const ZMAX=6,clampO=(o,z)=>Math.min(0,Math.max(1-z,o));
+function setView(z,cx,cy){
+  z=Math.min(ZMAX,Math.max(1,z));const u=(cx-view.x)/view.z,v=(cy-view.y)/view.z;
+  view={z,x:clampO(cx-u*z,z),y:clampO(cy-v*z,z)};applyView();
+}
+function applyView(){img.style.transform=view.z>1?`translate(${view.x*100}%,${view.y*100}%) scale(${view.z})`:'';app.classList.toggle('zoomed',view.z>1);draw()}
+const P=p=>[(p[0]*view.z+view.x)*cv.width,(p[1]*view.z+view.y)*cv.height];
+const onStage=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+function evPt(e){const [x,y]=onStage(e);return [Math.min(1,Math.max(0,(x-view.x)/view.z)),Math.min(1,Math.max(0,(y-view.y)/view.z))]}
+$('zIn').addEventListener('click',()=>setView(view.z*1.6,.5,.5));
+$('zOut').addEventListener('click',()=>setView(view.z/1.6,.5,.5));
+$('zAll').addEventListener('click',()=>setView(1,0,0));
+cv.addEventListener('wheel',e=>{
+  if(app.classList.contains('play'))return;e.preventDefault();
+  const [x,y]=onStage(e);setView(view.z*Math.exp(-e.deltaY*(e.deltaMode===1?16:1)*.002),x,y);
+},{passive:false});
 function path(pts,close){const p=new Path2D();pts.forEach((q,i)=>{const [x,y]=P(q);i?p.lineTo(x,y):p.moveTo(x,y)});if(close)p.closePath();return p}
 function center(s){if(!s.c){let x=0,y=0;for(const q of s.pts){x+=q[0];y+=q[1]}s.c=[x/s.pts.length,y/s.pts.length]}return s.c}
 function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
@@ -223,8 +259,9 @@ function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);ctx.lineJoin=ctx.lineCap='round';
   const play=app.classList.contains('play');
+  if(sel&&!shapes.includes(sel))sel=null;
   for(const s of here()){
-    const p=path(s.pts,true),c=s.known&&kind==='name'?'#9aa6b2':s.done?COL.ok:COL[single()?1:s.g],on=false;ctx.setLineDash(s.known&&kind==='name'?[6*dpr,6*dpr]:[]);
+    const p=path(s.pts,true),c=s.known&&kind==='name'?'#9aa6b2':s.done?COL.ok:COL[single()?1:s.g],on=s===sel&&!play;ctx.setLineDash(s.known&&kind==='name'?[6*dpr,6*dpr]:[]);
     ctx.fillStyle=rgba(c,s.done?.22:on?.32:.14);ctx.fill(p);
     ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=(on?9:6)*dpr;ctx.stroke(p);
     ctx.strokeStyle=c;ctx.lineWidth=(on?5:3)*dpr;ctx.stroke(p);ctx.setLineDash([]);
@@ -238,31 +275,64 @@ function draw(){
   if(!play&&ph&&ph.showG){
     const taken=new Set(here().map(s=>s.cand));
     for(const r of ph.guess)if(!taken.has(r)){
-      const x=r.x*cv.width,y=r.y*cv.height,w=r.w*cv.width,h=r.h*cv.height;
+      const [x,y]=P([r.x,r.y]),w=r.w*view.z*cv.width,h=r.h*view.z*cv.height;
       ctx.setLineDash([7*dpr,5*dpr]);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=5*dpr;ctx.strokeRect(x,y,w,h);
       ctx.strokeStyle=r.kind==='pic'?'#1b6fd8':'#5a6b7d';ctx.lineWidth=2.4*dpr;ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);
     }
   }
+  if(sel&&!play){const [x,y]=xAt(sel);
+    ctx.beginPath();ctx.arc(x,y,15*dpr,0,7);ctx.fillStyle=COL.bad;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5*dpr;ctx.stroke();
+    const d=5*dpr;ctx.beginPath();ctx.moveTo(x-d,y-d);ctx.lineTo(x+d,y+d);ctx.moveTo(x+d,y-d);ctx.lineTo(x-d,y+d);ctx.lineWidth=3*dpr;ctx.stroke();
+  }
   if(cur&&cur.length>1){const p=path(cur,false);ctx.setLineDash([8*dpr,7*dpr]);ctx.strokeStyle='#fff';ctx.lineWidth=7*dpr;ctx.stroke(p);ctx.strokeStyle=COL[tool];ctx.lineWidth=4*dpr;ctx.stroke(p);ctx.setLineDash([])}
 }
 
-/* drawing circles */
+/* drawing circles: one finger draws (a drag) or picks (a tap); two fingers zoom and move the photo */
+const fingers=new Map();let pinch=null,twoDone=false;
+const spread=()=>{const [a,b]=[...fingers.values()],r=cv.getBoundingClientRect();
+  return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:((a[0]+b[0])/2-r.left)/r.width,y:((a[1]+b[1])/2-r.top)/r.height}};
 cv.addEventListener('pointerdown',e=>{
   if(app.classList.contains('play'))return;
-  e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[evPt(e)];
+  e.preventDefault();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(fingers.size===1&&!twoDone)cur=[evPt(e)];
+  else if(fingers.size===2){cur=null;twoDone=true;const m=spread();pinch={d:m.d,u:(m.x-view.x)/view.z,v:(m.y-view.y)/view.z,z:view.z};draw()}
 });
 cv.addEventListener('pointermove',e=>{
+  if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&fingers.size>=2){
+    const m=spread(),z=Math.min(ZMAX,Math.max(1,pinch.z*m.d/Math.max(1,pinch.d)));
+    view={z,x:clampO(m.x-pinch.u*z,z),y:clampO(m.y-pinch.v*z,z)};applyView();return;
+  }
   if(!cur)return;const p=evPt(e),q=cur[cur.length-1];
-  if(Math.hypot(p[0]-q[0],p[1]-q[1])>.004){cur.push(p);draw()}
+  if(Math.hypot(p[0]-q[0],p[1]-q[1])>.004/view.z){cur.push(p);draw()}
 });
-function endDraw(){
+function endDraw(e){
+  fingers.delete(e.pointerId);
+  if(fingers.size<2)pinch=null;
+  if(!fingers.size)twoDone=false; // after a pinch, the last finger to lift does not draw
   if(!cur)return;
   let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of cur){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
-  if(cur.length>=8&&(x1-x0)*(y1-y0)>.0012)shapes.push({g:tool,pts:cur,done:false,p:photos[pi]});
-  else if(x1-x0<.03&&y1-y0<.03)tapGuess(cur[0]);
+  const z=view.z; // sizes on the screen, so a small thing can be circled when zoomed in
+  if(cur.length>=8&&(x1-x0)*(y1-y0)*z*z>.0012){shapes.push({g:tool,pts:cur,done:false,p:photos[pi]});sel=null}
+  else if((x1-x0)*z<.03&&(y1-y0)*z<.03)tap(cur[0]);
   cur=null;tools();draw();
 }
 cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+
+/* one wrong circle or box: tap it to select it, tap the red cross to remove it. Hand circles and boxes work the same. */
+let sel=null;
+function xAt(s){ // the cross sits on the top right corner of the shape, kept inside the canvas
+  let x0=Infinity,y0=Infinity,x1=-Infinity;for(const q of s.pts){const [x,y]=P(q);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y)}
+  const m=17*dpr;return [Math.min(cv.width-m,Math.max(m,x1)),Math.min(cv.height-m,Math.max(m,y0))];
+}
+function tap(q){
+  const [X,Y]=P(q);
+  if(sel){const [x,y]=xAt(sel);if(Math.hypot(X-x,Y-y)<=24*dpr){shapes.splice(shapes.indexOf(sel),1);sel=null;return}}
+  const area=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return (x1-x0)*(y1-y0)};
+  const hit=here().filter(s=>ctx.isPointInPath(path(s.pts,true),X,Y)).sort((a,b)=>area(a)-area(b))[0];
+  if(hit){sel=hit===sel?null:hit;return}
+  sel=null;tapGuess(q);
+}
 
 /* guessing boxes: the photo is searched for squares and boxes; tap one to choose it, or draw a circle as before */
 const rect=r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];
@@ -270,8 +340,7 @@ function addGuess(r){shapes.push({g:tool,pts:rect(r),done:false,p:photos[pi],can
 function tapGuess([x,y]){
   const ph=photos[pi];if(!ph||!ph.showG)return;
   const hit=ph.guess.filter(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0];if(!hit)return;
-  const old=here().find(s=>s.cand===hit);
-  if(old)shapes.splice(shapes.indexOf(old),1);else addGuess(hit);
+  if(!here().some(s=>s.cand===hit))addGuess(hit);
 }
 $('guess').addEventListener('click',()=>{
   const ph=photos[pi];if(!ph)return;
@@ -295,8 +364,9 @@ let kind='connect',queue=[],shared=false;
 const TITLE={connect:'Verbinden',name:'Benoemen',hide:'Verbergen'};
 const single=()=>kind!=='connect'; // Benoemen and Verbergen use one group
 let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
-const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]};
-function setKind(k){kind=k;for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
+const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · KlimSlim'};
+const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen'};
+function setKind(k){kind=k;$('helpBtn').dataset.help=HELP[k];for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
 $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
@@ -305,9 +375,8 @@ function tools(){
   for(const [id,k,t] of [['allPics','pic','plaatjes'],['allBoxes','box','vakjes']]){const n=free(k);$(id).classList.toggle('any',n>0);$(id).textContent=`Alle ${t} (${n})`}
   const how=sg?'Tik op een vakje of teken een cirkel rond elk ding':'Teken met je vinger een cirkel rond elk ding';
   const kn=shapes.filter(x=>x.known).length;$('unknown').classList.toggle('any',kn>0);
-  // Verbergen needs the whole photo, which is too big for a link: not shared (yet)
   $('save').disabled=!shapes.length;
-  $('share').disabled=!shapes.length||kind==='hide'||(kind==='connect'&&!(shapes.some(x=>x.g===1)&&shapes.some(x=>x.g===2)));
+  $('share').disabled=!shapes.length||(kind==='connect'&&!(shapes.some(x=>x.g===1)&&shapes.some(x=>x.g===2)));
   if(kind==='hide'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'stukje':'stukjes'} om te verbergen. Klaar? Tik op Start.`:how+' om te verbergen.';return}
   if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
   const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;
@@ -318,8 +387,14 @@ function tools(){
 function setTool(t){tool=t;for(const x of $('tool').children)x.classList.toggle('on',+x.dataset.t===t)}
 $('tool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTool(+b.dataset.t);tools()});
 $('undo').addEventListener('click',()=>{const h=here();if(h.length)shapes.splice(shapes.lastIndexOf(h[h.length-1]),1);tools();draw()});
-$('clear').addEventListener('click',()=>{shapes=shapes.filter(x=>x.p!==photos[pi]);tools();draw()});
-function toSetup(){app.classList.remove('play','won');app.classList.add('setup');shapes.forEach(s=>s.done=false);hill.reset();tools();requestAnimationFrame(fit)}
+/* clearing every circle on the photo asks first: tap twice */
+let clearArm=0;
+const disarm=()=>{clearTimeout(clearArm);clearArm=0;$('clear').textContent='Wis cirkels';$('clear').classList.remove('hl')};
+$('clear').addEventListener('click',()=>{
+  if(here().length>1&&!clearArm){$('clear').textContent='Alles wissen? Tik nog eens';$('clear').classList.add('hl');clearArm=setTimeout(disarm,3000);return}
+  disarm();shapes=shapes.filter(x=>x.p!==photos[pi]);tools();draw();
+});
+function toSetup(){sel=null;app.classList.remove('play','won');app.classList.add('setup');shapes.forEach(s=>s.done=false);hill.reset();tools();requestAnimationFrame(fit)}
 /* score of the round being played: kept in the history when it is finished */
 let score={right:0,wrong:0,skip:0,t0:0};
 function startGame(){
@@ -352,8 +427,11 @@ $('known').addEventListener('click',async()=>{
 function showNext(first){
   const im=$('nameImg'),s=queue[0];setBtns(false);
   $('nameLeft').textContent=`nog ${queue.length}`;
-  const swap=()=>{im.src=s.src;im.classList.remove('flip');setTimeout(()=>setBtns(true),first?0:220)};
-  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches)swap();else{im.classList.add('flip');setTimeout(swap,220)}
+  const swap=()=>{im.src=s.src;im.classList.remove('turn');setTimeout(()=>setBtns(true),first?0:220)};
+  /* load the next picture first, so only the picture turns over and nothing else moves */
+  const next=new Image();next.src=s.src;const ready=next.decode().catch(()=>{});
+  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches)ready.then(swap);
+  else{im.classList.add('turn');Promise.all([ready,new Promise(r=>setTimeout(r,220))]).then(swap)}
 }
 
 function setBtns(on){$('yes').disabled=$('no').disabled=!on}
@@ -524,10 +602,33 @@ function soften(c){
   const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');
   [[0,0,1],[.7,0,1/2],[-.7,.35,1/3],[0,-.7,1/4]].forEach(([x,y,a])=>{g.globalAlpha=a;g.drawImage(c,x,y)});return o;
 }
+/* Verbergen needs the whole photo (only the photos with something hidden), with the hidden parts as outlines.
+   Points are whole numbers 0..1000 and thinned out, to keep the link short. */
+const HSTEPS=[[1400,.6],[1200,.55],[1000,.5],[850,.45],[700,.4],[600,.35]];
+function scaled(im,max){
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c;
+}
+function thin(pts){const out=[pts[0]];for(const q of pts.slice(1)){const l=out[out.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>=.006)out.push(q)}return out.length>=3?out:pts}
+async function shareHide(){
+  const used=photos.filter(ph=>shapes.some(x=>x.p===ph));
+  const meta={a:'verbind',k:'hide',s:shapes.filter(x=>x.p).map(x=>[used.indexOf(x.p),thin(x.pts).flatMap(q=>[Math.round(q[0]*1000),Math.round(q[1]*1000)])])};
+  let first=null,bytes=null;
+  for(const [max,q] of HSTEPS){
+    const pics=[];for(const ph of used)pics.push(await Share.picture(soften(scaled(ph.img,max)),q));
+    bytes=await Share.pack(meta,pics);if(!first)first=bytes;
+    if(Share.linkLen(bytes)<=Share.LINK_SAFE)break;
+  }
+  // too big for a short link even when small: share the sharper photos as a file only
+  const fits=Share.linkLen(bytes)<=Share.LINK_SAFE;
+  Share.dialog(fits?bytes:first,'verbergen',{fileOnly:!fits});
+}
 $('share').addEventListener('click',async()=>{
   const list=shapes.filter(x=>x.p);if(!list.length)return;
   const b=$('share');b.disabled=true;b.textContent='Even…';
   try{
+    if(kind==='hide'){await shareHide();return}
     const meta={a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)};
     let first=null,bytes=null;
     for(const [max,q] of STEPS){
@@ -539,14 +640,16 @@ $('share').addEventListener('click',async()=>{
     if(Share.linkLen(bytes)>Share.LINK_SAFE)bytes=first;
     Share.dialog(bytes,kind==='name'?'benoemen':'verbinden');
   }catch(e){$('sTip').textContent='Delen lukte niet in deze browser.'}
-  b.innerHTML='Delen <span class="beta">beta</span>';tools();
+  finally{b.innerHTML='Delen <span class="beta">beta</span>';tools()}
 });
 async function receive(bytes){
   app.classList.add('loading');
   try{
     const {meta,pics}=await Share.unpack(bytes);
-    const k=meta.k==='name'?'name':meta.k==='connect'?'connect':null,g=meta.g;
-    if(meta.a!=='verbind'||!k||!Array.isArray(g)||g.length!==pics.length||!pics.length||g.some(x=>x!==1&&x!==2))throw 0;
+    const k=['connect','name','hide'].includes(meta.k)?meta.k:null,g=meta.g;
+    if(meta.a!=='verbind'||!k)throw 0;
+    if(k==='hide')return await receiveHide(meta.s,pics);
+    if(!Array.isArray(g)||g.length!==pics.length||!pics.length||g.some(x=>x!==1&&x!==2))throw 0;
     if(k==='connect'&&!(g.includes(1)&&g.includes(2)))throw 0;
     await Promise.all(pics.map(p=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=p.url})));
     shared=true;setKind(k);
@@ -555,6 +658,18 @@ async function receive(bytes){
   }catch(e){
     app.classList.remove('loading');$('emptyMsg').textContent='Deze gedeelde oefening kon niet geopend worden. Misschien is de link afgeknipt?';
   }
+}
+/* a shared Verbergen: untrusted, so every number is checked */
+async function receiveHide(list,pics){
+  const ok=Array.isArray(list)&&list.length>0&&list.length<=300&&pics.length>0&&list.every(e=>Array.isArray(e)&&e.length===2&&Number.isInteger(e[0])&&e[0]>=0&&e[0]<pics.length&&
+    Array.isArray(e[1])&&e[1].length>=6&&e[1].length<=4000&&e[1].length%2===0&&e[1].every(v=>Number.isInteger(v)&&v>=0&&v<=1000));
+  if(!ok)throw 0;
+  const ps=pics.map(p=>({url:p.url,img:new Image()}));
+  await Promise.all(ps.map(ph=>new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url})));
+  photos=ps;pi=0;shared=true;setKind('hide');
+  shapes=list.map(([i,a])=>{const pts=[];for(let j=0;j<a.length;j+=2)pts.push([a[j]/1000,a[j+1]/1000]);return {g:1,pts,done:false,p:photos[i]}});
+  savedSig=sig();
+  app.classList.remove('loading');app.classList.add('has','shared');show(0);startGame();
 }
 $('hwfile').addEventListener('change',async()=>{const f=$('hwfile').files[0];$('hwfile').value='';if(f)receive(await Share.fromFile(f))});
 
@@ -597,13 +712,17 @@ async function saveGame(){
   try{
     const id=await Saves.put(await record(r.alt?null:saveId,r.name));
     await Saves.relink(unsaved,id,r.name);unsaved=[];
-    saveId=id;saveName=r.name;app.classList.add('saved');title();tip(`Bewaard als „${r.name}”.`);
+    saveId=id;saveName=r.name;savedSig=sig();app.classList.add('saved');title();tip(`Bewaard als „${r.name}”.`);
   }catch(e){tip('Bewaren lukte niet. Is het toestel vol?')}
 }
 /* "Ken ik al" is kept in a saved exercise right away */
 let quietBusy=null;
 function quietSave(){if(!saveId||!window.Saves)return;const id=saveId,name=saveName;quietBusy=Promise.resolve(quietBusy).then(()=>record(id,name)).then(Saves.put).catch(()=>{})}
 $('save').addEventListener('click',saveGame);$('saveP').addEventListener('click',saveGame);
+/* photos and circles only live in this page: ask before leaving with work that is not saved */
+let savedSig='';
+function sig(){return photos.length+'|'+shapes.map(s=>s.pts.length+':'+photos.indexOf(s.p)).join(',')}
+addEventListener('beforeunload',e=>{if(photos.length&&sig()!==savedSig){e.preventDefault();e.returnValue=''}});
 
 async function loadSaved(id){
   app.classList.add('loading');
@@ -618,7 +737,7 @@ async function loadSaved(id){
       return o;
     }).filter(s=>s.p||s.src);
     if(!shapes.length)throw 0;
-    saveId=g.id;saveName=g.name;shared=!photos.length; // cut-outs only (saved from a shared link): nothing to edit
+    saveId=g.id;saveName=g.name;savedSig=sig();shared=!photos.length; // cut-outs only (saved from a shared link): nothing to edit
     app.classList.remove('loading');app.classList.add('has','saved');app.classList.toggle('shared',shared);
     setKind(['connect','name','hide'].includes(g.kind)?g.kind:'connect');
     if(photos.length)show(0);
@@ -629,6 +748,7 @@ async function loadSaved(id){
 }
 const fromLink=Share.fromHash(),savedId=new URLSearchParams(location.search).get('bewaard');
 if(fromLink)receive(fromLink);else if(savedId&&window.Saves)loadSaved(savedId);
+else{const m=new URLSearchParams(location.search).get('m');if(m==='name'||m==='hide')setKind(m)} // from the home page: Benoemen or Verbergen
 tools();
 }
 </script>

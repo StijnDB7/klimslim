@@ -1,7 +1,9 @@
 /* Reward scenes: the little game that moves forward on a right answer and back on a wrong one.
    Each scene registers itself (see hill.js, rabbit.js) and returns the same small API:
      pos, steps, busy, up() -> Promise<reachedEnd>, down() -> Promise, win(text), reset(), setSteps(n), idleWalk()
-   Usage on a page: const r = Reward(el, {steps: 8, compact: false})  // builds the scene chosen on this device
+   Usage on a page: const r = Reward(el, {steps: 8, compact: false, flip: false})  // builds the scene chosen on this device;
+   flip: true adds a corner button that switches to the next scene (off by default: a child mid-round taps it;
+   the reward is chosen on the home page and in each game's settings)
    The choice is kept per device in localStorage ('beloning'). */
 (function () {
   const KEY = 'beloning', DEFAULT = 'rabbit';
@@ -87,7 +89,7 @@
       host.className = 'scene' + (opts.compact ? ' compact' : '');
       host.dataset.reward = id;
       inner = games[id].create(host, Object.assign({}, opts, { pos, steps }), kit);
-      if (order.length > 1) {
+      if (order.length > 1 && opts.flip === true) {
         const b = document.createElement('button');
         b.className = 'flip'; b.type = 'button'; b.innerHTML = FLIP;
         const nx = games[order[(order.indexOf(id) + 1) % order.length]];
@@ -104,9 +106,10 @@
       reset() { wonText = null; inner.reset() },
       setSteps: n => inner.setSteps(n), idleWalk: () => inner.idleWalk(),
       /* switch to another scene, keeping how far along the child is */
-      use(next) {
+      use(next, now) { // now: switch at once, even mid-hop (fine for a preview; in a game, wait so no step is lost)
         if (!games[next] || next === id) return false;
-        if (inner.busy) { // flip as soon as the current hop or fall is done
+        if (now && waiting) { clearInterval(waiting); waiting = 0 }
+        if (inner.busy && !now) { // flip as soon as the current hop or fall is done
           pending = next;
           if (!waiting) { waiting = setInterval(() => { if (inner.busy) return; clearInterval(waiting); waiting = 0; api.use(pending) }, 80) }
           return true;
@@ -123,12 +126,10 @@
     build(games[opts.game] ? opts.game : chosen(), 0, opts.steps);
     return api;
   };
-  /* def: {name: 'shown in the chooser', brand: 'app name while this scene is chosen', sub: 'tagline', create(host, opts, kit) -> api} */
+  /* def: {name: 'shown in the chooser', create(host, opts, kit) -> api} */
   Reward.register = (id, def) => { if (!games[id]) order.push(id); games[id] = def };
   Reward.list = () => order.map(id => ({ id, name: games[id].name }));
   Reward.get = chosen;
-  Reward.brand = () => (games[chosen()] || {}).brand || 'KlimSlim';
-  Reward.sub = () => (games[chosen()] || {}).sub || '';
   Reward.set = id => { if (!games[id]) return; try { localStorage.setItem(KEY, id) } catch (e) { } };
   window.Reward = Reward;
 })();

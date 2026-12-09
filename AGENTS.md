@@ -1,0 +1,142 @@
+# KlimSlim: notes for agents
+
+Small homework games for young children (about 4 to 8), played on a parent's phone or tablet.
+The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
+Live at https://stijndb7.github.io/klimslim/ (GitHub Pages, public repo StijnDB7/klimslim, branch `main`).
+Pushing to `main` publishes to the public site: ask before pushing.
+
+The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and this file are in English.
+
+## Principles (do not break these)
+
+1. **Nothing leaves the device.** No server, no uploads, no analytics, no CDN, no fonts or scripts from elsewhere.
+   Photos stay in memory or in IndexedDB. Sharing works by putting the exercise in the link after `#` (never sent to a server) or in a file.
+2. **No build step.** Plain HTML, CSS and JavaScript files, served as they are. No npm, no frameworks, no bundler.
+3. **The parent judges.** Games do not need to check answers themselves: the child says the answer, the parent taps Juist or Fout.
+   (A game may check answers itself if it is natural, but Juist/Fout from the parent is the default.)
+4. **Phone first, one hand, a child next to you.** Big buttons, short Dutch sentences, no reading needed from the child except the exercise itself.
+5. **Calm and kind.** A wrong answer is a small setback (one step back), never a loss. Every round can be finished.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | Home: the page is a landscape (sky, reward scene, meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard) |
+| `letters.html`, `woorden.html`, `rekenen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math">` |
+| `verbind.html` | Photo games on a worksheet photo: Verbinden (connect), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`). Beta |
+| `bewaard.html` | Saved exercises and score history |
+| `hulp.html` | Help page: every game in one line, then the full explanation |
+| `assets/base.css` | Design tokens, layout, buttons, sheet, reward scene styles. Shared by every page |
+| `assets/flash.css`, `assets/flash.js` | The flash-card engine and its settings sheet |
+| `assets/reward.js` | `Reward(el, opts)`: builds the reward scene chosen on this device; confetti, banner. Scenes register themselves |
+| `assets/hill.js`, `assets/rabbit.js` | Reward scenes: hero climbs a hill; rabbit hops to the finish (default) |
+| `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up |
+| `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
+| `assets/share.js` | `Share`: pack/unpack an exercise to bytes, link (`#h=`) or `.klimslim` file, share sheet. Beta |
+| `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
+| `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
+| `backlog/` | Bugs, ideas and planned work, one Markdown file each (see Backlog below) |
+| `assets/fonts/` | Fredoka (UI) and Andika (reading), SIL Open Font License, self-hosted |
+
+## Design
+
+- **Look:** a warm picture book. Paper cards (`.card`) over a sky-blue background, an illustrated scene, chunky buttons with a solid shadow underneath.
+- **Home is the landscape:** full-width bands instead of floating cards: sky (`--skyTop`) with the title, the reward scene edge to edge,
+  the meadow (`--meadow`) with the walker choice and the games as wooden signs (`.sign`: `--card` board, `--wood` edge and post, a slight tilt),
+  then the sandy path (`--dirt`, text `--sandInk`) with Bewaard and the footer. The flash-card `#card` has the same wooden frame.
+  Keep the scene the one bold thing: no extra decoration, gradients or shadows around it.
+- **Type:** `var(--ui)` Fredoka for interface text; `var(--read)` Andika for anything the child reads (letters, words, sums).
+  Andika is made for early readers (single-storey a and g, clear b/d), so exercise text always uses it.
+- **Colour:** use the tokens in `base.css`, never new hex values for the same job:
+  `--yes`/`--yesD` green (Juist), `--no`/`--noD` red (Fout), `--g1` blue and `--g2` orange (group 1 and 2), `--pur`, `--pink`, `--teal` (game tiles), `#ffb020` warm (Nog eens, beta badge),
+  `#1b6fd8` selected state. Light and dark mode both come from `light-dark()` in the tokens.
+- **Touch:** targets at least 44px; the main answer buttons are `.big` (Juist) and `.big.no` (Fout), side by side in `.btns`.
+- **Layout:** one column on a phone (`main`, max 520px). Wide and short screens (`min-aspect-ratio:5/4` and `max-height:820px`)
+  switch to two columns: the exercise on the left, reward and buttons on the right. Short screens (`max-height:760px`) get slimmer buttons.
+- **Motion:** every animation must respect `prefers-reduced-motion` (the global rule in `base.css` covers CSS; JS checks `matchMedia`).
+- **Words:** Dutch, short, encouraging: "Goed zo!", "Probeer nog eens.", "Hoera!". Tell the parent what to do next in a `.tip` line.
+- **New and unfinished things** get the `beta` badge (`<span class="beta">beta</span>`).
+
+## Game contract (proposal)
+
+Every game, new or changed, follows these rules. A game that cannot meet one says so in its header comment.
+
+### 1. Page
+- One page per game in the root, Dutch file name (`klokkijken.html`), `<html lang="nl">`, title `<Naam> · KlimSlim`.
+- Loads `assets/fonts.css` and `assets/base.css`, then its own CSS.
+- Scripts in this order: `reward.js`, `hill.js`, `rabbit.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
+  No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
+- Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer),
+  the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.
+- Settings go in a bottom sheet: `.sheet` > `.panel`, with a `.warn` line and a `.done` "Klaar" button that is disabled while the settings are invalid.
+
+### 2. A round
+- A round is a fixed number of steps (the setting "Stappen tot de finish": 5, 8, 10 or 15), or one step per item when there is a fixed set (Verbinden, Benoemen).
+- `const reward = Reward($('hill'), {steps})`. Juist calls `await reward.up()`; it resolves `true` at the finish. Fout calls `await reward.down()`.
+- Never start a move while `reward.busy`; disable Juist/Fout until an answer can be judged and while a move runs.
+- At the finish: add class `won` to `#app`, call `reward.win('Hoera!')` (or another short cheer), and log the score (rule 4).
+- "Nog eens!" starts a new round with the same settings. A wrong answer puts the item back in the queue (a few items later); it never ends the round.
+- A round with a step count (not a fixed set) must stay finishable for a child who gets half wrong: a Fout right after a Fout costs no step
+  (see `fall()` in `flash.js`). Fixed-set rounds end when every item is done, so they step back on every Fout.
+- Do not hard-code a reward scene and do not store the reward choice yourself: `Reward` keeps it per device (`localStorage['beloning']`).
+
+### 3. Settings
+- Kept per game in `localStorage['klimslim-<slug>']` (`<slug>` = the Dutch page name, e.g. `klimslim-rekenen`).
+- A `DEF` object with defaults and a `norm(obj)` function that returns valid settings from anything (old versions, broken storage, a shared link).
+  Every value is checked: type, allowed list, min/max, list length. `norm` is the only way settings get into the game.
+- When the stored format changes, `norm` keeps reading the old format (see the `bdhill` and `klimslim-letters` fallback in `flash.js`).
+- The settings sheet always has "Stappen tot de finish" and "Beloning".
+
+### 4. Scores
+- Only a finished round is logged: `Saves.addPlay({game, name, kind, ms, right, wrong, skip, info})`.
+  `game` is the slug (or a saved exercise id), `kind` the variant, `ms` from the first answer to the finish,
+  `info` one short line a parent recognises ("b d p q", "+ − tot 20"). Wrap it in `.catch(()=>{})`: scores must never break play.
+- Add the new `kind` to the `KIND` names in `bewaard.html`.
+
+### 5. Sharing (optional, beta)
+- Meta is `{a: '<slug>', ...}`; check `a` on receive. (The three flash games share `a:'letters'` with `c.game` for historical reasons; new games use their own slug.)
+- Everything from `Share.unpack` is untrusted: run it through `norm` or an equally strict check. Pictures only as `Share.picture` blobs shown in `<img>`.
+- Opening a shared exercise plays it **without overwriting the device's own settings or saves**; the user can save it on purpose.
+- Pictures: send only what the game needs (cut-outs, not photos), `soften` printed images, and shrink until `Share.linkLen(bytes) <= Share.LINK_SAFE` (60 kB).
+- Old links must keep opening: never reuse a meta field with a new meaning; bump the format version in `share.js` only for a breaking change.
+
+### 6. Saving exercises (optional)
+- Games with user-made content (photos, circles) may save to `Saves.put` with a name. Changing the IndexedDB layout needs a version bump with `onupgradeneeded`.
+
+### 7. Home and docs
+- Add one entry to `GAMES` in `assets/help.js` (group, tag, href, token colour, icon, name, intro, steps, tip): the home tile, the help page and the "?" pop-up come from it.
+- Add a line to `README.md` (Dutch) and to the file table above.
+
+### 8. Accessibility and quality
+- `aria-label` on icon-only buttons, `aria-pressed` on toggle chips, visible focus (from `base.css`), `alt` on images.
+- Escape text before putting it in HTML (`esc` helper), or use `textContent`.
+- Check in a narrow phone size, a wide-short size, dark mode and with reduced motion.
+- There is no test suite: at least run `node --check` on each script (extract inline scripts first) and open the page.
+
+### 9. A new reward scene
+- A file that calls `Reward.register('id', {name, create(host, opts, kit)})`, loaded after `reward.js` on every page.
+- `create` returns `{pos, steps, busy, up, down, win, reset, setSteps, idleWalk}`; `up()` resolves `true` at the finish.
+- Use `kit` (`sleep`, `tween`, `party`, `SKY`) so motion settings and the party look the same everywhere.
+
+## Backlog
+
+Bugs, new ideas and other work live in `backlog/`, one Markdown file per item (template in `backlog/README.md`).
+The folder is part of the public repo and site: write nothing private in it (no names, photos or family details).
+
+- **Add:** when the user mentions a bug or an idea that is not done in the same session, create `backlog/<short-name>.md`
+  from the template: front matter `title`, `type` (`bug`, `feature`, `idea`, `chore`), `status`, `priority` (`high`, `normal`, `low`),
+  `game` (an id from `Help.GAMES` or `all`), `added` (date), then Why / What / Done when / Notes.
+  A bug also gets "Steps" (what you did, what happened, what should happen) and the screen size or device.
+  Check first that no file already covers it; if one does, add to its Notes instead.
+- **Status:** `idea` (not decided) → `todo` (wanted, ready to start) → `doing` (someone is on it) → `done`.
+  Set `doing` before you start, so other sessions working in this folder leave it alone.
+- **Pick up:** when asked "what's next", list the files and choose `high` before `normal` before `low`, bugs before features.
+  Do not start an `idea` without asking the user.
+- **Finish:** tick the "Done when" list, add a dated line to Notes saying what changed, set `status: done`,
+  and move the file to `backlog/done/` (`git mv` once there is git). Update `README.md` or this file if the work changed them.
+- Items that break a principle above stay `idea` with a Notes line explaining why, until the user decides.
+
+## Known gaps against the contract
+
+- The flash games share with `a:'letters'` (see rule 5) and name the share file after the settings key (`klimslim-letters.klimslim`).
+- No branch previews yet: Pages serves `main` only.

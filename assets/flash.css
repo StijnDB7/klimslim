@@ -8,7 +8,8 @@
   #hill{grid-column:2;grid-row:2;align-self:start;max-height:calc(100svh - 190px)}
   #app>.btns,#again{grid-column:2;grid-row:3;align-self:start;margin-top:0}
 }
-#card{border:0;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 0 12px;width:100%}
+/* the card is a wooden-framed board, like the signs on the home page */
+#card{border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 0 12px;width:100%}
 #letter{font-family:var(--read);font-weight:700;height:var(--h);display:block;overflow:hidden;width:100%;white-space:nowrap;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
 .reel{will-change:transform}
 .reel div{height:var(--h);display:flex;align-items:center;justify-content:center;line-height:1.25}
@@ -17,7 +18,8 @@
 #hint{font:500 18px var(--ui);color:var(--muted)}
 #ans{font-size:15px;color:var(--muted);min-height:1.2em}
 #again{display:none}
-.beta{font:600 12px var(--ui);background:#ffb020;color:#2a1d00;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
+/* the bar has one button on the left and two (? and settings) on the right: keep the title in the middle */
+.bar h1{margin-left:56px}
 .won #again{display:flex}.won .btns{display:none}
 #again{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}

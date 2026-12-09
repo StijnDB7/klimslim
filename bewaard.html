@@ -18,7 +18,7 @@ h2.sec{margin:8px 4px -2px;font:600 19px var(--ui)}
 .gm .play{grid-row:1/3;grid-column:3;text-decoration:none;background:var(--yes);color:#fff;font:600 18px var(--ui);padding:12px 16px;border-radius:16px;box-shadow:0 4px 0 var(--yesD)}
 .gm .play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yesD)}
 .gm .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.acts button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
+.acts button{border:0;border-radius:999px;padding:8px 14px;min-height:44px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
 .acts button.on{background:#1b6fd8;color:#fff}
 .acts .del{margin-left:auto;color:var(--no)}
 .gm .plays{grid-column:1/-1}
@@ -98,7 +98,7 @@ async function load(){
       <div class="acts"><button data-a="scores"${ps.length?'':' disabled'}>Scores</button><button data-a="name">Naam</button><button data-a="del" class="del">Weg</button></div>
       <div class="plays" hidden>${ps.map(p=>row(p,games,false)).join('')}</div>
     </div>`}).join('')
-    :'<div class="card empty">Nog niets bewaard. Maak een oefening in <a href="verbind.html">Verbinden</a> en tik op Bewaren.</div>';
+    :'<div class="card empty">Nog niets bewaard. Maak een oefening met een foto in <a href="verbind.html">Verbinden</a>, <a href="verbind.html?m=name">Benoemen</a> of <a href="verbind.html?m=hide">Verbergen</a> en tik op Bewaren.</div>';
   hist();
 }
 function hist(){

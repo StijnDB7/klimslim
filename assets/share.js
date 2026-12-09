@@ -63,19 +63,21 @@ async function picture(canvas,quality=.85){
 /* The share sheet */
 const kb=n=>n<1e6?Math.max(1,Math.round(n/1000))+' kB':(n/1e6).toFixed(1).replace('.',',')+' MB';
 let sheet;
-function dialog(bytes,name){
+/* opts.fileOnly: offer only the file (a whole photo makes a link that chat apps cut off) */
+function dialog(bytes,name,opts={}){
   if(!sheet){
     sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');
-    sheet.innerHTML='<div class="panel"><h2>Delen <span class="beta" style="font:600 12px var(--ui);background:#ffb020;color:#2a1d00;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:4px">beta</span></h2><p data-r="info"></p><div class="pills" data-r="btns"></div><p class="warn" data-r="warn"></p><p data-r="ok" style="color:var(--yes);font-weight:600;min-height:1.2em"></p><button class="done" data-r="close">Sluiten</button></div>';
+    sheet.innerHTML='<div class="panel"><h2>Delen <span class="beta">beta</span></h2><p data-r="info"></p><div class="pills" data-r="btns"></div><p class="warn" data-r="warn"></p><p data-r="ok" style="color:var(--yes);font-weight:600;min-height:1.2em"></p><button class="done" data-r="close">Sluiten</button></div>';
     sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.dataset.r==='close')sheet.classList.remove('on')});
     addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
     document.body.appendChild(sheet);
   }
   const R=k=>sheet.querySelector(`[data-r=${k}]`);
   const url=link(bytes),file=new File([bytes],name+'.klimslim',{type:'application/octet-stream'});
-  const tooLong=url.length>LINK_MAX;
-  R('info').textContent=`Er wordt niets geüpload: de oefening zit in de link of het bestand zelf. Link ${kb(url.length)}, bestand ${kb(bytes.length)}.`;
-  R('warn').textContent=tooLong?'Te groot voor een link. Deel als bestand; de ander opent het in Verbinden met "Gedeelde oefening openen".'
+  const tooLong=!!opts.fileOnly||url.length>LINK_MAX;
+  R('info').textContent=tooLong?`Er wordt niets geüpload: de oefening zit in het bestand zelf (${kb(bytes.length)}).`
+    :`Er wordt niets geüpload: de oefening zit in de link of het bestand zelf. Link ${kb(url.length)}, bestand ${kb(bytes.length)}.`;
+  R('warn').textContent=tooLong?'Te groot voor een link. Deel als bestand; de ander opent het in het spel met "Gedeelde oefening openen".'
     :url.length>LINK_SAFE?'Lange link. In de browser werkt hij, maar WhatsApp, sms en mail knippen lange links soms af. Lukt het niet? Deel dan als bestand.':'';
   R('ok').textContent='';
   const btns=[];

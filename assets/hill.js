@@ -123,5 +123,5 @@ ${SKY}
     put(lenAt(pos)); stones(); label();
     return api;
   }
-  Reward.register('hill', { name: 'Mannetje op de heuvel', brand: 'KlimSlim', sub: 'Oefenen en de heuvel op klimmen.', create });
+  Reward.register('hill', { name: 'Mannetje', create });
 })();

@@ -49,6 +49,8 @@ math:`<h3>Rekenen</h3>
   <label class="check"><input type="checkbox" id="showAns"> Toon het antwoord klein (voor de ouder)</label>`};
 $('sheet').innerHTML=`<div class="panel">
   <h2 id="st">Instellingen</h2>
+  <div id="keepRow" hidden><p>Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p>
+    <div class="pills" style="margin-top:0"><button id="keepBtn">Bewaar als mijn instellingen</button></div></div>
   ${SEC[GAME]}
   ${GAME==='math'?'':`<div class="row"><label for="case">Toon als</label><select id="case"><option value="lower">klein (b)</option><option value="upper">hoofdletter (B)</option><option value="mix">allebei</option></select></div>`}
   <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
@@ -78,7 +80,9 @@ function norm(s){
 let cfg;
 // older versions kept all three games under one key ('klimslim-letters', before that 'bdhill')
 try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('klimslim-letters')||localStorage.getItem('bdhill')||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+/* a shared exercise is played without touching this device's own settings, until the parent keeps it (#keepBtn) */
+let shared=false;
+const save=()=>{if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
 
 const app=$('app'),card=$('card'),letter=$('letter'),hint=$('hint'),yes=$('yes'),no=$('no');
 const hill=Reward($('hill'),{steps:cfg.steps});
@@ -90,7 +94,8 @@ const reel=()=>letter.firstElementChild;
 const ASK={letters:'Welke letter is dit?',words:'Lees het woord!',math:'Hoeveel is het?'};
 const probe=document.createElement('span');probe.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-weight:700;font-size:100px;font-family:var(--read)';document.body.appendChild(probe);
 const fz={};
-function size(t){const k=t+'|'+card.clientWidth;if(fz[k])return fz[k];probe.textContent=t;const mw=Math.max(1,probe.getBoundingClientRect().width);return fz[k]=Math.min(letter.clientHeight*.6,(card.clientWidth-40)*100/mw)}
+/* font size that fits the card; cached per text and card size (the height changes on its own in the wide layout) */
+function size(t){const k=t+'|'+card.clientWidth+'|'+letter.clientHeight;if(fz[k])return fz[k];probe.textContent=t;const mw=Math.max(1,probe.getBoundingClientRect().width);return fz[k]=Math.min(letter.clientHeight*.6,(card.clientWidth-40)*100/mw)}
 const cell=t=>`<div style="font-size:${size(t)}px">${esc(t)}</div>`;
 function setBtns(on){yes.disabled=no.disabled=!on}
 function setL(t){letter.classList.remove('land');const r=reel();r.style.transition='none';r.style.transform='translateY(0)';r.innerHTML=cell(t)}
@@ -130,15 +135,20 @@ function one(){
 }
 /* shuffled deck: every letter or word comes once before any repeats; the spinning reel still shows random ones */
 let deck=[];
+/* a missed card comes back two or three cards later (game contract rule 2); cur is the card on screen */
+let retry=[],cur=null;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pick(){
   let x;
-  if(GAME==='math'){let n=0;do{x=sum()}while(x.t===last&&++n<4)}
+  for(const r of retry)r.wait--;
+  const due=retry.findIndex(r=>r.wait<=0);
+  if(due>=0)x=retry.splice(due,1)[0].x;
+  else if(GAME==='math'){let n=0;do{x=sum()}while(x.t===last&&++n<4)}
   else{
     if(!deck.length){deck=shuffle(pool());if(deck.length>1&&deck[0].toLowerCase()===last)deck.push(deck.shift())}
     x={t:cased(deck.shift())};
   }
-  last=x.t.toLowerCase();return x;
+  last=x.t.toLowerCase();cur=x;return x;
 }
 function spin(){
   if(busy||hill.busy||app.classList.contains('won'))return;
@@ -163,12 +173,21 @@ function info(){
   if(GAME==='letters')return cfg.letters.join(' ');
   const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
 }
-async function walk(){if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;const top=await hill.up();if(top)win();else next()}
-async function fall(){if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.wrong++;await hill.down();next()}
+/* missed: the last answer was Fout. A Fout right after a Fout costs no step, so a child who gets
+   half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
+let missed=false;
+async function walk(){if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;missed=false;const top=await hill.up();if(top)win();else next()}
+async function fall(){
+  if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.wrong++;
+  if(cur)retry.push({x:cur,wait:2+ri(0,1)});
+  if(missed){hint.textContent='Die komt straks nog eens.';await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:700))}
+  else{missed=true;await hill.down()}
+  next();
+}
 function win(){
   if(window.Saves&&score.t0)Saves.addPlay({game:SLUG[GAME],name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){score={right:0,wrong:0,t0:0};clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
+function reset(){score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -250,6 +269,11 @@ $('shareBtn').addEventListener('click',async()=>{
   else Object.assign(c,{case:cfg.case},GAME==='letters'?{letters:cfg.letters}:cfg.src==='gen'?{src:'gen',gen:cfg.gen,maxLen:cfg.maxLen}:{words:cfg.words});
   try{$('sheet').classList.remove('on');Share.dialog(await Share.pack({a:'letters',c}),KEY)}catch(e){$('warn').textContent='Delen lukte niet in deze browser.';$('sheet').classList.add('on')}
 });
+$('keepBtn').addEventListener('click',()=>{
+  if($('done').disabled)return;shared=false;$('keepRow').hidden=true;apply();save();
+  history.replaceState(null,'',location.pathname+location.search); // the link is no longer needed
+  closeSheet();last='';deck=[];reset();
+});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 card.addEventListener('click',spin);yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',reset);
@@ -262,6 +286,7 @@ if(fromLink)Share.unpack(fromLink).then(({meta})=>{
   if(meta.a!=='letters')throw 0;
   const g=meta.c&&meta.c.game;
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
+  shared=true;$('keepRow').hidden=false;
   cfg=norm(meta.c);last='';deck=[];reset();hint.textContent='Gedeelde oefening. Tik om te draaien';
 }).catch(()=>{hint.textContent='Gedeelde link kapot. Tik om te draaien'});
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(reel().lastElementChild.textContent)});

@@ -1,0 +1,173 @@
+/* All games and their help, in one place: the home page, the help page and every "?" pop-up are built from it.
+   To add a game or change its help: edit GAMES below. Each game has
+     group  'lezen' or 'foto': the section on the home page
+     tag    a short line, the tooltip of its sign on the home page
+     href, color, icon   where it opens and how it looks (color: a token from base.css; icon: text or an <svg>)
+     name   shown as the title
+     intro  one sentence: what is it
+     steps  what you do, in order (short sentences)
+     tip    for the parent (optional)
+   Write **word** for bold. The same text is used by the "?" pop-up (Help.open('letters'))
+   and by the help page (hulp.html, Help.page(element)). */
+window.Help = (() => {
+  const GAMES = {
+    klimslim: {
+      name: 'Hoe werkt KlimSlim?',
+      intro: 'Oefen samen met je kind: je kind leest, rekent of benoemt, en jij zegt of het klopt.',
+      steps: [
+        'Kies een spel op de startpagina.',
+        'Je kind antwoordt hardop. Jij tikt **Juist** of **Fout**.',
+        'Bij Juist springt het konijn (of klimt het mannetje) een stap verder, bij Fout gaat het een stapje terug.',
+        'Aan de finish is het feest!'
+      ],
+      tip: 'Kies op de startpagina de beloning: het konijn of het mannetje op de heuvel. Alles blijft op dit toestel; foto’s worden nergens naartoe gestuurd.'
+    },
+    letters: {
+      group: 'lezen', tag: 'Letters en klanken',
+      href: 'letters.html', color: 'var(--g1)', icon: 'b d',
+      name: 'Letters',
+      intro: 'Letters en klanken herkennen.',
+      steps: [
+        'Tik op de kaart. Hij draait en stopt op een letter of klank.',
+        'Je kind zegt de klank.',
+        'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
+      ],
+      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt.'
+    },
+    woorden: {
+      group: 'lezen', tag: 'Woorden lezen',
+      href: 'woorden.html', color: 'var(--yes)', icon: 'aa',
+      name: 'Woorden',
+      intro: 'Korte woorden lezen.',
+      steps: [
+        'Tik op de kaart. Er verschijnt een woord.',
+        'Je kind leest het woord voor.',
+        'Tik **Juist** of **Fout**.'
+      ],
+      tip: 'Bij het tandwiel typ je je eigen woorden, of kies je **Woorden maken**: duid de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst.'
+    },
+    rekenen: {
+      group: 'lezen', tag: 'Sommen en tafels',
+      href: 'rekenen.html', color: 'var(--pur)', icon: '1+2',
+      name: 'Rekenen',
+      intro: 'Sommen en tafels.',
+      steps: [
+        'Tik op de kaart. Er verschijnt een som.',
+        'Je kind zegt de uitkomst.',
+        'Tik **Juist** of **Fout**.'
+      ],
+      tip: 'Bij het tandwiel kies je +, −, × of ÷, het grootste getal en welke tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken.'
+    },
+    verbinden: {
+      group: 'foto', tag: 'Wat hoort bij elkaar?',
+      href: 'verbind.html', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8.5 9 Q12 16 15.5 15"/></svg>',
+      name: 'Verbinden',
+      intro: 'Op een werkblad zoeken wat bij elkaar hoort, bv. een plaatje en zijn woord.',
+      steps: [
+        'Neem een foto van het werkblad (of kies er een). Met **Camera** of **Foto\'s** voeg je later nog foto\'s toe.',
+        'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden): omcirkel met je vinger, of tik **Raad de vakjes** en tik de vakjes aan. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Tik **Start**. Je kind kiest links een plaatje en zoekt rechts, door te vegen, wat erbij hoort.',
+        'Tik **Juist** of **Fout**.'
+      ],
+      tip: 'KlimSlim weet zelf niet wat juist is: jij beslist. Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**.'
+    },
+    benoemen: {
+      group: 'foto', tag: 'Hoe heet dit?',
+      href: 'verbind.html?m=name', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 10h8M8 13h5"/></svg>',
+      name: 'Benoemen',
+      intro: 'Zeggen hoe iets heet.',
+      steps: [
+        'Neem een foto van het werkblad.',
+        'Duid de dingen aan die je kind moet benoemen: omcirkel ze of tik ze aan na **Raad de vakjes**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Tik **Start**. Eén voor één verschijnt een stukje van de foto. Je kind zegt hoe het heet.',
+        'Tik **Juist** of **Fout**. Wat fout was, komt later nog eens terug.'
+      ],
+      tip: 'Kent je kind iets al goed? Tik **Ken ik al, weglaten**: het doet dan niet meer mee. Met **Gekende terugzetten** haal je het terug.'
+    },
+    verbergen: {
+      group: 'foto', tag: 'Wat zit eronder?',
+      href: 'verbind.html?m=hide', color: 'var(--teal)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.8-.9 1.4"/><circle cx="12" cy="16.3" r=".4" fill="#fff"/></svg>',
+      name: 'Verbergen',
+      intro: 'Raden wat er verstopt zit op het werkblad.',
+      steps: [
+        'Neem een foto van het werkblad.',
+        'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad de vakjes** en dan **Alle vakjes** voor alle woorden. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Tik **Start**. Die stukjes krijgen een paars vakje met een vraagteken. Je kind zegt wat eronder zit en tikt erop om te kijken.',
+        'Tik **Juist**: het blijft open. **Fout**: het gaat weer dicht; je kind kan het straks nog eens proberen.'
+      ],
+      tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord.'
+    }
+  };
+
+  const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const body = g => `<p class="hIntro">${rich(g.intro)}</p>
+    <ol class="hSteps">${g.steps.map(s => `<li><span>${rich(s)}</span></li>`).join('')}</ol>
+    ${g.tip ? `<p class="hTip"><b>Tip voor de ouder</b>${rich(g.tip)}</p>` : ''}`;
+
+  /* The pop-up never leaves the page: a game page may hold work that only lives in memory
+     (photos and circles in Verbinden, a round half done), so "all games" is a list inside the sheet. */
+  let sheet = null, back = null;
+  const $s = sel => sheet.querySelector(sel);
+  function build() {
+    sheet = document.createElement('div');
+    sheet.className = 'sheet'; sheet.id = 'helpSheet';
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'helpTitle');
+    sheet.innerHTML = `<div class="panel help"><button class="hBack" data-all hidden>‹ Alle spelletjes</button>
+      <h2 id="helpTitle" tabindex="-1"></h2><div id="helpBody"></div>
+      <button class="done" data-close>Ik snap het</button>
+      <button class="hAll" data-all>Alle spelletjes uitgelegd</button></div>`;
+    sheet.addEventListener('click', e => {
+      if (e.target === sheet || e.target.closest('[data-close]')) close();
+      else if (e.target.closest('[data-all]')) list();
+      else { const b = e.target.closest('[data-game]'); if (b) show(b.dataset.game, true) }
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) close() });
+    document.body.appendChild(sheet);
+  }
+  /* fromList: opened from the list, so offer a way back to it */
+  function show(id, fromList) {
+    const g = GAMES[id] || GAMES.klimslim;
+    $s('#helpTitle').textContent = g.name;
+    $s('#helpBody').innerHTML = body(g);
+    $s('.hBack').hidden = !fromList; $s('.hAll').hidden = fromList;
+    $s('.panel').scrollTop = 0;
+    (fromList ? $s('#helpTitle') : $s('[data-close]')).focus();
+  }
+  function list() {
+    $s('#helpTitle').textContent = 'Alle spelletjes';
+    $s('#helpBody').innerHTML = `<div class="hList">${Object.entries(GAMES).map(([id, g]) =>
+      `<button class="hRow" data-game="${id}"><span class="ic" style="background:${g.color || 'var(--g1)'}">${g.icon || '?'}</span>
+        <span class="t"><b>${esc(g.name)}</b><span>${rich(g.intro)}</span></span></button>`).join('')}</div>`;
+    $s('.hBack').hidden = true; $s('.hAll').hidden = true;
+    $s('.panel').scrollTop = 0;
+    $s('#helpTitle').focus();
+  }
+  function open(id) {
+    if (!sheet) build();
+    if (!sheet.classList.contains('on')) back = document.activeElement;
+    sheet.classList.add('on');
+    show(id, false);
+  }
+  function close() { sheet.classList.remove('on'); if (back && back.focus) back.focus() }
+  /* the home page: one wooden sign per game in a group (its help is behind the "?" inside the game) */
+  function tiles(el, group) {
+    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group === group).map(([id, g]) =>
+      `<a class="sign" href="${g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b></span><span class="post"></span></a>`).join('');
+  }
+  /* the help page, part 1: every game in one line, with a button to play it */
+  function overview(el) {
+    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.href).map(([id, g]) =>
+      `<div class="card ovRow"><span class="ovIc" style="background:${g.color}">${g.icon}</span>
+        <span class="ovTxt"><b>${esc(g.name)}</b><span>${rich(g.intro)}</span><a href="#${id}">Hoe werkt het?</a></span>
+        <a class="ovGo" href="${g.href}">Spelen</a></div>`).join('');
+  }
+  /* the help page: every game, in the order above */
+  function page(el) {
+    el.innerHTML = Object.entries(GAMES).map(([id, g]) =>
+      `<section class="card hCard" id="${id}"><h2>${esc(g.name)}</h2>${body(g)}</section>`).join('');
+  }
+  /* any element with data-help="id" opens that help */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) { e.preventDefault(); open(b.dataset.help) } });
+  return { open, page, overview, tiles, GAMES };
+})();
