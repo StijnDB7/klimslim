@@ -66,7 +66,7 @@ window.Help = (() => {
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Met **Foto\'s** voeg je later nog foto\'s toe.',
         'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden). Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan. Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. Je kind veegt links en rechts omhoog of omlaag tot de twee plaatjes in beeld bij elkaar horen.',
+        'Tik **Start**. Je kind bladert in beide kolommen met de pijltjes tot de twee plaatjes in beeld bij elkaar horen.',
         'Tik **Juist** of **Fout**.'
       ],
       tip: 'KlimSlim weet zelf niet wat juist is: jij beslist. Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**.'
@@ -91,9 +91,10 @@ window.Help = (() => {
       intro: 'Raden wat er verstopt zit op het werkblad.',
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim.',
-        'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad** en dan **Alle vakjes** voor alle woorden. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad** en dan **Alle vakjes** voor alle woorden (nog eens tikken haalt ze weer weg). Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. KlimSlim zoomt in op één verstopt stukje (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit en tikt erop om te kijken. Met **Hele foto** zie je het hele werkblad.',
-        'Tik **Juist**: het blijft open en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.'
+        'Tik **Juist**: het blijft open en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
+        'Sleep met je vinger om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen. Klopt een vakje niet? Tik **Aanpassen**: sleep om een nieuw vakje te tekenen, of tik op een vakje en dan op het rode kruisje.'
       ],
       tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord.'
     }

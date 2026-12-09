@@ -34,6 +34,7 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 .scene.compact{aspect-ratio:400/180}
 /* fit short screens: scenes give up sky (they are anchored at the bottom), buttons get slimmer */
 .scene{max-height:32svh}.scene.compact{max-height:22svh}
+.scene.compact[data-reward=hill]{aspect-ratio:400/222;max-height:27svh}
 @media (max-height:760px){
   main{gap:8px;padding-top:8px;padding-bottom:10px}
   .big{font-size:19px;padding:10px 8px 9px;gap:3px;border-radius:18px;box-shadow:0 4px 0 var(--d)}

@@ -29,11 +29,17 @@
 .small button.hl{background:#1b6fd8;color:#fff}
 .small .all{display:none}.small .all.any{display:inline-block}
 #again{display:none}
+/* play: no instruction line (the parent knows the game; the ? explains it), except for the end score and while fixing covers */
+.play:not(.won):not(.hedit) #pTip{display:none}
+/* play: Juist and Fout in one slim row (icon beside the word), so the photo and the scene get the room */
+#play .big{flex-direction:row;justify-content:center;gap:8px;padding:11px 8px 10px;border-radius:18px;box-shadow:0 4px 0 var(--d)}
+#play .big svg{width:28px;height:28px}
+#play .big:disabled,#play .big:active:not(:disabled){box-shadow:0 1px 0 var(--d);transform:translateY(3px)}
 .won #again{display:flex}.won #play .btns{display:none}
 .has.play #stageWrap{display:none}
 /* play board: two galleries side by side, group 1 left and group 2 right. The two pictures in view are the choice. */
-#board{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:2px;align-items:stretch;padding:6px;height:clamp(170px,calc(100svh - 520px),420px)}
-@media (max-height:760px){#board{height:clamp(160px,calc(100svh - 440px),420px)}.nav button{width:38px;height:38px}#how button{min-height:42px}}
+#board{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:2px;align-items:stretch;padding:6px;height:clamp(170px,calc(100svh - 460px),420px)}
+@media (max-height:760px){#board{height:clamp(160px,calc(100svh - 390px),420px)}.nav button{width:38px;height:38px}#how button{min-height:42px}}
 .arrow{display:grid;place-items:center;color:var(--muted)}
 .arrow svg{width:22px;height:22px}
 .gal{display:flex;flex-direction:column;gap:6px;min-height:0}
@@ -60,12 +66,13 @@
 #hider{display:none;flex-direction:column;align-items:center;gap:6px;padding:8px}
 .hide.play #hider{display:flex}
 /* one hidden part at a time, zoomed in with the photo around it; "Hele foto" shows everything */
-.hView{position:relative;width:100%;height:clamp(200px,min(calc(100svh - 490px),42svh),620px);border-radius:16px;overflow:hidden;background:var(--soft)}
+.hView{position:relative;width:100%;height:clamp(200px,min(calc(100svh - 440px),46svh),620px);border-radius:16px;overflow:hidden;background:var(--soft)}
 .hView img{display:none}
-#hCv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+#hCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.hedit #hCv{cursor:crosshair}
 .hBar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 4px}
-#hAll{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
-#hAll.on{background:#1b6fd8;color:#fff}
+#hAll,#hEd{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
+#hAll.on,#hEd.on{background:#1b6fd8;color:#fff}
 #hideLeft{font:500 15px var(--ui);color:var(--muted)}
 #namer{display:none;flex-direction:column;align-items:center;gap:6px;padding:14px;perspective:900px}
 .name.play #namer{display:flex}
@@ -150,7 +157,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 
   <section id="play">
     <p class="tip" id="pTip">Kies links een plaatje en zoek rechts wat erbij hoort.</p>
-    <div class="card" id="hider"><div class="hView"><img id="hImg" alt=""><canvas id="hCv" role="img" aria-label="Werkblad met verstopte stukjes"></canvas></div><div class="hBar"><button id="hAll">Hele foto</button><span id="hideLeft"></span></div></div>
+    <div class="card" id="hider"><div class="hView"><img id="hImg" alt=""><canvas id="hCv" role="img" aria-label="Werkblad met verstopte stukjes"></canvas><div class="zoom"><button id="hOut" aria-label="Uitzoomen">−</button><button id="hIn" aria-label="Inzoomen">+</button></div></div><div class="hBar"><button id="hAll">Hele foto</button><span id="hideLeft"></span><button id="hEd" aria-pressed="false">Aanpassen</button></div></div>
     <div class="card" id="namer"><img id="nameImg" alt="Wat is dit?"><span id="nameLeft"></span></div>
     <div class="card" id="board">
       <div class="gal" id="gal1">
@@ -353,8 +360,12 @@ function setMode(m){
 }
 $('how').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 for(const b of document.querySelectorAll('.small .all'))b.addEventListener('click',()=>{
-  const ph=photos[pi];if(!ph||!ph.showG)return;const taken=new Set(here().map(s=>s.cand));
-  for(const r of ph.guess)if(r.kind===b.dataset.k&&!taken.has(r))addGuess(r);tools();draw();
+  // a toggle: chooses every found box of this kind, or takes them all away again when they are all chosen
+  const ph=photos[pi];if(!ph||!ph.showG)return;const k=b.dataset.k,taken=new Set(here().map(s=>s.cand));
+  const free=ph.guess.filter(r=>r.kind===k&&!taken.has(r));
+  if(free.length)free.forEach(addGuess);
+  else{const mine=new Set(ph.guess.filter(r=>r.kind===k));shapes=shapes.filter(s=>!(s.p===ph&&s.cand&&mine.has(s.cand)));sel=null}
+  tools();draw();
 });
 
 /* setup tools */
@@ -369,7 +380,9 @@ $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
   const ph=photos[pi],sg=!!(ph&&ph.showG),taken=new Set(here().map(s=>s.cand)),free=k=>sg?ph.guess.filter(r=>r.kind===k&&!taken.has(r)).length:0;
-  for(const [id,k,t] of [['allPics','pic','plaatjes'],['allBoxes','box','vakjes']]){const n=free(k);$(id).classList.toggle('any',n>0);$(id).textContent=`Alle ${t} (${n})`}
+  for(const [id,k,t] of [['allPics','pic','plaatjes'],['allBoxes','box','vakjes']]){
+    const all=sg?ph.guess.filter(r=>r.kind===k).length:0,n=free(k),on=all>0&&n===0;
+    $(id).classList.toggle('any',all>0);$(id).classList.toggle('hl',on);$(id).setAttribute('aria-pressed',on);$(id).textContent=on?`Alle ${t} ✓`:`Alle ${t} (${n})`}
   const how=sg?(ph.guess.length?'Tik op de plaatjes of vakjes':'Niets gevonden. Kies Tekenen en teken een cirkel rond elk ding'):'Teken met je vinger een cirkel rond elk ding';
   const kn=shapes.filter(x=>x.known).length;$('unknown').classList.toggle('any',kn>0);
   $('save').disabled=!shapes.length;
@@ -513,7 +526,8 @@ $('no').addEventListener('click',async()=>{
 /* verbergen: the photo with the chosen parts covered. The child says what is under a cover, taps it to look,
    and the parent taps Juist (it stays open) or Fout (it closes again and comes back later). */
 const hImg=$('hImg'),hCv=$('hCv'),hx=hCv.getContext('2d');
-let hPhotos=[],hp=0,hPend=null,hCur=null,hWhole=false,hView=null,hAnim=0;
+let hPhotos=[],hp=0,hPend=null,hCur=null,hWhole=false,hView=null,hAnim=0,hEdit=false,hSel=null,hNew=null;
+const H_TIP='Wat is er verstopt? Tik op het paarse vakje.';
 const hHere=()=>shapes.filter(x=>x.p===hPhotos[hp]);
 const box=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return {x0,y0,x1,y1}};
 /* reading order: row by row, left to right */
@@ -526,7 +540,7 @@ function startHide(){
   hill.setSteps(shapes.length);hill.reset();setBtns(false);showHide();
 }
 function showHide(){
-  hView=null;hImg.src=hPhotos[hp].url;
+  hEditOff();hView=null;hImg.src=hPhotos[hp].url;
   const go=()=>{hFit();hNext(true)};
   if(hImg.complete&&hImg.naturalWidth)requestAnimationFrame(go);else hImg.onload=go;
   hLeft();
@@ -536,7 +550,7 @@ function hLeft(){const n=shapes.filter(x=>!x.done).length;$('hideLeft').textCont
 function hNext(jump){
   const left=hOrder(hHere().filter(x=>!x.done)).sort((a,b)=>a.later-b.later);
   hCur=left[0]||null;hWhole=false;$('hAll').classList.remove('on');
-  $('pTip').textContent=hCur?'Wat is er verstopt? Tik op het paarse vakje.':'';
+  $('pTip').textContent=hCur?H_TIP:'';
   hGo(jump);
 }
 /* the view: the photo point (cx, cy) in photo pixels sits in the middle of the canvas, z canvas pixels per photo pixel */
@@ -552,6 +566,19 @@ function hTarget(){
   const hw=W/z/2,hh=H/z/2,clamp=(c,half,size)=>half*2>=size?size/2:Math.min(size-half,Math.max(half,c));
   return {cx:clamp((b.x0+b.x1)/2*iw,hw,iw),cy:clamp((b.y0+b.y1)/2*ih,hh,ih),z};
 }
+/* the parent may move and zoom the photo by hand: one finger drags, two fingers pinch, the wheel or + and − zoom */
+function hClamp(v){
+  const iw=hImg.naturalWidth,ih=hImg.naturalHeight,W=hCv.width,H=hCv.height,zMin=Math.min(W/iw,H/ih);
+  const z=Math.min(zMin*10,Math.max(zMin,v.z)),hw=W/z/2,hh=H/z/2,c=(c,half,size)=>half*2>=size?size/2:Math.min(size-half,Math.max(half,c));
+  return {z,cx:c(v.cx,hw,iw),cy:c(v.cy,hh,ih)};
+}
+/* zoom by f around the canvas point (X, Y), which keeps showing the same spot of the photo */
+function hZoomAt(f,X,Y){
+  if(!hView)return;cancelAnimationFrame(hAnim);const W=hCv.width,H=hCv.height;
+  const u=(X-W/2)/hView.z+hView.cx,v=(Y-H/2)/hView.z+hView.cy,z=hClamp({z:hView.z*f,cx:0,cy:0}).z;
+  hView=hClamp({z,cx:u-(X-W/2)/z,cy:v-(Y-H/2)/z});hManual();
+}
+function hManual(){if(hWhole){hWhole=false;$('hAll').classList.remove('on')}hDraw()}
 function hGo(jump){
   const to=hTarget();if(!to)return;cancelAnimationFrame(hAnim);
   if(jump||!hView||still()){hView=to;hDraw();return}
@@ -583,8 +610,19 @@ function hDraw(){
       hx.fillText('?',(x0+x1)/2,(y0+y1)/2+fs*.04);hx.globalAlpha=1;
     }
     if(s.open||s.done){hx.strokeStyle='#fff';hx.lineWidth=7*k;hx.stroke(p);hx.strokeStyle=s.done?COL.ok:COL.pend;hx.lineWidth=4*k;hx.stroke(p)}
+    if(s===hSel&&hEdit){hx.strokeStyle='#fff';hx.lineWidth=9*k;hx.stroke(p);hx.strokeStyle=COL.bad;hx.lineWidth=5*k;hx.stroke(p)}
+  }
+  if(hEdit&&hSel){const [x,y]=hCross(hSel);
+    hx.beginPath();hx.arc(x,y,15*k,0,7);hx.fillStyle=COL.bad;hx.fill();hx.strokeStyle='#fff';hx.lineWidth=2.5*k;hx.stroke();
+    const d=5*k;hx.beginPath();hx.moveTo(x-d,y-d);hx.lineTo(x+d,y+d);hx.moveTo(x+d,y-d);hx.lineTo(x-d,y+d);hx.lineWidth=3*k;hx.stroke();
+  }
+  if(hEdit&&hNew){const [x0,y0]=hXY(hNew.x0,hNew.y0),[x1,y1]=hXY(hNew.x1,hNew.y1);
+    hx.setLineDash([8*k,7*k]);hx.strokeStyle='#fff';hx.lineWidth=6*k;hx.strokeRect(x0,y0,x1-x0,y1-y0);
+    hx.strokeStyle=COL.pend;hx.lineWidth=3*k;hx.strokeRect(x0,y0,x1-x0,y1-y0);hx.setLineDash([]);
   }
 }
+const hCross=s=>{const b=box(s),[,y0]=hXY(b.x0,b.y0),[x1]=hXY(b.x1,b.y1),m=17*hCv.width/Math.max(1,hCv.getBoundingClientRect().width);
+  return [Math.min(hCv.width-m,Math.max(m,x1)),Math.min(hCv.height-m,Math.max(m,y0))]};
 function hTween(s,to,ms){
   return new Promise(res=>{
     const from=s.fade,t0=performance.now(),dur=still()?0:ms;
@@ -593,13 +631,66 @@ function hTween(s,to,ms){
   });
 }
 /* "Hele foto": look at the whole sheet; tap a cover there to zoom in on it */
-$('hAll').addEventListener('click',()=>{if(hPend)return;hWhole=!hWhole;$('hAll').classList.toggle('on',hWhole);
-  $('pTip').textContent=hWhole?'Tik op een paars vakje om erheen te gaan.':'Wat is er verstopt? Tik op het paarse vakje.';hGo()});
+$('hAll').addEventListener('click',()=>{if(hPend)return;hNew=null;hWhole=!hWhole;$('hAll').classList.toggle('on',hWhole);
+  $('pTip').textContent=hEdit?H_EDIT:hWhole?'Tik op een paars vakje om erheen te gaan.':H_TIP;hGo()});
+$('hIn').addEventListener('click',()=>hZoomAt(1.6,hCv.width/2,hCv.height/2));
+$('hOut').addEventListener('click',()=>hZoomAt(1/1.6,hCv.width/2,hCv.height/2));
+const hCanvasXY=e=>{const r=hCv.getBoundingClientRect();return [(e.clientX-r.left)*hCv.width/r.width,(e.clientY-r.top)*hCv.height/r.height]};
+const hPhoto=([X,Y])=>{const c=v=>Math.min(1,Math.max(0,v));
+  return [c(((X-hCv.width/2)/hView.z+hView.cx)/hImg.naturalWidth),c(((Y-hCv.height/2)/hView.z+hView.cy)/hImg.naturalHeight)]};
+hCv.addEventListener('wheel',e=>{if(!hView)return;e.preventDefault();const [X,Y]=hCanvasXY(e);hZoomAt(Math.exp(-e.deltaY*(e.deltaMode===1?16:1)*.002),X,Y)},{passive:false});
+const hF=new Map();let hG=null,hMoved=false;
+const hMid=()=>{const [a,b]=[...hF.values()],[X,Y]=hCanvasXY({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2});return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),X,Y}};
+hCv.addEventListener('pointerdown',e=>{
+  if(kind!=='hide'||!hView)return;
+  hCv.setPointerCapture(e.pointerId);hF.set(e.pointerId,[e.clientX,e.clientY]);cancelAnimationFrame(hAnim);
+  if(hF.size===1){hMoved=false;hG={x:e.clientX,y:e.clientY,cx:hView.cx,cy:hView.cy,p:hPhoto(hCanvasXY(e)),two:false}}
+  else if(hF.size===2&&hG){hG.two=true;hMoved=true;hNew=null;const m=hMid();
+    hG.pinch={d:m.d,z:hView.z,u:(m.X-hCv.width/2)/hView.z+hView.cx,v:(m.Y-hCv.height/2)/hView.z+hView.cy}}
+});
+hCv.addEventListener('pointermove',e=>{
+  if(!hF.has(e.pointerId)||!hG)return;hF.set(e.pointerId,[e.clientX,e.clientY]);
+  if(hG.pinch&&hF.size>=2){const m=hMid(),P=hG.pinch,z=hClamp({z:P.z*m.d/Math.max(1,P.d),cx:0,cy:0}).z;
+    hView=hClamp({z,cx:P.u-(m.X-hCv.width/2)/z,cy:P.v-(m.Y-hCv.height/2)/z});hManual();return}
+  if(hG.two)return; // after a pinch, the finger left on the screen does nothing
+  const dx=e.clientX-hG.x,dy=e.clientY-hG.y;if(!hMoved&&Math.hypot(dx,dy)<10)return;hMoved=true;
+  if(hEdit){const q=hPhoto(hCanvasXY(e)),p=hG.p;hNew={x0:Math.min(p[0],q[0]),y0:Math.min(p[1],q[1]),x1:Math.max(p[0],q[0]),y1:Math.max(p[1],q[1])};hDraw();return}
+  const k=hCv.width/hCv.getBoundingClientRect().width;hView=hClamp({z:hView.z,cx:hG.cx-dx*k/hView.z,cy:hG.cy-dy*k/hView.z});hManual();
+});
+function hUp(e){
+  if(!hF.delete(e.pointerId))return;if(hF.size<2&&hG)hG.pinch=null;if(hF.size)return;hG=null;
+  const n=hNew;hNew=null;if(!n||!hEdit)return;
+  const [x0,y0]=hXY(n.x0,n.y0),[x1,y1]=hXY(n.x1,n.y1),k=hCv.width/hCv.getBoundingClientRect().width;
+  if(x1-x0<16*k||y1-y0<16*k){hDraw();return} // too small to be meant
+  hAdd({g:1,pts:[[n.x0,n.y0],[n.x1,n.y0],[n.x1,n.y1],[n.x0,n.y1]],done:false,p:hPhotos[hp],open:false,fade:1,later:0});
+}
+hCv.addEventListener('pointerup',hUp);hCv.addEventListener('pointercancel',hUp);
+/* "Aanpassen": the covers were not quite right? Fix them during play. Drag to add a cover, tap one and its cross to remove it. */
+const H_EDIT='Sleep om een vakje te tekenen. Tik op een vakje en dan op het kruisje om het weg te halen.';
+function hEditOff(){if(!hEdit)return;hEdit=false;hSel=null;hNew=null;$('hEd').classList.remove('on');$('hEd').setAttribute('aria-pressed','false');app.classList.remove('hedit')}
+$('hEd').addEventListener('click',()=>{
+  if(hPend||locked())return;
+  if(hEdit){hEditOff();if(!hCur||hCur.done||!shapes.includes(hCur))hNext();else{$('pTip').textContent=H_TIP;hDraw()}return}
+  hEdit=true;hSel=null;$('hEd').classList.add('on');$('hEd').setAttribute('aria-pressed','true');app.classList.add('hedit');$('pTip').textContent=H_EDIT;hDraw();
+});
+function hChanged(){hill.setSteps(shapes.length);hLeft();quietSave()}
+function hAdd(s){shapes.push(s);hSel=null;hChanged();hDraw()}
+function hRemove(s){
+  shapes.splice(shapes.indexOf(s),1);hSel=null;if(hCur===s)hCur=null;hChanged();
+  if(!shapes.some(x=>!x.done)){hEditOff();return finish()}
+  if(!hHere().some(x=>!x.done)){hEditOff();hp++;return showHide()}
+  hDraw();
+}
 hCv.addEventListener('click',e=>{
   if(kind!=='hide'||hPend||locked()||!hView)return;
-  const r=hCv.getBoundingClientRect(),x=(e.clientX-r.left)*hCv.width/r.width,y=(e.clientY-r.top)*hCv.height/r.height;
+  if(hMoved){hMoved=false;return} // a drag or a pinch is never a tap
+  const [x,y]=hCanvasXY(e),k=hCv.width/hCv.getBoundingClientRect().width;
+  if(hEdit){
+    if(hSel){const [cx,cy]=hCross(hSel);if(Math.hypot(x-cx,y-cy)<=24*k)return hRemove(hSel)}
+    const t=hHere().find(s=>!s.done&&hx.isPointInPath(hPath(s),x,y));hSel=t&&t!==hSel?t:null;hDraw();return;
+  }
   const s=hHere().find(s=>!s.open&&!s.done&&hx.isPointInPath(hPath(s),x,y));if(!s)return;
-  if(hWhole||s!==hCur){hCur=s;hWhole=false;$('hAll').classList.remove('on');$('pTip').textContent='Wat is er verstopt? Tik op het paarse vakje.';hGo();return}
+  if(hWhole||s!==hCur){hCur=s;hWhole=false;$('hAll').classList.remove('on');$('pTip').textContent=H_TIP;hGo();return}
   hPend=s;s.open=true;$('pTip').textContent='Klopt het?';hTween(s,0,350).then(()=>{if(hPend===s)setBtns(true)});
 });
 async function hideAnswer(ok){

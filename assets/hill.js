@@ -5,8 +5,8 @@
   const TRAIL = 'M14,212 C80,209 146,194 207,158 C256,130 298,90 336,77 C348,73 358,71 366,70';
 
   let SKY_DEFS = '', SKY = '';
-  const SVG = (vb) => `
-<svg viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  const SVG = (vb, par) => `
+<svg viewBox="${vb}" preserveAspectRatio="${par}" aria-hidden="true">
 <defs>
 ${SKY_DEFS}
   <linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hillTop)"/><stop offset="1" style="stop-color:var(--hillBot)"/></linearGradient>
@@ -52,7 +52,9 @@ ${SKY}
   function create(host, opts, kit) {
     const { reduce, sleep } = kit;
     ({ SKY_DEFS, SKY } = kit);
-    host.innerHTML = SVG(opts.compact ? '0 60 400 180' : '0 -40 400 280') + '<span class="count"></span>';
+    // compact: the strip must still show the top of the hill (the flag, and the hero when he gets there),
+    // so it is a bit taller than other compact scenes and, if a short screen squeezes it, it loses ground, not the top
+    host.innerHTML = SVG(opts.compact ? '0 12 400 222' : '0 -40 400 280', opts.compact ? 'xMidYMin slice' : 'xMidYMax slice') + '<span class="count"></span>';
     const svg = host.querySelector('svg'), trail = svg.querySelector('#trail'), hero = svg.querySelector('#hero');
     const count = host.querySelector('.count');
     const L = trail.getTotalLength(), a0 = L * .04, a1 = L * .9;
