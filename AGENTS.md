@@ -2,7 +2,7 @@
 
 Small homework games for young children (about 4 to 8), played on a parent's phone or tablet.
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
-Live at https://stijndb7.github.io/klimslim/ (GitHub Pages, public repo StijnDB7/klimslim, branch `main`).
+Live on Cloudflare Workers (a workers.dev address, connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off).
 Pushing to `main` publishes to the public site: ask before pushing.
 Every page shows a small version in the bottom right corner (`--ver` at the end of `assets/base.css`).
 Bump it in every commit: `v<commit count including this commit> · <dd-mm-yyyy>` (count = `git rev-list --count HEAD` + 1).
@@ -139,4 +139,4 @@ The folder is part of the public repo and site: write nothing private in it (no 
 
 ## Known gaps against the contract
 
-- No branch previews yet: Pages serves `main` only.
+- No branch previews yet: Cloudflare can give each branch a preview link (Preview URLs), not set up or written down yet.

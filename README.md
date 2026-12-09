@@ -27,8 +27,11 @@ Nieuw spel? Voeg één blok toe aan `GAMES`; het verschijnt dan vanzelf op de st
 Delen is uit KlimSlim gehaald: er zijn geen knoppen meer om een link of bestand te maken.
 Links die eerder gedeeld zijn (met de oefening na `#h=`) openen nog wel, via `assets/share.js`.
 
-## Online zetten met GitHub Pages
+## Online zetten met Cloudflare
 
-1. Upload alle bestanden (met de map `assets`) naar een nieuwe repo.
-2. Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
-3. Na een minuutje: `https://<gebruiker>.github.io/<repo>/`
+KlimSlim staat op Cloudflare Workers (statische bestanden, geen build), gekoppeld aan deze GitHub-repo.
+Elke push naar `main` zet de nieuwe versie online; het versienummer rechtsonder toont welke versie je ziet.
+
+1. Cloudflare-dashboard → Workers & Pages → Create → koppel de GitHub-repo.
+2. Settings → Domains & Routes → zet **workers.dev** aan (en eventueel **Preview URLs** voor een link per branch).
+3. Na een minuutje: `https://<project>.<account>.workers.dev/`
