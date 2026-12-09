@@ -61,7 +61,7 @@
 .hide #tool{display:none}.hide.play #board{display:none}
 #hider{display:none;flex-direction:column;align-items:center;gap:6px;padding:8px}
 .hide.play #hider{display:flex}
-#hider .stage img{max-height:clamp(180px,calc(100svh - 400px),520px)}
+#hider .stage img{max-height:clamp(170px,calc(78svh - 345px),520px)}
 #hideLeft{font:500 15px var(--ui);color:var(--muted)}
 #namer{display:none;flex-direction:column;align-items:center;gap:6px;padding:14px;perspective:900px}
 .name.play #namer{display:flex}
@@ -78,7 +78,7 @@
 #known,#unknown{display:none}.name.play:not(.won) #known{display:inline-block}.name.setup #unknown.any{display:inline-block}
 #openRow{margin-top:-4px}.has #openRow{display:none}
 .small label{border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);font:600 16px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);display:inline-flex;align-items:center}
-.shared #edit{display:none}
+.shared #edit{display:none}.saved #saveP{display:none}
 #loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty,.loading #openRow{display:none}
 /* Start stays in reach while the photo is long */
 #start{position:sticky;bottom:10px;z-index:5}
@@ -138,6 +138,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button id="clear">Wis cirkels</button>
       <button id="photo">Foto weg</button>
       <button id="unknown">Gekende terugzetten</button>
+      <button id="save" disabled>Bewaren</button>
       <button id="share" disabled>Delen <span class="beta">beta</span></button>
     </div>
     <button class="big" id="start" disabled>Start</button>
@@ -165,7 +166,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button class="big no" id="no" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Fout</button>
     </div>
     <button class="big warm" id="again">Nog eens!</button>
-    <div class="small"><button id="known">Ken ik al, weglaten</button><button id="edit">Cirkels aanpassen</button><button id="restart">Opnieuw</button></div>
+    <div class="small"><button id="known">Ken ik al, weglaten</button><button id="edit">Cirkels aanpassen</button><button id="restart">Opnieuw</button><button id="saveP">Bewaren</button></div>
   </section>
 </main>
 
@@ -174,6 +175,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/rabbit.js"></script>
 <script src="assets/share.js"></script>
 <script src="assets/detect.js"></script>
+<script src="assets/saves.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -273,7 +275,12 @@ function tapGuess([x,y]){
 }
 $('guess').addEventListener('click',()=>{
   const ph=photos[pi];if(!ph)return;
-  if(!ph.guess){try{ph.guess=findBoxes(ph.img)}catch(e){ph.guess=[]}}
+  if(!ph.guess){
+    try{ph.guess=findBoxes(ph.img)}catch(e){ph.guess=[]}
+    // boxes chosen before this exercise was saved: link them to the same boxes found now
+    const same=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.w-b.w)+Math.abs(a.h-b.h)<.004;
+    for(const s of here())if(s.cand&&!ph.guess.includes(s.cand)){const r=ph.guess.find(r=>same(r,s.cand));if(r)s.cand=r}
+  }
   ph.showG=!ph.showG;tools();draw();
   if(ph.showG){const np=ph.guess.filter(r=>r.kind==='pic').length,nb=ph.guess.length-np;
     $('sTip').textContent=ph.guess.length?`${np} ${np===1?'plaatje':'plaatjes'} en ${nb} ${nb===1?'vakje':'vakjes'} gevonden. Tik op wat je wilt kiezen. Klopt iets niet? Teken zelf een cirkel.`:'Geen vakjes gevonden. Teken zelf een cirkel.'}
@@ -287,7 +294,10 @@ for(const b of document.querySelectorAll('.small .all'))b.addEventListener('clic
 let kind='connect',queue=[],shared=false;
 const TITLE={connect:'Verbinden',name:'Benoemen',hide:'Verbergen'};
 const single=()=>kind!=='connect'; // Benoemen and Verbergen use one group
-$('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const x of $('kind').children)x.classList.toggle('on',x===b);app.classList.toggle('name',kind==='name');app.classList.toggle('hide',kind==='hide');$('ttl').textContent=TITLE[kind];if(single())setTool(1);tools();draw()});
+let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
+const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]};
+function setKind(k){kind=k;for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
   const ph=photos[pi],sg=!!(ph&&ph.showG),taken=new Set(here().map(s=>s.cand)),free=k=>sg?ph.guess.filter(r=>r.kind===k&&!taken.has(r)).length:0;
@@ -296,6 +306,7 @@ function tools(){
   const how=sg?'Tik op een vakje of teken een cirkel rond elk ding':'Teken met je vinger een cirkel rond elk ding';
   const kn=shapes.filter(x=>x.known).length;$('unknown').classList.toggle('any',kn>0);
   // Verbergen needs the whole photo, which is too big for a link: not shared (yet)
+  $('save').disabled=!shapes.length;
   $('share').disabled=!shapes.length||kind==='hide'||(kind==='connect'&&!(shapes.some(x=>x.g===1)&&shapes.some(x=>x.g===2)));
   if(kind==='hide'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'stukje':'stukjes'} om te verbergen. Klaar? Tik op Start.`:how+' om te verbergen.';return}
   if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
@@ -309,7 +320,10 @@ $('tool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('undo').addEventListener('click',()=>{const h=here();if(h.length)shapes.splice(shapes.lastIndexOf(h[h.length-1]),1);tools();draw()});
 $('clear').addEventListener('click',()=>{shapes=shapes.filter(x=>x.p!==photos[pi]);tools();draw()});
 function toSetup(){app.classList.remove('play','won');app.classList.add('setup');shapes.forEach(s=>s.done=false);hill.reset();tools();requestAnimationFrame(fit)}
+/* score of the round being played: kept in the history when it is finished */
+let score={right:0,wrong:0,skip:0,t0:0};
 function startGame(){
+  score={right:0,wrong:0,skip:0,t0:Date.now()};
   if(kind==='hide')return startHide();
   if(kind==='name'){
     if(shared&&!shapes.some(x=>!x.known))shapes.forEach(x=>x.known=false);
@@ -325,12 +339,12 @@ function startGame(){
 }
 $('start').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
 $('edit').addEventListener('click',toSetup);
-$('unknown').addEventListener('click',()=>{shapes.forEach(x=>x.known=false);tools();draw()});
+$('unknown').addEventListener('click',()=>{shapes.forEach(x=>x.known=false);tools();draw();quietSave()});
 $('known').addEventListener('click',async()=>{
   if(kind!=='name'||hill.busy||!queue.length)return;
-  const s=queue.shift();s.known=true;setBtns(false);
+  const s=queue.shift();s.known=true;score.skip++;setBtns(false);quietSave();
   hill.setSteps(Math.max(hill.pos,hill.steps-1));
-  if(!queue.length){$('nameLeft').textContent='';$('pTip').textContent='Alles benoemd!';while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!')}
+  if(!queue.length)finish();
   else{$('pTip').textContent='Weggelaten. Volgende!';showNext()}
 });
 
@@ -397,14 +411,25 @@ function propose(s){
   cand=cand===s?null:s;setBtns(!!cand);$('pTip').textContent=cand?'Klopt het?':'Zoek rechts wat erbij hoort.';mark();
 }
 function shake(s){if(s&&s.el){s.el.classList.remove('bad');void s.el.offsetWidth;s.el.classList.add('bad')}}
-async function finish(){$('nameLeft').textContent='';$('hideLeft').textContent='';$('pTip').textContent=kind==='name'?'Alles benoemd!':kind==='hide'?'Alles gevonden!':'Alles verbonden!';while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!')}
+async function finish(){
+  $('nameLeft').textContent='';$('hideLeft').textContent='';
+  const {right,wrong,skip}=score;
+  $('pTip').textContent=(kind==='name'?'Alles benoemd!':kind==='hide'?'Alles gevonden!':'Alles verbonden!')+` ${right} juist, ${wrong} fout${skip?`, ${skip} gekend`:''}.`;
+  logPlay();
+  while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!');
+}
+function logPlay(){
+  if(!window.Saves||!score.t0)return;
+  const p={game:saveId||'verbind',name:saveName,kind,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:score.skip};score.t0=0;
+  Saves.addPlay(p).then(id=>{if(!saveId)unsaved.push(id)}).catch(()=>{});
+}
 addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connect'){go(slideIdx(),'auto');center1(act);nav()}});
 
 $('yes').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(true);
-  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.shift();await hill.up();if(!queue.length)finish();else showNext();return}
+  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.shift();score.right++;await hill.up();if(!queue.length)finish();else showNext();return}
   if(!cand||!act||hill.busy)return;
-  const a=act,b=cand,i=slideIdx();a.done=b.done=true;cand=null;setBtns(false);
+  const a=act,b=cand,i=slideIdx();a.done=b.done=true;cand=null;setBtns(false);score.right++;
   const m=new Image();m.src=b.src;m.alt='';m.className='mate';a.el.appendChild(m);
   b.el.classList.add('gone');setTimeout(()=>{b.el.remove();b.el=null;go(i,'auto');nav()},still()?0:260);
   act=nextAct();L.splice(L.indexOf(a),1);L.push(a);c1.appendChild(a.el);mark();center1(act);
@@ -414,9 +439,9 @@ $('yes').addEventListener('click',async()=>{
 });
 $('no').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(false);
-  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens.';await hill.down();$('pTip').textContent='Hoe heet dit?';showNext();return}
+  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);score.wrong++;queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens.';await hill.down();$('pTip').textContent='Hoe heet dit?';showNext();return}
   if(!cand||!act||hill.busy)return;
-  const b=cand;cand=null;setBtns(false);shake(act);shake(b);mark();$('pTip').textContent='Probeer nog eens.';
+  const b=cand;cand=null;setBtns(false);score.wrong++;shake(act);shake(b);mark();$('pTip').textContent='Probeer nog eens.';
   await hill.down();
 });
 
@@ -474,7 +499,7 @@ hCv.addEventListener('click',e=>{
   hPend=s;s.open=true;$('pTip').textContent='Klopt het?';hTween(s,0,350).then(()=>{if(hPend===s)setBtns(true)});
 });
 async function hideAnswer(ok){
-  const s=hPend;if(!s||hill.busy)return;hPend=null;setBtns(false);
+  const s=hPend;if(!s||hill.busy)return;hPend=null;setBtns(false);score[ok?'right':'wrong']++;
   if(ok){
     s.done=true;hDraw();hLeft();
     const photoDone=!hHere().some(x=>!x.done);
@@ -524,7 +549,7 @@ async function receive(bytes){
     if(meta.a!=='verbind'||!k||!Array.isArray(g)||g.length!==pics.length||!pics.length||g.some(x=>x!==1&&x!==2))throw 0;
     if(k==='connect'&&!(g.includes(1)&&g.includes(2)))throw 0;
     await Promise.all(pics.map(p=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=p.url})));
-    shared=true;kind=k;app.classList.toggle('name',k==='name');$('ttl').textContent=k==='name'?'Benoemen':'Verbinden';
+    shared=true;setKind(k);
     shapes=pics.map((p,i)=>({g:g[i],src:p.url,pts:[],p:null,done:false}));
     app.classList.remove('loading');app.classList.add('has','shared');startGame();
   }catch(e){
@@ -532,7 +557,78 @@ async function receive(bytes){
   }
 }
 $('hwfile').addEventListener('change',async()=>{const f=$('hwfile').files[0];$('hwfile').value='';if(f)receive(await Share.fromFile(f))});
-const fromLink=Share.fromHash();if(fromLink)receive(fromLink);
+
+/* saving on this device: the photos (made a bit smaller), the circles and the kind of game, under a name.
+   Opened again from Bewaard (verbind.html?bewaard=<id>), where the scores of each round are listed too. */
+const toBlob=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',q));
+function photoBlob(ph){
+  if(!ph.blob){
+    const im=ph.img,k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    ph.blob=toBlob(c,.88).catch(e=>{ph.blob=null;throw e});
+  }
+  return ph.blob;
+}
+async function thumbBlob(){
+  const s=shapes[0],src=photos[0]?photos[0].img:await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=s.src});
+  const w=src.naturalWidth,h=src.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=160;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,160,160);g.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,160,160);
+  return toBlob(c,.8);
+}
+async function record(id,name){
+  const pics=await Promise.all(photos.map(photoBlob));
+  const list=await Promise.all(shapes.map(async s=>{
+    const o={ph:s.p?photos.indexOf(s.p):-1,g:s.g,pts:s.pts,known:!!s.known};
+    if(s.cand)o.cand={x:s.cand.x,y:s.cand.y,w:s.cand.w,h:s.cand.h,kind:s.cand.kind};
+    if(!s.p)o.pic=s.blob||(s.blob=await (await fetch(s.src)).blob());
+    return o;
+  }));
+  return {id,name,kind,photos:pics,shapes:list,thumb:await thumbBlob()};
+}
+const tip=t=>{$(app.classList.contains('play')?'pTip':'sTip').textContent=t};
+async function saveGame(){
+  if(!shapes.length||!window.Saves)return;
+  const r=await Saves.ask({title:'Oefening bewaren',
+    text:'Geef ze een naam. Ze blijft op dit toestel; je vindt ze terug bij Bewaard op de startpagina, met de scores van elke keer.',
+    value:saveName||`${TITLE[kind]} ${new Date().toLocaleDateString('nl-BE',{day:'numeric',month:'short'})}`,
+    ok:'Bewaren',alt:saveId?'Als nieuwe bewaren':null});
+  if(!r)return;
+  try{
+    const id=await Saves.put(await record(r.alt?null:saveId,r.name));
+    await Saves.relink(unsaved,id,r.name);unsaved=[];
+    saveId=id;saveName=r.name;app.classList.add('saved');title();tip(`Bewaard als „${r.name}”.`);
+  }catch(e){tip('Bewaren lukte niet. Is het toestel vol?')}
+}
+/* "Ken ik al" is kept in a saved exercise right away */
+let quietBusy=null;
+function quietSave(){if(!saveId||!window.Saves)return;const id=saveId,name=saveName;quietBusy=Promise.resolve(quietBusy).then(()=>record(id,name)).then(Saves.put).catch(()=>{})}
+$('save').addEventListener('click',saveGame);$('saveP').addEventListener('click',saveGame);
+
+async function loadSaved(id){
+  app.classList.add('loading');
+  try{
+    const g=await Saves.get(id);if(!g)throw 0;
+    const ps=(g.photos||[]).map(b=>({url:URL.createObjectURL(b),img:new Image(),blob:Promise.resolve(b)}));
+    await Promise.all(ps.map(ph=>new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url})));
+    photos=ps;pi=0;
+    shapes=(g.shapes||[]).map(s=>{
+      const o={g:s.g,pts:s.pts,known:!!s.known,done:false,p:s.ph>=0?photos[s.ph]:null};
+      if(s.cand)o.cand=s.cand;if(s.pic){o.blob=s.pic;o.src=URL.createObjectURL(s.pic)}
+      return o;
+    }).filter(s=>s.p||s.src);
+    if(!shapes.length)throw 0;
+    saveId=g.id;saveName=g.name;shared=!photos.length; // cut-outs only (saved from a shared link): nothing to edit
+    app.classList.remove('loading');app.classList.add('has','saved');app.classList.toggle('shared',shared);
+    setKind(['connect','name','hide'].includes(g.kind)?g.kind:'connect');
+    if(photos.length)show(0);
+    startGame();
+  }catch(e){
+    app.classList.remove('loading');$('emptyMsg').textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.';
+  }
+}
+const fromLink=Share.fromHash(),savedId=new URLSearchParams(location.search).get('bewaard');
+if(fromLink)receive(fromLink);else if(savedId&&window.Saves)loadSaved(savedId);
 tools();
 }
 </script>

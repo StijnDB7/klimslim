@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bewaard · KlimSlim</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+h2.sec{margin:8px 4px -2px;font:600 19px var(--ui)}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+.empty a{color:#1b6fd8;font-weight:600}
+#games{display:grid;gap:12px}
+.gm{padding:12px;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.gm .th{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--soft);grid-row:1/3}
+.gm b{display:block;font:600 19px/1.2 var(--ui);overflow-wrap:anywhere}
+.gm .d{display:block;color:var(--muted);font-size:14px;line-height:1.3}
+.gm .play{grid-row:1/3;grid-column:3;text-decoration:none;background:var(--yes);color:#fff;font:600 18px var(--ui);padding:12px 16px;border-radius:16px;box-shadow:0 4px 0 var(--yesD)}
+.gm .play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yesD)}
+.gm .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.acts button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
+.acts button.on{background:#1b6fd8;color:#fff}
+.acts .del{margin-left:auto;color:var(--no)}
+.gm .plays{grid-column:1/-1}
+.kind{display:inline-block;font:600 12px var(--ui);padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--ink);margin-right:4px;vertical-align:1px}
+/* one row per round: when, score bar, numbers */
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 2px;border-top:1px solid var(--line)}
+.pl:first-child{border-top:0}
+.pl .w{font:600 15px var(--ui)}
+.pl .n{font:600 15px var(--ui);text-align:right;white-space:nowrap}
+.pl .n .ok{color:var(--yesD)}.pl .n .ko{color:var(--noD)}
+.pl .i{grid-column:1/-1;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.bar2{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--no) 35%,transparent);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--yes);border-radius:4px}
+.best{color:var(--yesD);font-weight:600}
+#hist{padding:6px 14px}
+.day{font:600 14px var(--ui);color:var(--muted);margin:10px 2px 0}.day::first-letter{text-transform:uppercase}
+#wipe{align-self:center;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--no);font:600 15px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+#more{align-self:center}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;padding-top:8px}
+@media (min-aspect-ratio:5/4) and (max-height:820px){main{max-width:760px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1>Bewaard</h1>
+    <span style="width:46px"></span>
+  </div>
+
+  <h2 class="sec">Oefeningen</h2>
+  <div id="games"><div class="card empty">Laden…</div></div>
+
+  <h2 class="sec">Geschiedenis</h2>
+  <div class="card" id="hist"><div class="empty">Laden…</div></div>
+  <div class="acts" id="more" hidden><button>Meer tonen</button></div>
+  <button id="wipe" hidden>Geschiedenis wissen</button>
+
+  <footer>Alles blijft op dit toestel. Er wordt niets geüpload.</footer>
+</main>
+<script src="assets/saves.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KIND={connect:'Verbinden',name:'Benoemen',hide:'Verbergen',letters:'Letters',words:'Woorden',math:'Rekenen'};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ratio=p=>{const n=p.right+p.wrong;return n?p.right/n:1};
+/* best round: most right compared to wrong, then the quickest */
+const best=ps=>ps.reduce((b,p)=>!b||ratio(p)>ratio(b)||(ratio(p)===ratio(b)&&p.ms<b.ms)?p:b,null);
+const label=(p,games)=>{const g=games[p.game];return g?g.name:p.game==='verbind'?KIND[p.kind]+' (niet bewaard)':KIND[p.kind]||p.game};
+function row(p,games,showName){
+  const r=Math.round(ratio(p)*100);
+  return `<div class="pl">
+    <span class="w">${showName?esc(label(p,games))+' · ':''}${esc(Saves.when(p.at))}</span>
+    <span class="n"><span class="ok">${p.right} juist</span> · <span class="ko">${p.wrong} fout</span>${p.skip?` · ${p.skip} gekend`:''} · ${Saves.dur(p.ms)}</span>
+    <span class="bar2" role="img" aria-label="${r}% juist"><i style="width:${r}%"></i></span>
+    ${p.info?`<span class="i">${esc(p.info)}</span>`:''}
+  </div>`;
+}
+let games={},plays=[],shown=30,urls=[];
+async function load(){
+  let list=[];
+  try{[list,plays]=await Promise.all([Saves.list(),Saves.plays()])}
+  catch(e){$('games').innerHTML='<div class="card empty">Bewaren werkt niet in deze browser (privévenster?).</div>';$('hist').innerHTML='';return}
+  urls.forEach(URL.revokeObjectURL);urls=[];
+  games={};for(const g of list)games[g.id]=g;
+  const by={};for(const p of plays)(by[p.game]=by[p.game]||[]).push(p);
+
+  $('games').innerHTML=list.length?list.map(g=>{
+    const ps=by[g.id]||[],b=best(ps),n=(g.shapes||[]).length,th=g.thumb?URL.createObjectURL(g.thumb):'';if(th)urls.push(th);
+    const what=g.kind==='connect'?`${n} plaatjes`:g.kind==='hide'?`${n} ${n===1?'stukje':'stukjes'}`:`${n} ${n===1?'ding':'dingen'}`;
+    return `<div class="card gm" data-id="${esc(g.id)}">
+      ${th?`<img class="th" src="${th}" alt="">`:'<span class="th"></span>'}
+      <span><b>${esc(g.name)}</b><span class="d"><span class="kind">${KIND[g.kind]||''}</span>${what}${(g.photos||[]).length>1?` · ${g.photos.length} foto's`:''}</span></span>
+      <a class="play" href="verbind.html?bewaard=${encodeURIComponent(g.id)}">Spelen</a>
+      <span class="d">${ps.length?`${ps.length}× gespeeld · laatst ${esc(Saves.when(ps[0].at))}${b?` · <span class="best">beste ${b.right}/${b.right+b.wrong}</span>`:''}`:'Nog niet gespeeld'}</span>
+      <div class="acts"><button data-a="scores"${ps.length?'':' disabled'}>Scores</button><button data-a="name">Naam</button><button data-a="del" class="del">Weg</button></div>
+      <div class="plays" hidden>${ps.map(p=>row(p,games,false)).join('')}</div>
+    </div>`}).join('')
+    :'<div class="card empty">Nog niets bewaard. Maak een oefening in <a href="verbind.html">Verbinden</a> en tik op Bewaren.</div>';
+  hist();
+}
+function hist(){
+  let h='',day='';
+  for(const p of plays.slice(0,shown)){
+    const d=new Date(p.at).toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+    if(d!==day){h+=`<div class="day">${esc(d)}</div>`;day=d}
+    h+=row(p,games,true);
+  }
+  $('hist').innerHTML=h||'<div class="empty">Nog geen rondes gespeeld. Elke ronde die tot de finish komt, komt hier.</div>';
+  $('more').hidden=plays.length<=shown;$('wipe').hidden=!plays.length;
+}
+$('more').addEventListener('click',()=>{shown+=50;hist()});
+$('games').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const card=b.closest('.gm'),id=card.dataset.id,g=games[id];if(!g)return;
+  if(b.dataset.a==='scores'){const box=card.querySelector('.plays');box.hidden=!box.hidden;b.classList.toggle('on',!box.hidden)}
+  if(b.dataset.a==='name'){const r=await Saves.ask({title:'Andere naam',value:g.name,ok:'Klaar'});if(r){await Saves.rename(id,r.name);load()}}
+  if(b.dataset.a==='del'&&confirm(`„${g.name}” weggooien? De foto's en de scores van deze oefening gaan weg.`)){await Saves.remove(id);load()}
+});
+$('wipe').addEventListener('click',async()=>{if(confirm('Alle scores wissen? De bewaarde oefeningen blijven.')){await Saves.clearPlays();load()}});
+load();
+/* back from a game (browser back button keeps this page): show the new scores */
+addEventListener('pageshow',e=>{if(e.persisted)load()});
+}
+</script>
+</body>
+</html>

@@ -156,10 +156,19 @@ function spin(){
     busy=false;ready=true;setBtns(true)},dur+30);
 }
 const next=()=>{timer=setTimeout(spin,150)};
-async function walk(){if(!ready)return;ready=false;setBtns(false);const top=await hill.up();if(top)win();else next()}
-async function fall(){if(!ready)return;ready=false;setBtns(false);await hill.down();next()}
-function win(){app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
+/* score of this round, kept in the history (assets/saves.js) when the finish is reached */
+let score={right:0,wrong:0,t0:0};
+function info(){
+  if(GAME==='math')return cfg.ops.join(' ')+(cfg.ops.some(o=>o==='+'||o==='−')?` tot ${cfg.max}`:'')+(cfg.ops.some(o=>o==='×'||o==='÷')?` · tafel ${cfg.tabs.join(', ')}`:'');
+  if(GAME==='letters')return cfg.letters.join(' ');
+  const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
+}
+async function walk(){if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;const top=await hill.up();if(top)win();else next()}
+async function fall(){if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.wrong++;await hill.down();next()}
+function win(){
+  if(window.Saves&&score.t0)Saves.addPlay({game:SLUG[GAME],name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
+  app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
+function reset(){score={right:0,wrong:0,t0:0};clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
 
 /* settings */
 let d={};

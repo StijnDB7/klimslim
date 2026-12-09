@@ -38,6 +38,10 @@ header p{margin:6px 0 0;color:var(--muted);font-size:17px}
 .tile span.d{font-size:13.5px;line-height:1.3}
 @media (max-aspect-ratio:5/4){#hill{max-height:26svh}}
 @media (max-height:700px){header p{display:none}.tile{padding:12px;gap:6px}}
+/* Bewaard: one wide row under the games */
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;padding:12px 14px}
+.tile.wide .ic{width:44px;height:44px;border-radius:14px}
+.tile.wide .go{display:block}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;padding-top:8px}
 </style>
 </head>
@@ -70,12 +74,24 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;paddi
       <span><b>Verbinden <span class="beta">beta</span></b><span class="d">Op een foto verbinden of benoemen</span></span>
       <svg class="go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
     </a>
+    <a class="card tile wide" href="bewaard.html">
+      <span class="ic" style="background:#ffb020"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2a1d00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
+      <span><b>Bewaard</b><span class="d" id="savedSub">Bewaarde oefeningen en scores</span></span>
+      <svg class="go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
   </div>
   <footer>Alles blijft op dit toestel. Er wordt niets geüpload.</footer>
 </main>
 <script src="assets/reward.js"></script>
 <script src="assets/hill.js"></script>
 <script src="assets/rabbit.js"></script>
+<script src="assets/saves.js"></script>
+<script>
+Promise.all([Saves.list(),Saves.plays()]).then(([g,p])=>{
+  if(!g.length&&!p.length)return;
+  document.getElementById('savedSub').textContent=`${g.length} ${g.length===1?'oefening':'oefeningen'} bewaard · ${p.length} ${p.length===1?'ronde':'rondes'} gespeeld`;
+}).catch(()=>{});
+</script>
 <script>
 {
 const host=document.getElementById('hill'),rew=document.getElementById('rew');

@@ -3,8 +3,11 @@
 Kleine huiswerkspelletjes voor de kinderen, onder de naam KlimSlim. Alles draait in de browser; er wordt niets geüpload en niets van elders geladen (ook de lettertypes staan in `assets/fonts`).
 
 - `letters.html`, `woorden.html`, `rekenen.html`: Letters, Woorden en Rekenen. Draai een kaart, de ouder tikt Juist of Fout. Ze delen `assets/flash.js` en `assets/flash.css`; elk spel onthoudt zijn eigen instellingen.
-- `verbind.html`: Verbinden (beta): omcirkel op een foto wat bij elkaar hoort, en kies daarna links een plaatje en rechts (schuifbalk) wat erbij hoort. Of Benoemen: zeg hoe elk omcirkeld ding heet. Met "Raad de vakjes" zoekt de pagina zelf de plaatjes en vakjes op de foto (op het toestel, zonder internet); tik ze aan of teken zelf een cirkel.
+  - Woorden heeft twee soorten: **Eigen woorden** (zelf typen) en **Woorden maken**: kies de letters en klanken die je kind kent en hoe lang de woorden mogen zijn (2 tot 5 letters); je krijgt de 40 bekendste echte woorden met alleen die letters. Klanken als aa, oe, ij tellen als één; woorden met ch, ng of nk vallen weg.
+  - `assets/woorden-nl.js`: 1484 Nederlandse woorden met de leeftijd waarop kinderen ze leren, uit de leeftijdsnormen van Ghyselinck e.a. (2000, 2003), Moors e.a. (2013) en Brysbaert e.a. (2014), https://osf.io/fq7h3/ (vrij voor onderzoek). Enkele woorden bewust weggelaten.
+- `verbind.html`: Verbinden (beta): omcirkel op een foto wat bij elkaar hoort, en kies daarna links een plaatje en rechts (schuifbalk) wat erbij hoort. Of Benoemen: zeg hoe elk omcirkeld ding heet. Of Verbergen: de gekozen stukjes worden afgedekt op de foto; zeg wat eronder zit en tik om te kijken (nog niet te delen). Met "Raad de vakjes" zoekt de pagina zelf de plaatjes en vakjes op de foto (op het toestel, zonder internet); tik ze aan of teken zelf een cirkel.
 - `assets/detect.js`: zoekt plaatjes en vakjes op een foto
+- `bewaard.html` en `assets/saves.js`: Bewaard. In Verbinden kun je een oefening **bewaren** met een naam (foto's, cirkels en soort spel, in IndexedDB op het toestel); open ze later met Spelen (`verbind.html?bewaard=<id>`). Elke ronde die de finish haalt, komt in de geschiedenis met juist, fout en tijd, ook bij Letters, Woorden en Rekenen. "Ken ik al" bij Benoemen wordt meteen in de bewaarde oefening onthouden. Een oefening uit een gedeelde link kun je ook bewaren.
 - `assets/`: gedeelde stijl en lettertypes
 - De beloning is standaard het konijn; het mannetje op de heuvel kan ook.
 - Beloning (kies op de startpagina of bij Instellingen in elk spel; onthouden per toestel):
