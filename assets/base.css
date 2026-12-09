@@ -142,3 +142,8 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 /* new and unfinished things */
 .beta{display:inline-block;font:600 12px/1.4 var(--ui);background:#ffb020;color:#2a1d00;padding:1px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#banner.go{transform:translate(-50%,-50%) scale(1)}}
+
+/* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
+   Bump it with every commit: v<commit count after this commit> · <date>. */
+:root{--ver:"v6 · 09-12-2026"}
+body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

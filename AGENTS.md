@@ -4,6 +4,8 @@ Small homework games for young children (about 4 to 8), played on a parent's pho
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
 Live at https://stijndb7.github.io/klimslim/ (GitHub Pages, public repo StijnDB7/klimslim, branch `main`).
 Pushing to `main` publishes to the public site: ask before pushing.
+Every page shows a small version in the bottom right corner (`--ver` at the end of `assets/base.css`).
+Bump it in every commit: `v<commit count including this commit> · <dd-mm-yyyy>` (count = `git rev-list --count HEAD` + 1).
 
 The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and this file are in English.
 
