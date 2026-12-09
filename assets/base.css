@@ -11,8 +11,10 @@
   --hillTop:light-dark(#86db62,#3f8e47);--hillBot:light-dark(#3e9d3a,#1d5230);--hillLight:light-dark(#c4f59a,#6dbb72);--tuft:light-dark(#2f8a35,#173f26);
   --cloud:light-dark(#ffffff,#8592b8);--stars:0;--dirt:light-dark(#efd6a0,#7d6a4b);--stone:light-dark(#ffffff,#c9d3e6);
   --coat:#ff6b3d;--coatD:#d9502a;--hat:#2d7ff9;--hatL:#7fb2ff;--pants:#2b3a67;--skin:#ffd6b0;--scarf:#ffc928;
-  --yes:#22b35a;--yesD:#178a43;--no:#f0533f;--noD:#c23a28;--g1:#2d7ff9;--g2:#ff8a1f;
+  --yes:#1fa553;--yesD:#157a3b;--no:#f0533f;--noD:#c23a28;--g1:#2d7ff9;--g2:#ff8a1f;
   --pur:#8b5cf6;--pink:#e5489a;--teal:#0e9f9a;
+  --yesInk:light-dark(#157a3b,#4cc97a);--noInk:light-dark(#c23a28,#ff7a66); /* text in the Juist and Fout colours */
+  --link:light-dark(#1b6fd8,#7fb2ff); /* blue text and links (the #1b6fd8 fill of a selected thing stays) */
   /* the landscape on the home page and the wooden signs and frames */
   --skyTop:light-dark(#9fd7f8,#152246);--meadow:light-dark(#48a640,#1d5230);--meadowSoft:light-dark(#7fcf5f,#2b6a42);
   --sandInk:light-dark(#5b4523,#e8d6b0);--wood:light-dark(#8a5a35,#a77a4c);
@@ -36,12 +38,7 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
   main{gap:8px;padding-top:8px;padding-bottom:10px}
   .big{font-size:19px;padding:10px 8px 9px;gap:3px;border-radius:18px;box-shadow:0 4px 0 var(--d)}
   .big svg{width:28px;height:28px}
-  .icon{width:42px;height:42px}
-}
-/* wide and short (laptop, tablet or phone sideways): pages lay out in two columns, see each page */
-@media (min-aspect-ratio:5/4) and (max-height:820px){
-  main{max-width:1000px}
-  .scene{max-height:none}
+  .icon{width:44px;height:44px}
 }
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene>.flip{position:absolute;left:8px;top:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#1d2b3a;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12);z-index:2}
@@ -119,7 +116,7 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .check input{width:24px;height:24px}
 .done{display:block;width:100%;margin-top:18px;border:0;border-radius:18px;padding:16px;background:var(--yes);box-shadow:0 5px 0 var(--yesD);color:#fff;font:600 21px var(--ui);cursor:pointer}
 .done:disabled{opacity:.4}
-.warn{color:var(--no);font-size:15px;min-height:1.2em;margin-top:8px}
+.warn{color:var(--noInk);font-size:15px;min-height:1.2em;margin-top:8px}
 /* help: pop-up from a "?" button, and the help page */
 .help h2{margin-bottom:4px}
 .hIntro{font-size:17px!important;color:var(--ink)!important;margin:0 0 8px!important}
@@ -127,8 +124,8 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .hSteps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start;font:500 17px/1.4 var(--ui)}
 .hSteps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#1b6fd8;color:#fff;display:grid;place-items:center;font:700 17px var(--ui)}
 .hTip{margin:14px 0 0!important;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--ink)!important;font-size:15px!important;line-height:1.45}
-.hTip b:first-child{display:block;font:600 15px var(--ui);color:#1b6fd8;margin-bottom:2px}
-.hAll,.hBack{display:block;border:0;background:none;color:#1b6fd8;font:600 16px var(--ui);min-height:44px;cursor:pointer}
+.hTip b:first-child{display:block;font:600 15px var(--ui);color:var(--link);margin-bottom:2px}
+.hAll,.hBack{display:block;border:0;background:none;color:var(--link);font:600 16px var(--ui);min-height:44px;cursor:pointer}
 .hAll{width:100%;margin-top:6px;text-align:center}
 .hBack{margin:-8px 0 2px -4px;padding:0 4px}
 .hAll[hidden],.hBack[hidden]{display:none}

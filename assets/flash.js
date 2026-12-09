@@ -13,16 +13,17 @@ const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
 const DEF={src:'list',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2]};
 
-/* settings sheet: only the part for this game */
+/* settings sheet: only the part for this game.
+   Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
+const LPRE=`    <button data-p="b d">b d</button><button data-p="b d p q">b d p q</button><button data-p="m n u">m n u</button>
+    <button data-p="oe ou au ij">oe ou au ij</button><button data-p="ij ei">ij ei</button><button data-p="ou au">ou au</button>
+    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="m a aa n s i k r p oo ee t">eerste letters</button><button data-p="">Wissen</button>`;
+const SAME='<p class="same">Dezelfde letters als bij <b>Letters</b> en <b>Woorden maken</b>: kies je ze hier, dan veranderen ze daar ook.</p>';
 const SEC={
 letters:`<h3>Letters en klanken</h3>
   <p>Tik om aan of uit te zetten. Kies er minstens 2.</p>
-  <div class="pills" id="lpre">
-    <button data-p="b d">b d</button><button data-p="b d p q">b d p q</button><button data-p="m n u">m n u</button>
-    <button data-p="oe ou au ij">oe ou au ij</button><button data-p="ij ei">ij ei</button><button data-p="ou au">ou au</button>
-    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="">Wissen</button>
-  </div>
-  <div class="chips" id="chips"></div>`,
+  <div class="pills" id="lpre">${LPRE}</div>
+  <div class="chips" id="chips"></div>${SAME}`,
 words:`<h3>Woorden</h3>
   <div class="seg" id="src"><button data-s="list">Eigen woorden</button><button data-s="gen">Woorden maken</button></div>
   <div id="srcList">
@@ -36,8 +37,8 @@ words:`<h3>Woorden</h3>
   </div>
   <div id="srcGen">
     <p style="margin-top:10px">Kies de letters en klanken die je kind al kent. Je krijgt echte woorden met alleen die letters, de bekendste eerst.</p>
-    <div class="pills" id="gpre"><button data-g="same">Zelfde als bij Letters</button><button data-g="">Wissen</button></div>
-    <div class="chips" id="genChips"></div>
+    <div class="pills" id="gpre">${LPRE}</div>
+    <div class="chips" id="genChips"></div>${SAME}
     <div class="row"><label for="maxLen">Hoogstens</label><select id="maxLen"><option value="2">2 letters</option><option value="3">3 letters</option><option value="4">4 letters</option><option value="5">5 letters</option></select></div>
     <p id="genPrev" class="prev"></p>
   </div>`,
@@ -54,10 +55,8 @@ $('sheet').innerHTML=`<div class="panel">
   ${SEC[GAME]}
   ${GAME==='math'?'':`<div class="row"><label for="case">Toon als</label><select id="case"><option value="lower">klein (b)</option><option value="upper">hoofdletter (B)</option><option value="mix">allebei</option></select></div>`}
   <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
-  <div class="row"><label for="rew">Beloning</label><select id="rew"></select></div>
   <div class="warn" id="warn"></div>
   <button class="done" id="done">Klaar</button>
-  <div class="pills" style="justify-content:center;margin-bottom:0"><button id="shareBtn">Deel deze oefening <span class="beta">beta</span></button></div>
 </div>`;
 
 /* settings from storage or from a shared link: keep only values the game understands */
@@ -82,11 +81,11 @@ let cfg;
 try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('klimslim-letters')||localStorage.getItem('bdhill')||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
 /* a shared exercise is played without touching this device's own settings, until the parent keeps it (#keepBtn) */
 let shared=false;
-const save=()=>{if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+const save=()=>{if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(cfg));
+  if(GAME==='letters'||(GAME==='words'&&cfg.src==='gen'))localStorage.setItem(LSET,JSON.stringify(GAME==='letters'?cfg.letters:cfg.gen))}catch(e){}};
 
 const app=$('app'),card=$('card'),letter=$('letter'),hint=$('hint'),yes=$('yes'),no=$('no');
 const hill=Reward($('hill'),{steps:cfg.steps});
-$('rew').innerHTML=Reward.list().map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
 let busy=false,ready=false,last='',timer=0;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -126,8 +125,24 @@ function genWords(letters,maxLen){
   }
   return out;
 }
+/* one letter set for Letters and Woorden maken ('klimslim-letterset'). The first time it is made from what
+   Woorden maken had (if that was in use), else from Letters. Woorden only takes it when it gives at least 2 words;
+   otherwise it keeps its own letters (words() also falls back to the own words). */
+const LSET='klimslim-letterset';
+{let set=null;
+  try{set=JSON.parse(localStorage.getItem(LSET)||'null')}catch(e){}
+  if(!Array.isArray(set))try{
+    const w=JSON.parse(localStorage.getItem('klimslim-woorden')||'null')||{},l=JSON.parse(localStorage.getItem('klimslim-letters')||'null')||{};
+    set=w.src==='gen'&&Array.isArray(w.gen)?w.gen:Array.isArray(l.letters)?l.letters:Array.isArray(w.gen)?w.gen:null;
+  }catch(e){}
+  if(Array.isArray(set)){
+    set=ALL.filter(l=>set.includes(l));
+    if(GAME==='letters'&&set.length>=2)cfg.letters=set;
+    if(GAME==='words'&&genWords(set,cfg.maxLen).length>=2)cfg.gen=set;
+  }
+}
 let genCache=null;
-const words=()=>{if(cfg.src!=='gen')return cfg.words;const k=cfg.gen.join()+'|'+cfg.maxLen;if(!genCache||genCache.k!==k)genCache={k,w:genWords(cfg.gen,cfg.maxLen)};return genCache.w};
+const words=()=>{if(cfg.src!=='gen')return cfg.words;const k=cfg.gen.join()+'|'+cfg.maxLen;if(!genCache||genCache.k!==k)genCache={k,w:genWords(cfg.gen,cfg.maxLen)};return genCache.w.length>=2?genCache.w:cfg.words}; // too few words: the own words
 const pool=()=>GAME==='words'?words():cfg.letters;
 function one(){
   if(GAME==='math')return sum();
@@ -150,9 +165,9 @@ function pick(){
   }
   last=x.t.toLowerCase();cur=x;return x;
 }
-function spin(){
-  if(busy||hill.busy||app.classList.contains('won'))return;
-  clearTimeout(timer);busy=true;ready=false;setBtns(false);hint.textContent='…';$('ans').textContent='';letter.classList.remove('land');
+function spin(msg){
+  if(busy||app.classList.contains('won')||goal>=hill.steps)return; // the finish is reached, the rabbit is still on its way
+  clearTimeout(timer);busy=true;ready=false;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
   const items=[reel().lastElementChild.textContent];for(let i=0;i<9;i++)items.push(one().t);
   const fin=pick();items.push(fin.t);
   const r=reel();r.style.transition='none';r.style.transform='translateY(0)';
@@ -165,7 +180,12 @@ function spin(){
     if(GAME==='math'&&cfg.showAns)$('ans').textContent='= '+fin.r;
     busy=false;ready=true;setBtns(true)},dur+30);
 }
-const next=()=>{timer=setTimeout(spin,150)};
+const next=msg=>{timer=setTimeout(()=>spin(msg),150)};
+/* Faster pace: the reward scene moves in a queue of its own while the next card already spins,
+   so the parent can judge the next answer before the rabbit has landed. goal is where the scene
+   will be once the queue is done; the round ends when goal reaches the finish. */
+let goal=0,moves=0,chain=Promise.resolve();
+function move(fn){moves++;const p=chain.then(fn).catch(()=>{}).then(()=>{moves--});chain=p;return p}
 /* score of this round, kept in the history (assets/saves.js) when the finish is reached */
 let score={right:0,wrong:0,t0:0};
 function info(){
@@ -176,18 +196,22 @@ function info(){
 /* missed: the last answer was Fout. A Fout right after a Fout costs no step, so a child who gets
    half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
 let missed=false;
-async function walk(){if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;missed=false;const top=await hill.up();if(top)win();else next()}
+async function walk(){
+  if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;missed=false;
+  goal=Math.min(hill.steps,goal+1);const done=move(()=>hill.up());
+  if(goal>=hill.steps){await done;win()}else next();
+}
 async function fall(){
   if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.wrong++;
   if(cur)retry.push({x:cur,wait:2+ri(0,1)});
-  if(missed){hint.textContent='Die komt straks nog eens.';await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:700))}
-  else{missed=true;await hill.down()}
+  if(missed){next('Die komt straks nog eens.');return}
+  missed=true;goal=Math.max(0,goal-1);move(()=>hill.down());
   next();
 }
 function win(){
   if(window.Saves&&score.t0)Saves.addPlay({game:SLUG[GAME],name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
+function reset(){goal=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -232,21 +256,17 @@ clickOn('lpre',b=>{d.letters=b.dataset.p.split(' ').filter(Boolean);drawSheet()}
 clickOn('wpre',b=>{$('words').value=b.dataset.w.split(',').join('\n');check()});
 clickOn('src',b=>{d.src=b.dataset.s;drawSheet()});
 clickOn('genChips',b=>{const l=b.dataset.l;d.gen=d.gen.includes(l)?d.gen.filter(x=>x!==l):[...d.gen,l];drawSheet()});
-clickOn('gpre',b=>{
-  if(b.dataset.g==='same'){let l=null;try{l=JSON.parse(localStorage.getItem('klimslim-letters')||'null').letters}catch(e){}d.gen=Array.isArray(l)?ALL.filter(x=>l.includes(x)):[]}
-  else d.gen=[];
-  drawSheet();
-});
+clickOn('gpre',b=>{d.gen=b.dataset.p.split(' ').filter(Boolean);drawSheet()});
 if(on('maxLen'))$('maxLen').addEventListener('change',check);
 for(const id of ['words','max','tab'])if(on(id))$(id).addEventListener('input',check);
 $('gear').addEventListener('click',()=>{
-  if(busy||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen]};
+  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen]};
   if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
   if(on('max')){$('max').value=String(cfg.max);$('tab').value=cfg.tabs.join(', ');$('showAns').checked=!!cfg.showAns}
-  $('len').value=String(cfg.steps);$('rew').value=Reward.get();
-  drawSheet();$('sheet').classList.add('on');$('done').focus();
+  $('len').value=String(cfg.steps);
+  drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
 });
 function closeSheet(){$('sheet').classList.remove('on');$('gear').focus()}
 function apply(){
@@ -257,18 +277,8 @@ function apply(){
   const t=parseTabs();if(t.length)cfg.tabs=t;
   if(on('case'))cfg.case=$('case').value;
   cfg.steps=+$('len').value;
-  /* the reward scene is this device's own choice, not part of the exercise or a shared link */
-  hill.use($('rew').value);
 }
 $('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset()});
-/* share: only the settings for this game go in the link, so it stays short */
-$('shareBtn').addEventListener('click',async()=>{
-  if($('done').disabled)return;apply();save();last='';deck=[];reset();
-  const c={game:GAME,steps:cfg.steps};
-  if(GAME==='math')Object.assign(c,{ops:cfg.ops,max:cfg.max,tabs:cfg.tabs,showAns:cfg.showAns});
-  else Object.assign(c,{case:cfg.case},GAME==='letters'?{letters:cfg.letters}:cfg.src==='gen'?{src:'gen',gen:cfg.gen,maxLen:cfg.maxLen}:{words:cfg.words});
-  try{$('sheet').classList.remove('on');Share.dialog(await Share.pack({a:'letters',c}),KEY)}catch(e){$('warn').textContent='Delen lukte niet in deze browser.';$('sheet').classList.add('on')}
-});
 $('keepBtn').addEventListener('click',()=>{
   if($('done').disabled)return;shared=false;$('keepRow').hidden=true;apply();save();
   history.replaceState(null,'',location.pathname+location.search); // the link is no longer needed

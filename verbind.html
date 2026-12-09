@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verbinden · KlimSlim</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
@@ -14,7 +15,7 @@
 #empty small{color:var(--muted);font-size:15px;max-width:30ch}
 #stageWrap{padding:8px;display:none}
 .stage{position:relative;margin:0 auto;width:fit-content;max-width:100%;border-radius:18px;overflow:hidden}
-.stage img{display:block;max-width:100%;max-height:60svh;-webkit-user-drag:none}
+.stage img{display:block;max-width:100%;max-height:min(60svh,calc(100svh - 330px));-webkit-user-drag:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tip{font:500 16px var(--ui);color:var(--muted);text-align:center;margin:0}
 #setup,#play{display:none;flex-direction:column;gap:12px}
@@ -30,25 +31,23 @@
 #again{display:none}
 .won #again{display:flex}.won #play .btns{display:none}
 .has.play #stageWrap{display:none}
-/* play board: group 1 list on the left, a slider with group 2 on the right */
-#board{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.35fr);gap:4px;align-items:stretch;padding:6px;height:min(40svh,400px)}
-#c1{position:relative;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:7px;scrollbar-width:thin}
-#c1 .item{flex:1 0 78px;max-height:150px}
+/* play board: two galleries side by side, group 1 left and group 2 right. The two pictures in view are the choice. */
+#board{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:2px;align-items:stretch;padding:6px;height:clamp(170px,calc(100svh - 520px),420px)}
+@media (max-height:760px){#board{height:clamp(160px,calc(100svh - 440px),420px)}.nav button{width:38px;height:38px}#how button{min-height:42px}}
 .arrow{display:grid;place-items:center;color:var(--muted)}
-.arrow svg{width:20px;height:20px}
-.pick{display:flex;flex-direction:column;gap:6px;min-height:0}
-#c2{position:relative;flex:1;min-height:0;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:7px}
-#c2::-webkit-scrollbar{display:none}
-#c2 .item{flex:0 0 100%;height:100%;scroll-snap-align:center}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 4px}
+.arrow svg{width:22px;height:22px}
+.gal{display:flex;flex-direction:column;gap:6px;min-height:0}
+.gal .track{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;padding:7px;touch-action:pan-y}
+.gal .track::-webkit-scrollbar{display:none}
+.gal .item{flex:0 0 100%;width:100%;scroll-snap-align:center;cursor:grab}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 2px 2px}
 .nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .nav button:disabled{opacity:.3;cursor:default}
 .nav svg{width:22px;height:22px}
-#pos{font:600 15px var(--ui);color:var(--muted)}
+.nav span{font:600 15px var(--ui);color:var(--muted)}
 .item{position:relative;border-radius:16px;background:#fff;border:3px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.08);display:grid;place-items:center;padding:4px;cursor:pointer;overflow:hidden;transition:transform .15s,opacity .25s,box-shadow .12s}
 .item>img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;display:block;pointer-events:none}
 .g1i{--c:var(--g1)}.g2i{--c:var(--g2)}
-.item.act{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 40%,transparent)}
 .item.sel{--c:#8b5cf6;box-shadow:0 0 0 5px color-mix(in srgb,#8b5cf6 40%,transparent)}
 .item.done{--c:var(--yes);opacity:.6;cursor:default}
 .item .mate{inset:auto 4px 4px auto;width:42%;height:42%;object-fit:contain;background:#fff;border:2px solid var(--yes);border-radius:10px}
@@ -60,14 +59,22 @@
 .hide #tool{display:none}.hide.play #board{display:none}
 #hider{display:none;flex-direction:column;align-items:center;gap:6px;padding:8px}
 .hide.play #hider{display:flex}
-#hider .stage img{max-height:clamp(170px,calc(78svh - 345px),520px)}
+/* one hidden part at a time, zoomed in with the photo around it; "Hele foto" shows everything */
+.hView{position:relative;width:100%;height:clamp(200px,min(calc(100svh - 490px),42svh),620px);border-radius:16px;overflow:hidden;background:var(--soft)}
+.hView img{display:none}
+#hCv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+.hBar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 4px}
+#hAll{min-height:40px;border-radius:999px;border:0;padding:0 14px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
+#hAll.on{background:#1b6fd8;color:#fff}
 #hideLeft{font:500 15px var(--ui);color:var(--muted)}
 #namer{display:none;flex-direction:column;align-items:center;gap:6px;padding:14px;perspective:900px}
 .name.play #namer{display:flex}
 #nameImg{height:min(33svh,320px);width:100%;object-fit:contain;display:block;transition:transform .22s ease-in}
 #nameImg.turn{transform:rotateY(90deg)}
 #nameLeft{font:500 15px var(--ui);color:var(--muted)}
-#guessRow{display:none;margin:-2px 0}.has.setup #guessRow{display:flex}
+#guessRow{display:none;flex-direction:column;gap:6px;margin:-2px 0}.has.setup #guessRow{display:flex}
+#guessRow .small:not(:has(.any)){display:none}
+#how button{display:flex;align-items:center;justify-content:center;gap:8px}#how svg{width:22px;height:22px;flex:none}
 #thumbs{display:none;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
 .has.setup #thumbs{display:flex}
 .th{position:relative;flex:none;width:64px;height:64px;border-radius:14px;border:3px solid transparent;background:var(--card) center/cover no-repeat;cursor:pointer;scroll-snap-align:start;box-shadow:0 3px 0 rgba(0,0,0,.08);padding:0}
@@ -77,7 +84,6 @@
 .th.add{display:flex;flex-direction:column;gap:1px;font:600 12px var(--ui)}
 .th.add svg{width:26px;height:26px}
 /* a computer has no camera button: the gallery tile opens the file dialog */
-@media (hover:hover) and (pointer:fine){.th.cam{display:none}}
 /* zoom: the photo moves under a canvas that stays put, so lines stay sharp at any zoom */
 #img{transform-origin:0 0}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2}
@@ -85,30 +91,13 @@
 .zoom #zAll{display:none;font-size:15px}.zoomed .zoom #zAll{display:block}
 .zoom #zOut{display:none}.zoomed .zoom #zOut{display:block}
 #known,#unknown{display:none}.name.play:not(.won) #known{display:inline-block}.name.setup #unknown.any{display:inline-block}
-#openRow{margin-top:-4px}.has #openRow{display:none}
 /* each game has its own tile on the home page (verbind.html, ?m=name, ?m=hide): no switching here */
 #kind{display:none}
 .small label{border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);font:600 16px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);display:inline-flex;align-items:center}
 .shared #edit{display:none}.saved #saveP{display:none}
-#loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty,.loading #openRow{display:none}
-/* Start stays in reach while the photo is long */
-#start{position:sticky;bottom:10px;z-index:5}
-/* wide and short: photo or board on the left, controls and scene on the right */
-@media (min-aspect-ratio:5/4) and (max-height:820px){
-  #app.has{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:16px;align-content:start}
-  #app.has>.bar{grid-column:1/-1}
-  #app.has>#thumbs{grid-column:1}
-  #app.has>#guessRow{grid-column:2;grid-row:2;align-self:start}
-  #app.has>#stageWrap{grid-column:1}
-  #app.has>#setup{grid-column:2;grid-row:3/6;align-self:start}
-  #app.has.play>#play{grid-column:1/-1}
-  .stage img{max-height:calc(100svh - 170px)}
-  .has.play #play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"tip tip" "main hill" "main btns" "main small";column-gap:16px;row-gap:10px;align-items:start}
-  #pTip{grid-area:tip}#namer,#board,#hider{grid-area:main}#play #hill{grid-area:hill}#play .btns,#again{grid-area:btns}#play>.small{grid-area:small}
-  #board{height:calc(100svh - 120px)}
-  #nameImg{height:calc(100svh - 190px)}
-  #hider .stage img{max-height:calc(100svh - 170px)}
-}
+#loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty{display:none}
+/* Start stays in reach while the photo is long, once it can be pressed (greyed out it covered the controls) */
+#start:not(:disabled){position:sticky;bottom:10px;z-index:5}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
@@ -122,20 +111,22 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 
   <label class="card" id="empty" for="file">
     <span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
-    <b>Kies of maak foto's</b>
-    <small id="emptyMsg">Eén of meer foto's, bijvoorbeeld een werkblad. Ze blijven op je toestel en verdwijnen als je de pagina sluit.</small>
+    <b>Kies foto's</b>
+    <small id="emptyMsg">Eén of meer foto's van een werkblad, uit je fotogalerij. Ze blijven op je toestel en verdwijnen als je de pagina sluit.</small>
   </label>
   <input type="file" id="file" accept="image/*" multiple>
-  <input type="file" id="cam" accept="image/*" capture="environment">
-  <div class="small" id="openRow"><label for="hwfile">Gedeelde oefening openen</label></div>
-  <input type="file" id="hwfile">
   <div class="card" id="loading">Oefening laden…</div>
   <div id="thumbs"></div>
   <!-- above the photo, not below: on a phone the photo fills the screen and the buttons below it are out of reach -->
-  <div class="small" id="guessRow">
-    <button id="guess" class="hl">Raad de vakjes</button>
-    <button id="allPics" class="all" data-k="pic">Alle plaatjes</button>
-    <button id="allBoxes" class="all" data-k="box">Alle vakjes</button>
+  <div id="guessRow">
+    <div class="seg" id="how" role="group" aria-label="Hoe duid je aan?">
+      <button data-m="raad" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 7h6M17 4v6"/></svg>Raad</button>
+      <button data-m="draw" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Tekenen</button>
+    </div>
+    <div class="small">
+      <button id="allPics" class="all" data-k="pic">Alle plaatjes</button>
+      <button id="allBoxes" class="all" data-k="box">Alle vakjes</button>
+    </div>
   </div>
 
   <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas><div class="zoom"><button id="zAll">Hele foto</button><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button></div></div></div>
@@ -153,25 +144,23 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button id="photo">Foto weg</button>
       <button id="unknown">Gekende terugzetten</button>
       <button id="save" disabled>Bewaren</button>
-      <button id="share" disabled>Delen <span class="beta">beta</span></button>
     </div>
     <button class="big" id="start" disabled>Start</button>
   </section>
 
   <section id="play">
     <p class="tip" id="pTip">Kies links een plaatje en zoek rechts wat erbij hoort.</p>
-    <div class="card" id="hider"><div class="stage"><img id="hImg" alt="Werkblad met verstopte stukjes"><canvas id="hCv"></canvas></div><span id="hideLeft"></span></div>
+    <div class="card" id="hider"><div class="hView"><img id="hImg" alt=""><canvas id="hCv" role="img" aria-label="Werkblad met verstopte stukjes"></canvas></div><div class="hBar"><button id="hAll">Hele foto</button><span id="hideLeft"></span></div></div>
     <div class="card" id="namer"><img id="nameImg" alt="Wat is dit?"><span id="nameLeft"></span></div>
     <div class="card" id="board">
-      <div id="c1" aria-label="Groep 1"></div>
-      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
-      <div class="pick">
-        <div id="c2" aria-label="Kies wat erbij hoort"></div>
-        <div class="nav">
-          <button id="prev" aria-label="Vorige"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <span id="pos"></span>
-          <button id="next" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
+      <div class="gal" id="gal1">
+        <div class="track" id="c1" aria-label="Groep 1"></div>
+        <div class="nav"><button class="prev" aria-label="Vorige"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><span></span><button class="next" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+      </div>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></div>
+      <div class="gal" id="gal2">
+        <div class="track" id="c2" aria-label="Groep 2"></div>
+        <div class="nav"><button class="prev" aria-label="Vorige"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><span></span><button class="next" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
       </div>
     </div>
     <div id="hill"></div>
@@ -203,13 +192,12 @@ let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 const here=()=>shapes.filter(x=>x.p===photos[pi]);
 function thumbs(){
   $('thumbs').innerHTML=photos.map((ph,i)=>{const n=shapes.filter(x=>x.p===ph).length;return `<button class="th${i===pi?' on':''}" data-i="${i}" style="background-image:url('${ph.url}')" aria-label="Foto ${i+1}">${n?`<b>${n}</b>`:''}</button>`}).join('')+
-    `<label class="th add cam" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>Camera</label>`+
     `<label class="th add" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Foto's</label>`;
 }
-function show(i){pi=i;sel=null;disarm();view={z:1,x:0,y:0};img.src=photos[pi].url;applyView();thumbs()}
+function show(i){pi=i;sel=null;disarm();view={z:1,x:0,y:0};img.src=photos[pi].url;sync();applyView();tools()}
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.i)});
 /* add photos at any time: the circles on the photos already there stay */
-for(const id of ['file','cam'])$(id).addEventListener('change',()=>{const fs=[...$(id).files];$(id).value='';addPhotos(fs)});
+for(const id of ['file'])$(id).addEventListener('change',()=>{const fs=[...$(id).files];$(id).value='';addPhotos(fs)});
 function addPhotos(fs){
   if(!fs.length)return;
   const first=photos.length;
@@ -288,13 +276,13 @@ function draw(){
 }
 
 /* drawing circles: one finger draws (a drag) or picks (a tap); two fingers zoom and move the photo */
-const fingers=new Map();let pinch=null,twoDone=false;
+const fingers=new Map();let pinch=null,twoDone=false,pan=null;
 const spread=()=>{const [a,b]=[...fingers.values()],r=cv.getBoundingClientRect();
   return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:((a[0]+b[0])/2-r.left)/r.width,y:((a[1]+b[1])/2-r.top)/r.height}};
 cv.addEventListener('pointerdown',e=>{
   if(app.classList.contains('play'))return;
   e.preventDefault();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);
-  if(fingers.size===1&&!twoDone)cur=[evPt(e)];
+  if(fingers.size===1&&!twoDone){cur=[evPt(e)];pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:0}}
   else if(fingers.size===2){cur=null;twoDone=true;const m=spread();pinch={d:m.d,u:(m.x-view.x)/view.z,v:(m.y-view.y)/view.z,z:view.z};draw()}
 });
 cv.addEventListener('pointermove',e=>{
@@ -303,7 +291,13 @@ cv.addEventListener('pointermove',e=>{
     const m=spread(),z=Math.min(ZMAX,Math.max(1,pinch.z*m.d/Math.max(1,pinch.d)));
     view={z,x:clampO(m.x-pinch.u*z,z),y:clampO(m.y-pinch.v*z,z)};applyView();return;
   }
-  if(!cur)return;const p=evPt(e),q=cur[cur.length-1];
+  if(!cur)return;
+  if(mode==='raad'){ // choosing, not drawing: a drag only moves the photo when zoomed in
+    if(pan)pan.moved=Math.max(pan.moved,Math.hypot(e.clientX-pan.x,e.clientY-pan.y)); // finger travel on the screen
+    if(view.z>1&&pan){const r=cv.getBoundingClientRect();view={z:view.z,x:clampO(pan.vx+(e.clientX-pan.x)/r.width,view.z),y:clampO(pan.vy+(e.clientY-pan.y)/r.height,view.z)};applyView()}
+    cur.push(evPt(e));return;
+  }
+  const p=evPt(e),q=cur[cur.length-1];
   if(Math.hypot(p[0]-q[0],p[1]-q[1])>.004/view.z){cur.push(p);draw()}
 });
 function endDraw(e){
@@ -313,6 +307,7 @@ function endDraw(e){
   if(!cur)return;
   let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of cur){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
   const z=view.z; // sizes on the screen, so a small thing can be circled when zoomed in
+  if(mode==='raad'){if(!pan||pan.moved<12)tap(cur[0]);cur=null;pan=null;tools();draw();return} // a drag (or a pan) is never a tap
   if(cur.length>=8&&(x1-x0)*(y1-y0)*z*z>.0012){shapes.push({g:tool,pts:cur,done:false,p:photos[pi]});sel=null}
   else if((x1-x0)*z<.03&&(y1-y0)*z<.03)tap(cur[0]);
   cur=null;tools();draw();
@@ -342,18 +337,21 @@ function tapGuess([x,y]){
   const hit=ph.guess.filter(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0];if(!hit)return;
   if(!here().some(s=>s.cand===hit))addGuess(hit);
 }
-$('guess').addEventListener('click',()=>{
-  const ph=photos[pi];if(!ph)return;
-  if(!ph.guess){
-    try{ph.guess=findBoxes(ph.img)}catch(e){ph.guess=[]}
-    // boxes chosen before this exercise was saved: link them to the same boxes found now
-    const same=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.w-b.w)+Math.abs(a.h-b.h)<.004;
-    for(const s of here())if(s.cand&&!ph.guess.includes(s.cand)){const r=ph.guess.find(r=>same(r,s.cand));if(r)s.cand=r}
-  }
-  ph.showG=!ph.showG;tools();draw();
-  if(ph.showG){const np=ph.guess.filter(r=>r.kind==='pic').length,nb=ph.guess.length-np;
-    $('sTip').textContent=ph.guess.length?`${np} ${np===1?'plaatje':'plaatjes'} en ${nb} ${nb===1?'vakje':'vakjes'} gevonden. Tik op wat je wilt kiezen. Klopt iets niet? Teken zelf een cirkel.`:'Geen vakjes gevonden. Teken zelf een cirkel.'}
-});
+/* two clear ways to mark: Raad (found boxes are shown, tap to choose; a drag never draws) and Tekenen (draw circles by hand) */
+let mode='raad';
+function guessFor(ph){
+  if(ph.guess)return;
+  try{ph.guess=findBoxes(ph.img)}catch(e){ph.guess=[]}
+  // boxes chosen before this exercise was saved: link them to the same boxes found now
+  const same=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.w-b.w)+Math.abs(a.h-b.h)<.004;
+  for(const s of shapes)if(s.p===ph&&s.cand&&!ph.guess.includes(s.cand)){const r=ph.guess.find(r=>same(r,s.cand));if(r)s.cand=r}
+}
+function sync(){const ph=photos[pi];if(!ph)return;if(mode==='raad')guessFor(ph);ph.showG=mode==='raad'}
+function setMode(m){
+  mode=m;for(const b of $('how').children){const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  sel=null;sync();tools();draw();
+}
+$('how').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 for(const b of document.querySelectorAll('.small .all'))b.addEventListener('click',()=>{
   const ph=photos[pi];if(!ph||!ph.showG)return;const taken=new Set(here().map(s=>s.cand));
   for(const r of ph.guess)if(r.kind===b.dataset.k&&!taken.has(r))addGuess(r);tools();draw();
@@ -371,12 +369,10 @@ $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
   const ph=photos[pi],sg=!!(ph&&ph.showG),taken=new Set(here().map(s=>s.cand)),free=k=>sg?ph.guess.filter(r=>r.kind===k&&!taken.has(r)).length:0;
-  $('guess').textContent=sg?'Vakjes verbergen':'Raad de vakjes';$('guess').classList.toggle('hl',!sg);
   for(const [id,k,t] of [['allPics','pic','plaatjes'],['allBoxes','box','vakjes']]){const n=free(k);$(id).classList.toggle('any',n>0);$(id).textContent=`Alle ${t} (${n})`}
-  const how=sg?'Tik op een vakje of teken een cirkel rond elk ding':'Teken met je vinger een cirkel rond elk ding';
+  const how=sg?(ph.guess.length?'Tik op de plaatjes of vakjes':'Niets gevonden. Kies Tekenen en teken een cirkel rond elk ding'):'Teken met je vinger een cirkel rond elk ding';
   const kn=shapes.filter(x=>x.known).length;$('unknown').classList.toggle('any',kn>0);
   $('save').disabled=!shapes.length;
-  $('share').disabled=!shapes.length||(kind==='connect'&&!(shapes.some(x=>x.g===1)&&shapes.some(x=>x.g===2)));
   if(kind==='hide'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'stukje':'stukjes'} om te verbergen. Klaar? Tik op Start.`:how+' om te verbergen.';return}
   if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
   const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;
@@ -410,7 +406,7 @@ function startGame(){
   const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;if(!n1||!n2)return;
   app.classList.remove('setup','won');app.classList.add('play');
   shapes.forEach(s=>s.done=false);hill.setSteps(Math.min(n1,n2));hill.reset();setBtns(false);build();
-  $('pTip').textContent=TIP;requestAnimationFrame(()=>{fit();nav()});
+  $('pTip').textContent=TIP;requestAnimationFrame(()=>{fit();mark()});
 }
 $('start').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
 $('edit').addEventListener('click',toSetup);
@@ -450,44 +446,38 @@ function cropCanvas(s,max){
 
 /* verbinden: group 1 as a list on the left, group 2 as a slider on the right.
    The child picks a left item (or keeps the highlighted one), swipes the slider and taps the one that fits. */
-const TIP='Kies links een plaatje en zoek rechts wat erbij hoort.';
+const TIP='Veeg links en rechts omhoog of omlaag tot twee plaatjes bij elkaar horen.';
 const c1=$('c1'),c2=$('c2');
-let L=[],R=[],act=null,cand=null;
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth=()=>still()?'auto':'smooth';
-function itemEl(s,cls,label,fn){
+function itemEl(s,cls,label){
   if(!s.src)s.src=crop(s);
-  const b=document.createElement('button');b.className='item '+cls;b.setAttribute('aria-label',label);
-  const im=new Image();im.src=s.src;im.alt='';b.appendChild(im);b.onclick=fn;s.el=b;return b;
+  const b=document.createElement('div');b.className='item '+cls;b.setAttribute('role','img');b.setAttribute('aria-label',label);
+  const im=new Image();im.src=s.src;im.alt='';b.appendChild(im);s.el=b;return b;
 }
+/* a gallery: one picture in view at a time; swipe or use the arrows. Pictures that are done are taken out. */
+function Gal(track,box){
+  const [prev,next]=box.querySelectorAll('button'),pos=box.querySelector('.nav span');
+  const g={items:[],
+    kids:()=>[...track.children].filter(el=>!el.classList.contains('gone')),
+    idx(){const k=g.kids(),mid=track.scrollTop+track.clientHeight/2;let best=0,bd=Infinity;k.forEach((el,i)=>{const d=Math.abs(el.offsetTop+el.offsetHeight/2-mid);if(d<bd){bd=d;best=i}});return best},
+    cur(){const el=g.kids()[g.idx()];return el?g.items.find(s=>s.el===el):null},
+    go(i,how){const k=g.kids();if(!k.length)return;const el=k[Math.max(0,Math.min(k.length-1,i))];track.scrollTo({top:el.offsetTop-(track.clientHeight-el.offsetHeight)/2,behavior:how||smooth()})},
+    nav(){const k=g.kids(),i=g.idx();pos.textContent=k.length?`${i+1} / ${k.length}`:'';prev.disabled=i<=0;next.disabled=i>=k.length-1},
+    fill(list,cls,word){g.items=list;track.innerHTML='';list.forEach((s,i)=>track.appendChild(itemEl(s,cls,word+' '+(i+1))));track.scrollTop=0},
+    take(s){const i=g.idx(),el=s.el;el.classList.add('gone');setTimeout(()=>{el.remove();if(s.el===el){s.el=null;g.go(i,'auto');mark()}},still()?0:260)}}; // el: a new round may have made a new one
+  let raf=0;track.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(mark)},{passive:true});
+  prev.addEventListener('click',()=>g.go(g.idx()-1));next.addEventListener('click',()=>g.go(g.idx()+1));
+  return g;
+}
+const G1=Gal(c1,$('gal1')),G2=Gal(c2,$('gal2'));
 function build(){
-  L=shuffle(shapes.filter(s=>s.g===1));R=shuffle(shapes.filter(s=>s.g===2));
-  c1.innerHTML='';c2.innerHTML='';
-  L.forEach((s,i)=>c1.appendChild(itemEl(s,'g1i','Plaatje '+(i+1),()=>choose(s))));
-  R.forEach((s,i)=>c2.appendChild(itemEl(s,'g2i','Keuze '+(i+1),()=>propose(s))));
-  act=L[0]||null;cand=null;c1.scrollTop=0;c2.scrollLeft=0;mark();
+  G1.fill(shuffle(shapes.filter(s=>s.g===1)),'g1i','Plaatje');G2.fill(shuffle(shapes.filter(s=>s.g===2)),'g2i','Keuze');mark();
 }
-const slides=()=>[...c2.children].filter(el=>!el.classList.contains('gone'));
-function slideIdx(){
-  const k=slides(),mid=c2.scrollLeft+c2.clientWidth/2;let best=0,bd=Infinity;
-  k.forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});return best;
-}
-function go(i,how){const k=slides();if(!k.length)return;const el=k[Math.max(0,Math.min(k.length-1,i))];c2.scrollTo({left:el.offsetLeft-(c2.clientWidth-el.offsetWidth)/2,behavior:how||smooth()})}
-function nav(){const k=slides(),i=slideIdx();$('pos').textContent=k.length?`${i+1} / ${k.length}`:'';$('prev').disabled=i<=0;$('next').disabled=i>=k.length-1}
-let navRaf=0;c2.addEventListener('scroll',()=>{cancelAnimationFrame(navRaf);navRaf=requestAnimationFrame(nav)},{passive:true});
-$('prev').addEventListener('click',()=>go(slideIdx()-1));$('next').addEventListener('click',()=>go(slideIdx()+1));
-function center1(s){if(s&&s.el)c1.scrollTo({top:s.el.offsetTop-(c1.clientHeight-s.el.offsetHeight)/2,behavior:smooth()})}
-function mark(){
-  for(const s of [...L,...R])if(s.el){s.el.classList.toggle('act',s===act&&!cand);s.el.classList.toggle('sel',!!cand&&(s===cand||s===act));s.el.classList.toggle('done',!!s.done)}
-  nav();
-}
+function nav(){G1.nav();G2.nav()}
 const locked=()=>app.classList.contains('won')||hill.busy;
-function nextAct(){const i=L.indexOf(act);for(let k=1;k<=L.length;k++){const s=L[(i+k)%L.length];if(!s.done)return s}return null}
-function choose(s){if(s.done||locked())return;act=s;cand=null;setBtns(false);$('pTip').textContent='Zoek rechts wat erbij hoort.';mark()}
-function propose(s){
-  if(s.done||locked())return;if(!act||act.done)act=nextAct();if(!act)return;
-  cand=cand===s?null:s;setBtns(!!cand);$('pTip').textContent=cand?'Klopt het?':'Zoek rechts wat erbij hoort.';mark();
-}
+/* the two pictures in view are the choice: Juist and Fout work whenever both sides show one */
+function mark(){nav();if(kind==='connect'&&app.classList.contains('play'))setBtns(!!(G1.cur()&&G2.cur())&&!locked())}
 function shake(s){if(s&&s.el){s.el.classList.remove('bad');void s.el.offsetWidth;s.el.classList.add('bad')}}
 async function finish(){
   $('nameLeft').textContent='';$('hideLeft').textContent='';
@@ -501,64 +491,96 @@ function logPlay(){
   const p={game:saveId||'verbind',name:saveName,kind,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:score.skip};score.t0=0;
   Saves.addPlay(p).then(id=>{if(!saveId)unsaved.push(id)}).catch(()=>{});
 }
-addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connect'){go(slideIdx(),'auto');center1(act);nav()}});
+addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connect'){G1.go(G1.idx(),'auto');G2.go(G2.idx(),'auto');nav()}});
 
 $('yes').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(true);
   if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.shift();score.right++;await hill.up();if(!queue.length)finish();else showNext();return}
-  if(!cand||!act||hill.busy)return;
-  const a=act,b=cand,i=slideIdx();a.done=b.done=true;cand=null;setBtns(false);score.right++;
-  const m=new Image();m.src=b.src;m.alt='';m.className='mate';a.el.appendChild(m);
-  b.el.classList.add('gone');setTimeout(()=>{b.el.remove();b.el=null;go(i,'auto');nav()},still()?0:260);
-  act=nextAct();L.splice(L.indexOf(a),1);L.push(a);c1.appendChild(a.el);mark();center1(act);
+  const a=G1.cur(),b=G2.cur();if(!a||!b||hill.busy)return;
+  a.done=b.done=true;setBtns(false);score.right++;G1.take(a);G2.take(b);
   const top=await hill.up();
-  if(top||!L.some(s=>!s.done)||!R.some(s=>!s.done))finish();
-  else $('pTip').textContent='Goed zo! Volgende.';
+  if(top||!G1.items.some(s=>!s.done)||!G2.items.some(s=>!s.done))finish();
+  else{$('pTip').textContent='Goed zo! Zoek het volgende paar.';mark()}
 });
 $('no').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(false);
   if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);score.wrong++;queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens.';await hill.down();$('pTip').textContent='Hoe heet dit?';showNext();return}
-  if(!cand||!act||hill.busy)return;
-  const b=cand;cand=null;setBtns(false);score.wrong++;shake(act);shake(b);mark();$('pTip').textContent='Probeer nog eens.';
-  await hill.down();
+  const a=G1.cur(),b=G2.cur();if(!a||!b||hill.busy)return;
+  setBtns(false);score.wrong++;shake(a);shake(b);$('pTip').textContent='Die horen niet bij elkaar. Probeer nog eens.';
+  await hill.down();mark();
 });
 
 /* verbergen: the photo with the chosen parts covered. The child says what is under a cover, taps it to look,
    and the parent taps Juist (it stays open) or Fout (it closes again and comes back later). */
 const hImg=$('hImg'),hCv=$('hCv'),hx=hCv.getContext('2d');
-let hPhotos=[],hp=0,hPend=null,hFade=null;
+let hPhotos=[],hp=0,hPend=null,hCur=null,hWhole=false,hView=null,hAnim=0;
 const hHere=()=>shapes.filter(x=>x.p===hPhotos[hp]);
+const box=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return {x0,y0,x1,y1}};
+/* reading order: row by row, left to right */
+const hOrder=list=>list.slice().sort((a,b)=>{const p=box(a),q=box(b);return Math.round((p.y0+p.y1)*10)-Math.round((q.y0+q.y1)*10)||(p.x0-q.x0)});
 function startHide(){
   if(!shapes.length)return toSetup();
   hPhotos=photos.filter(ph=>shapes.some(x=>x.p===ph));hp=0;hPend=null;
-  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1});
+  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0});
   app.classList.remove('setup','won');app.classList.add('play');
   hill.setSteps(shapes.length);hill.reset();setBtns(false);showHide();
 }
 function showHide(){
-  hImg.src=hPhotos[hp].url;
-  $('pTip').textContent='Wat is er verstopt? Tik om te kijken.';
+  hView=null;hImg.src=hPhotos[hp].url;
+  const go=()=>{hFit();hNext(true)};
+  if(hImg.complete&&hImg.naturalWidth)requestAnimationFrame(go);else hImg.onload=go;
   hLeft();
 }
 function hLeft(){const n=shapes.filter(x=>!x.done).length;$('hideLeft').textContent=hPhotos.length>1?`foto ${hp+1} van ${hPhotos.length} · nog ${n}`:`nog ${n}`}
-function hFit(){const r=hImg.getBoundingClientRect();if(!r.width)return;const k=Math.min(3,devicePixelRatio||1);hCv.width=Math.round(r.width*k);hCv.height=Math.round(r.height*k);hDraw()}
-hImg.onload=hFit;new ResizeObserver(hFit).observe(hImg);
-const hPath=s=>{const p=new Path2D();s.pts.forEach(([x,y],i)=>{const X=x*hCv.width,Y=y*hCv.height;i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();return p};
+/* the part to look at next: not done, the ones that were wrong come last */
+function hNext(jump){
+  const left=hOrder(hHere().filter(x=>!x.done)).sort((a,b)=>a.later-b.later);
+  hCur=left[0]||null;hWhole=false;$('hAll').classList.remove('on');
+  $('pTip').textContent=hCur?'Wat is er verstopt? Tik op het paarse vakje.':'';
+  hGo(jump);
+}
+/* the view: the photo point (cx, cy) in photo pixels sits in the middle of the canvas, z canvas pixels per photo pixel */
+function hTarget(){
+  const iw=hImg.naturalWidth,ih=hImg.naturalHeight,W=hCv.width,H=hCv.height;
+  if(!iw||!W)return null;
+  const whole={cx:iw/2,cy:ih/2,z:Math.min(W/iw,H/ih)};
+  if(hWhole||!hCur)return whole;
+  const b=box(hCur),bw=(b.x1-b.x0)*iw,bh=(b.y1-b.y0)*ih;
+  // room around the part: wide enough for the part and its neighbour picture, never more than the whole photo
+  let w=Math.max(bw*1.6,bh*5,iw*.2),h=Math.max(bh*3,w*H/W);w=Math.max(w,h*W/H);
+  const z=Math.max(whole.z,Math.min(W/w,H/h));
+  const hw=W/z/2,hh=H/z/2,clamp=(c,half,size)=>half*2>=size?size/2:Math.min(size-half,Math.max(half,c));
+  return {cx:clamp((b.x0+b.x1)/2*iw,hw,iw),cy:clamp((b.y0+b.y1)/2*ih,hh,ih),z};
+}
+function hGo(jump){
+  const to=hTarget();if(!to)return;cancelAnimationFrame(hAnim);
+  if(jump||!hView||still()){hView=to;hDraw();return}
+  const from=hView,t0=performance.now(),ms=450,ease=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+  const f=t=>{const q=ease(Math.min(1,(t-t0)/ms));
+    hView={cx:from.cx+(to.cx-from.cx)*q,cy:from.cy+(to.cy-from.cy)*q,z:from.z*Math.pow(to.z/from.z,q)};hDraw();
+    if(q<1)hAnim=requestAnimationFrame(f)};
+  hAnim=requestAnimationFrame(f);
+}
+function hFit(){const r=hCv.getBoundingClientRect();if(!r.width)return;const k=Math.min(3,devicePixelRatio||1);hCv.width=Math.round(r.width*k);hCv.height=Math.round(r.height*k);hView=hTarget();hDraw()}
+new ResizeObserver(()=>{if(app.classList.contains('hide')&&app.classList.contains('play'))hFit()}).observe(hCv);
+const hXY=(u,v)=>[(u*hImg.naturalWidth-hView.cx)*hView.z+hCv.width/2,(v*hImg.naturalHeight-hView.cy)*hView.z+hCv.height/2];
+const hPath=s=>{const p=new Path2D();s.pts.forEach(([x,y],i)=>{const [X,Y]=hXY(x,y);i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();return p};
 function hDraw(){
   const W=hCv.width,H=hCv.height,k=W/Math.max(1,hCv.getBoundingClientRect().width);hx.clearRect(0,0,W,H);hx.lineJoin='round';
-  if(!hPhotos[hp])return;
+  if(!hPhotos[hp]||!hView||!hImg.naturalWidth)return;
+  const [ix,iy]=hXY(0,0);hx.imageSmoothingQuality='high';hx.drawImage(hImg,ix,iy,hImg.naturalWidth*hView.z,hImg.naturalHeight*hView.z);
   for(const s of hHere()){
-    const p=hPath(s);
+    const p=hPath(s),cur=s===hCur&&!hWhole;
     if(s.fade>0){
-      hx.globalAlpha=s.fade;hx.fillStyle='#8b5cf6';hx.fill(p);
+      hx.globalAlpha=s.fade;hx.fillStyle=cur||hWhole?'#8b5cf6':'#b9a3f5';hx.fill(p);
       hx.save();hx.clip(p);hx.strokeStyle='rgba(255,255,255,.18)';hx.lineWidth=8*k;
       for(let x=-H;x<W;x+=22*k){hx.beginPath();hx.moveTo(x,0);hx.lineTo(x+H,H);hx.stroke()}
       hx.restore();
-      hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke(p);
-      let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
-      const fs=Math.max(14*k,Math.min(60*k,Math.min((x1-x0)*W,(y1-y0)*H)*.6));
+      hx.strokeStyle='#fff';hx.lineWidth=(cur?5:3)*k;hx.stroke(p);
+      const b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1);
+      const fs=Math.max(14*k,Math.min(70*k,Math.min(x1-x0,y1-y0)*.75));
       hx.fillStyle='#fff';hx.font=`700 ${fs}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';
-      hx.fillText('?',(x0+x1)/2*W,(y0+y1)/2*H+fs*.04);hx.globalAlpha=1;
+      hx.fillText('?',(x0+x1)/2,(y0+y1)/2+fs*.04);hx.globalAlpha=1;
     }
     if(s.open||s.done){hx.strokeStyle='#fff';hx.lineWidth=7*k;hx.stroke(p);hx.strokeStyle=s.done?COL.ok:COL.pend;hx.lineWidth=4*k;hx.stroke(p)}
   }
@@ -570,10 +592,14 @@ function hTween(s,to,ms){
     requestAnimationFrame(f);
   });
 }
+/* "Hele foto": look at the whole sheet; tap a cover there to zoom in on it */
+$('hAll').addEventListener('click',()=>{if(hPend)return;hWhole=!hWhole;$('hAll').classList.toggle('on',hWhole);
+  $('pTip').textContent=hWhole?'Tik op een paars vakje om erheen te gaan.':'Wat is er verstopt? Tik op het paarse vakje.';hGo()});
 hCv.addEventListener('click',e=>{
-  if(kind!=='hide'||hPend||locked())return;
+  if(kind!=='hide'||hPend||locked()||!hView)return;
   const r=hCv.getBoundingClientRect(),x=(e.clientX-r.left)*hCv.width/r.width,y=(e.clientY-r.top)*hCv.height/r.height;
   const s=hHere().find(s=>!s.open&&!s.done&&hx.isPointInPath(hPath(s),x,y));if(!s)return;
+  if(hWhole||s!==hCur){hCur=s;hWhole=false;$('hAll').classList.remove('on');$('pTip').textContent='Wat is er verstopt? Tik op het paarse vakje.';hGo();return}
   hPend=s;s.open=true;$('pTip').textContent='Klopt het?';hTween(s,0,350).then(()=>{if(hPend===s)setBtns(true)});
 });
 async function hideAnswer(ok){
@@ -585,63 +611,16 @@ async function hideAnswer(ok){
     await hill.up();
     if(!shapes.some(x=>!x.done))return finish();
     if(photoDone){await new Promise(r=>setTimeout(r,still()?0:500));hp++;showHide()}
-    else $('pTip').textContent='Wat zit er onder een ander vakje?';
+    else hNext();
   }else{
-    $('pTip').textContent='Kijk nog eens goed. Hij gaat weer dicht.';
+    $('pTip').textContent='Kijk nog eens goed. Hij komt straks terug.';
     await Promise.all([hill.down(),new Promise(r=>setTimeout(r,still()?0:900))]);
-    s.open=false;await hTween(s,1,300);
-    $('pTip').textContent='Wat is er verstopt? Tik om te kijken.';
+    s.open=false;s.later=Math.max(0,...shapes.map(x=>x.later||0))+1;await hTween(s,1,300);
+    hNext();
   }
 }
 
-/* sharing: only the circled cut-outs travel, shrunk until the link is short enough for chat apps */
-const STEPS=[[320,.7],[280,.65],[240,.65],[200,.6],[160,.55]];
-/* Printed worksheets are halftone dots, which compress badly. Averaging a few slightly shifted copies
-   smooths the dots away (half the size, looks the same) and works in every browser. */
-function soften(c){
-  const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');
-  [[0,0,1],[.7,0,1/2],[-.7,.35,1/3],[0,-.7,1/4]].forEach(([x,y,a])=>{g.globalAlpha=a;g.drawImage(c,x,y)});return o;
-}
-/* Verbergen needs the whole photo (only the photos with something hidden), with the hidden parts as outlines.
-   Points are whole numbers 0..1000 and thinned out, to keep the link short. */
-const HSTEPS=[[1400,.6],[1200,.55],[1000,.5],[850,.45],[700,.4],[600,.35]];
-function scaled(im,max){
-  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
-  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c;
-}
-function thin(pts){const out=[pts[0]];for(const q of pts.slice(1)){const l=out[out.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>=.006)out.push(q)}return out.length>=3?out:pts}
-async function shareHide(){
-  const used=photos.filter(ph=>shapes.some(x=>x.p===ph));
-  const meta={a:'verbind',k:'hide',s:shapes.filter(x=>x.p).map(x=>[used.indexOf(x.p),thin(x.pts).flatMap(q=>[Math.round(q[0]*1000),Math.round(q[1]*1000)])])};
-  let first=null,bytes=null;
-  for(const [max,q] of HSTEPS){
-    const pics=[];for(const ph of used)pics.push(await Share.picture(soften(scaled(ph.img,max)),q));
-    bytes=await Share.pack(meta,pics);if(!first)first=bytes;
-    if(Share.linkLen(bytes)<=Share.LINK_SAFE)break;
-  }
-  // too big for a short link even when small: share the sharper photos as a file only
-  const fits=Share.linkLen(bytes)<=Share.LINK_SAFE;
-  Share.dialog(fits?bytes:first,'verbergen',{fileOnly:!fits});
-}
-$('share').addEventListener('click',async()=>{
-  const list=shapes.filter(x=>x.p);if(!list.length)return;
-  const b=$('share');b.disabled=true;b.textContent='Even…';
-  try{
-    if(kind==='hide'){await shareHide();return}
-    const meta={a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)};
-    let first=null,bytes=null;
-    for(const [max,q] of STEPS){
-      const pics=[];for(const x of list)pics.push(await Share.picture(soften(cropCanvas(x,max)),q));
-      bytes=await Share.pack(meta,pics);if(!first)first=bytes;
-      if(Share.linkLen(bytes)<=Share.LINK_SAFE)break;
-    }
-    // nothing fits a short link: share the best pictures, the sheet offers a file
-    if(Share.linkLen(bytes)>Share.LINK_SAFE)bytes=first;
-    Share.dialog(bytes,kind==='name'?'benoemen':'verbinden');
-  }catch(e){$('sTip').textContent='Delen lukte niet in deze browser.'}
-  finally{b.innerHTML='Delen <span class="beta">beta</span>';tools()}
-});
+/* opening a link that was shared before (making new ones is gone): the exercise is played, untrusted data is checked */
 async function receive(bytes){
   app.classList.add('loading');
   try{
@@ -671,7 +650,6 @@ async function receiveHide(list,pics){
   savedSig=sig();
   app.classList.remove('loading');app.classList.add('has','shared');show(0);startGame();
 }
-$('hwfile').addEventListener('change',async()=>{const f=$('hwfile').files[0];$('hwfile').value='';if(f)receive(await Share.fromFile(f))});
 
 /* saving on this device: the photos (made a bit smaller), the circles and the kind of game, under a name.
    Opened again from Bewaard (verbind.html?bewaard=<id>), where the scores of each round are listed too. */

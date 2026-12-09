@@ -10,7 +10,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 ## Principles (do not break these)
 
 1. **Nothing leaves the device.** No server, no uploads, no analytics, no CDN, no fonts or scripts from elsewhere.
-   Photos stay in memory or in IndexedDB. Sharing works by putting the exercise in the link after `#` (never sent to a server) or in a file.
+   Photos stay in memory or in IndexedDB. There is no sharing (see rule 5).
 2. **No build step.** Plain HTML, CSS and JavaScript files, served as they are. No npm, no frameworks, no bundler.
 3. **The parent judges.** Games do not need to check answers themselves: the child says the answer, the parent taps Juist or Fout.
    (A game may check answers itself if it is natural, but Juist/Fout from the parent is the default.)
@@ -32,7 +32,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/hill.js`, `assets/rabbit.js` | Reward scenes: hero climbs a hill; rabbit hops to the finish (default) |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
-| `assets/share.js` | `Share`: pack/unpack an exercise to bytes, link (`#h=`) or `.klimslim` file, share sheet. Beta |
+| `assets/share.js` | `Share`: unpacks exercises from links shared earlier (`#h=`). Making new links is switched off |
 | `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
 | `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
 | `backlog/` | Bugs, ideas and planned work, one Markdown file each (see Backlog below) |
@@ -51,8 +51,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
   `--yes`/`--yesD` green (Juist), `--no`/`--noD` red (Fout), `--g1` blue and `--g2` orange (group 1 and 2), `--pur`, `--pink`, `--teal` (game tiles), `#ffb020` warm (Nog eens, beta badge),
   `#1b6fd8` selected state. Light and dark mode both come from `light-dark()` in the tokens.
 - **Touch:** targets at least 44px; the main answer buttons are `.big` (Juist) and `.big.no` (Fout), side by side in `.btns`.
-- **Layout:** one column on a phone (`main`, max 520px). Wide and short screens (`min-aspect-ratio:5/4` and `max-height:820px`)
-  switch to two columns: the exercise on the left, reward and buttons on the right. Short screens (`max-height:760px`) get slimmer buttons.
+- **Layout:** one column (`main`, max 520px), on every screen. Landscape is not supported: there is no two-column layout,
+  a phone held sideways shows the same column and scrolls. Short screens (`max-height:760px`) get slimmer buttons.
 - **Motion:** every animation must respect `prefers-reduced-motion` (the global rule in `base.css` covers CSS; JS checks `matchMedia`).
 - **Words:** Dutch, short, encouraging: "Goed zo!", "Probeer nog eens.", "Hoera!". Tell the parent what to do next in a `.tip` line.
 - **New and unfinished things** get the `beta` badge (`<span class="beta">beta</span>`).
@@ -73,7 +73,8 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 ### 2. A round
 - A round is a fixed number of steps (the setting "Stappen tot de finish": 5, 8, 10 or 15), or one step per item when there is a fixed set (Verbinden, Benoemen).
 - `const reward = Reward($('hill'), {steps})`. Juist calls `await reward.up()`; it resolves `true` at the finish. Fout calls `await reward.down()`.
-- Never start a move while `reward.busy`; disable Juist/Fout until an answer can be judged and while a move runs.
+- Never start a move while `reward.busy`: queue moves one after another (see `move()` in `flash.js`). The next exercise may already
+  appear while the scene still moves, so the pace stays quick; disable Juist/Fout only until the next answer can be judged.
 - At the finish: add class `won` to `#app`, call `reward.win('Hoera!')` (or another short cheer), and log the score (rule 4).
 - "Nog eens!" starts a new round with the same settings. A wrong answer puts the item back in the queue (a few items later); it never ends the round.
 - A round with a step count (not a fixed set) must stay finishable for a child who gets half wrong: a Fout right after a Fout costs no step
@@ -85,7 +86,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - A `DEF` object with defaults and a `norm(obj)` function that returns valid settings from anything (old versions, broken storage, a shared link).
   Every value is checked: type, allowed list, min/max, list length. `norm` is the only way settings get into the game.
 - When the stored format changes, `norm` keeps reading the old format (see the `bdhill` and `klimslim-letters` fallback in `flash.js`).
-- The settings sheet always has "Stappen tot de finish" and "Beloning".
+- The settings sheet always has "Stappen tot de finish". The reward scene is chosen on the home page only, never in a game's settings.
 
 ### 4. Scores
 - Only a finished round is logged: `Saves.addPlay({game, name, kind, ms, right, wrong, skip, info})`.
@@ -93,12 +94,10 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
   `info` one short line a parent recognises ("b d p q", "+ − tot 20"). Wrap it in `.catch(()=>{})`: scores must never break play.
 - Add the new `kind` to the `KIND` names in `bewaard.html`.
 
-### 5. Sharing (optional, beta)
-- Meta is `{a: '<slug>', ...}`; check `a` on receive. (The three flash games share `a:'letters'` with `c.game` for historical reasons; new games use their own slug.)
-- Everything from `Share.unpack` is untrusted: run it through `norm` or an equally strict check. Pictures only as `Share.picture` blobs shown in `<img>`.
-- Opening a shared exercise plays it **without overwriting the device's own settings or saves**; the user can save it on purpose.
-- Pictures: send only what the game needs (cut-outs, not photos), `soften` printed images, and shrink until `Share.linkLen(bytes) <= Share.LINK_SAFE` (60 kB).
-- Old links must keep opening: never reuse a meta field with a new meaning; bump the format version in `share.js` only for a breaking change.
+### 5. Sharing (switched off)
+- There is no way to make a share link or file any more (removed on request of the user). Do not add share buttons back without asking.
+- Links shared earlier (`#h=` in the URL) still open: `Share.fromHash` and `Share.unpack` stay, and everything they return is untrusted
+  (run it through `norm` or an equally strict check; pictures only as blobs in `<img>`). A shared exercise is played without overwriting the device's own settings or saves.
 
 ### 6. Saving exercises (optional)
 - Games with user-made content (photos, circles) may save to `Saves.put` with a name. Changing the IndexedDB layout needs a version bump with `onupgradeneeded`.
@@ -110,7 +109,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 ### 8. Accessibility and quality
 - `aria-label` on icon-only buttons, `aria-pressed` on toggle chips, visible focus (from `base.css`), `alt` on images.
 - Escape text before putting it in HTML (`esc` helper), or use `textContent`.
-- Check in a narrow phone size, a wide-short size, dark mode and with reduced motion.
+- Check in a narrow phone size, a tall tablet size, dark mode and with reduced motion.
 - There is no test suite: at least run `node --check` on each script (extract inline scripts first) and open the page.
 
 ### 9. A new reward scene
@@ -138,5 +137,4 @@ The folder is part of the public repo and site: write nothing private in it (no 
 
 ## Known gaps against the contract
 
-- The flash games share with `a:'letters'` (see rule 5) and name the share file after the settings key (`klimslim-letters.klimslim`).
 - No branch previews yet: Pages serves `main` only.

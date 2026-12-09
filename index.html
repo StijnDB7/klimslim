@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KlimSlim</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
@@ -53,15 +54,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
   .land{background:linear-gradient(var(--skyTop) 45%,var(--meadow) 45%);padding-top:4px}
   #hill{max-width:520px;margin:0 auto;border-radius:24px;max-height:32svh}
 }
-/* wide and short (sideways): scene and walker on the left, signs on the right, all on the meadow */
-@media (min-aspect-ratio:5/4) and (max-height:820px){
-  .top{padding-inline:max(16px,calc((100% - 968px)/2))}
-  .land{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:20px;background:var(--meadow);padding-inline:max(16px,calc((100% - 968px)/2));padding-top:10px}
-  #hill{grid-column:1;border-radius:22px;max-height:calc(100svh - 230px);max-width:none;margin:0 0 16px}
-  .land .meadow{grid-column:2;grid-row:1;padding:0 0 16px}
-  .sand{padding-inline:max(16px,calc((100% - 968px)/2))}
-  .sign .ic{width:40px;height:40px;border-radius:13px}.sign .board{padding:7px 4px 6px}.sign .post{height:10px}
-}
 </style>
 </head>
 <body>
@@ -87,7 +79,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
       <span class="t"><b>Bewaard</b><span class="d" id="savedSub">Bewaarde oefeningen en scores</span></span>
       <svg class="go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </a>
-    <footer><span>Alles blijft op dit toestel.</span><a href="hulp.html">Hulp bij alle spelletjes</a></footer>
+    <footer><span>Alles blijft op dit toestel.</span></footer>
   </section>
 </main>
 <script src="assets/reward.js"></script>

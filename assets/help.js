@@ -32,7 +32,7 @@ window.Help = (() => {
         'Je kind zegt de klank.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt.'
+      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**.'
     },
     woorden: {
       group: 'lezen', tag: 'Woorden lezen',
@@ -44,7 +44,7 @@ window.Help = (() => {
         'Je kind leest het woord voor.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Bij het tandwiel typ je je eigen woorden, of kies je **Woorden maken**: duid de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst.'
+      tip: 'Bij het tandwiel typ je je eigen woorden, of kies je **Woorden maken**: duid de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -64,9 +64,9 @@ window.Help = (() => {
       name: 'Verbinden',
       intro: 'Op een werkblad zoeken wat bij elkaar hoort, bv. een plaatje en zijn woord.',
       steps: [
-        'Neem een foto van het werkblad (of kies er een). Met **Camera** of **Foto\'s** voeg je later nog foto\'s toe.',
-        'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden): omcirkel met je vinger, of tik **Raad de vakjes** en tik de vakjes aan. Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. Je kind kiest links een plaatje en zoekt rechts, door te vegen, wat erbij hoort.',
+        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Met **Foto\'s** voeg je later nog foto\'s toe.',
+        'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden). Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan. Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Tik **Start**. Je kind veegt links en rechts omhoog of omlaag tot de twee plaatjes in beeld bij elkaar horen.',
         'Tik **Juist** of **Fout**.'
       ],
       tip: 'KlimSlim weet zelf niet wat juist is: jij beslist. Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**.'
@@ -77,8 +77,8 @@ window.Help = (() => {
       name: 'Benoemen',
       intro: 'Zeggen hoe iets heet.',
       steps: [
-        'Neem een foto van het werkblad.',
-        'Duid de dingen aan die je kind moet benoemen: omcirkel ze of tik ze aan na **Raad de vakjes**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim.',
+        'Duid de dingen aan die je kind moet benoemen: tik ze aan met **Raad**, of omcirkel ze met **Tekenen**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Eén voor één verschijnt een stukje van de foto. Je kind zegt hoe het heet.',
         'Tik **Juist** of **Fout**. Wat fout was, komt later nog eens terug.'
       ],
@@ -90,10 +90,10 @@ window.Help = (() => {
       name: 'Verbergen',
       intro: 'Raden wat er verstopt zit op het werkblad.',
       steps: [
-        'Neem een foto van het werkblad.',
-        'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad de vakjes** en dan **Alle vakjes** voor alle woorden. Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. Die stukjes krijgen een paars vakje met een vraagteken. Je kind zegt wat eronder zit en tikt erop om te kijken.',
-        'Tik **Juist**: het blijft open. **Fout**: het gaat weer dicht; je kind kan het straks nog eens proberen.'
+        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim.',
+        'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad** en dan **Alle vakjes** voor alle woorden. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Tik **Start**. KlimSlim zoomt in op één verstopt stukje (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit en tikt erop om te kijken. Met **Hele foto** zie je het hele werkblad.',
+        'Tik **Juist**: het blijft open en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.'
       ],
       tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord.'
     }
