@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verbinden</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+.beta{font:600 12px var(--ui);background:#ffb020;color:#2a1d00;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
+#empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:34px 20px;cursor:pointer;flex:1;max-height:440px}
+#empty .ph{width:120px;height:120px;border-radius:32px;background:var(--soft);display:grid;place-items:center}
+#empty .ph svg{width:64px;height:64px;color:var(--g1)}
+#empty b{font:600 22px var(--ui)}
+#empty small{color:var(--muted);font-size:15px;max-width:30ch}
+#stageWrap{padding:8px;display:none}
+.stage{position:relative;margin:0 auto;width:fit-content;max-width:100%;border-radius:18px;overflow:hidden}
+.stage img{display:block;max-width:100%;max-height:60svh;-webkit-user-drag:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tip{font:500 16px var(--ui);color:var(--muted);text-align:center;margin:0}
+#setup,#play{display:none;flex-direction:column;gap:12px}
+.has .card#empty{display:none}.has #stageWrap{display:block}
+.has.setup #setup,.has.play #play{display:flex}
+.seg button .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.seg button.on.g1{background:var(--g1)}.seg button.on.g2{background:var(--g2)}
+.small{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.small button{border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);font:600 16px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.small button:disabled{opacity:.4}
+.small button.hl{background:#1b6fd8;color:#fff}
+.small .all{display:none}.small .all.any{display:inline-block}
+#again{display:none}
+.won #again{display:flex}.won #play .btns{display:none}
+.has.play #stageWrap{display:none}
+/* play board: group 1 list on the left, a slider with group 2 on the right */
+#board{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.35fr);gap:4px;align-items:stretch;padding:6px;height:min(40svh,400px)}
+#c1{position:relative;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:7px;scrollbar-width:thin}
+#c1 .item{flex:1 0 78px;max-height:150px}
+.arrow{display:grid;place-items:center;color:var(--muted)}
+.arrow svg{width:20px;height:20px}
+.pick{display:flex;flex-direction:column;gap:6px;min-height:0}
+#c2{position:relative;flex:1;min-height:0;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:7px}
+#c2::-webkit-scrollbar{display:none}
+#c2 .item{flex:0 0 100%;height:100%;scroll-snap-align:center}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 4px}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav svg{width:22px;height:22px}
+#pos{font:600 15px var(--ui);color:var(--muted)}
+.item{position:relative;border-radius:16px;background:#fff;border:3px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.08);display:grid;place-items:center;padding:4px;cursor:pointer;overflow:hidden;transition:transform .15s,opacity .25s,box-shadow .12s}
+.item>img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;display:block;pointer-events:none}
+.g1i{--c:var(--g1)}.g2i{--c:var(--g2)}
+.item.act{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 40%,transparent)}
+.item.sel{--c:#8b5cf6;box-shadow:0 0 0 5px color-mix(in srgb,#8b5cf6 40%,transparent)}
+.item.done{--c:var(--yes);opacity:.6;cursor:default}
+.item .mate{inset:auto 4px 4px auto;width:42%;height:42%;object-fit:contain;background:#fff;border:2px solid var(--yes);border-radius:10px}
+.item.gone{opacity:0;transform:scale(.8)}
+.item.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.name #tool{display:none}.name.play #board{display:none}
+/* Verbergen: one group, the whole photo with covered parts */
+.hide #tool{display:none}.hide.play #board{display:none}
+#hider{display:none;flex-direction:column;align-items:center;gap:6px;padding:8px}
+.hide.play #hider{display:flex}
+#hider .stage img{max-height:clamp(180px,calc(100svh - 400px),520px)}
+#hideLeft{font:500 15px var(--ui);color:var(--muted)}
+#namer{display:none;flex-direction:column;align-items:center;gap:6px;padding:14px;perspective:900px}
+.name.play #namer{display:flex}
+#nameImg{height:min(33svh,320px);max-width:100%;object-fit:contain;display:block;transition:transform .22s ease-in}
+#nameImg.flip{transform:rotateY(90deg)}
+#nameLeft{font:500 15px var(--ui);color:var(--muted)}
+#thumbs{display:none;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.has.setup #thumbs{display:flex}
+.th{position:relative;flex:none;width:64px;height:64px;border-radius:14px;border:3px solid transparent;background:var(--card) center/cover no-repeat;cursor:pointer;scroll-snap-align:start;box-shadow:0 3px 0 rgba(0,0,0,.08);padding:0}
+.th.on{border-color:#1b6fd8}
+.th b{position:absolute;right:-4px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#1b6fd8;color:#fff;font:600 13px/22px var(--ui);text-align:center;padding:0 5px}
+.th.add{display:grid;box-sizing:border-box;place-items:center;background:var(--soft);color:var(--ink);border:2px dashed var(--line)}
+.th.add svg{width:28px;height:28px}
+#known,#unknown{display:none}.name.play:not(.won) #known{display:inline-block}.name.setup #unknown.any{display:inline-block}
+#openRow{margin-top:-4px}.has #openRow{display:none}
+.small label{border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);font:600 16px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);display:inline-flex;align-items:center}
+.shared #edit{display:none}
+#loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty,.loading #openRow{display:none}
+/* Start stays in reach while the photo is long */
+#start{position:sticky;bottom:10px;z-index:5}
+/* wide and short: photo or board on the left, controls and scene on the right */
+@media (min-aspect-ratio:5/4) and (max-height:820px){
+  #app.has{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:16px;align-content:start}
+  #app.has>.bar{grid-column:1/-1}
+  #app.has>#thumbs{grid-column:1}
+  #app.has>#stageWrap{grid-column:1}
+  #app.has>#setup{grid-column:2;grid-row:2/5;align-self:start}
+  #app.has.play>#play{grid-column:1/-1}
+  .stage img{max-height:calc(100svh - 170px)}
+  .has.play #play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"tip tip" "main hill" "main btns" "main small";column-gap:16px;row-gap:10px;align-items:start}
+  #pTip{grid-area:tip}#namer,#board,#hider{grid-area:main}#play #hill{grid-area:hill}#play .btns,#again{grid-area:btns}#play>.small{grid-area:small}
+  #board{height:calc(100svh - 120px)}
+  #nameImg{height:calc(100svh - 190px)}
+  #hider .stage img{max-height:calc(100svh - 170px)}
+}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="app" class="setup">
+  <div class="bar">
+    <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1><span id="ttl">Verbinden</span> <span class="beta">beta</span></h1>
+    <span style="width:46px"></span>
+  </div>
+
+  <label class="card" id="empty" for="file">
+    <span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+    <b>Kies of maak foto's</b>
+    <small id="emptyMsg">Eén of meer foto's, bijvoorbeeld een werkblad. Ze blijven op je toestel en verdwijnen als je de pagina sluit.</small>
+  </label>
+  <input type="file" id="file" accept="image/*" multiple>
+  <div class="small" id="openRow"><label for="hwfile">Gedeelde oefening openen</label></div>
+  <input type="file" id="hwfile">
+  <div class="card" id="loading">Oefening laden…</div>
+  <div id="thumbs"></div>
+
+  <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas></div></div>
+
+  <section id="setup">
+    <div class="seg" id="kind"><button data-k="connect" class="on">Verbinden</button><button data-k="name">Benoemen</button><button data-k="hide">Verbergen</button></div>
+    <p class="tip" id="sTip">Teken met je vinger een cirkel rond elk ding.</p>
+    <div class="seg" id="tool">
+      <button class="g1 on" data-t="1"><span class="dot" style="background:var(--g1)"></span>Groep 1 · <span id="n1">0</span></button>
+      <button class="g2" data-t="2"><span class="dot" style="background:var(--g2)"></span>Groep 2 · <span id="n2">0</span></button>
+    </div>
+    <div class="small">
+      <button id="guess" class="hl">Raad de vakjes</button>
+      <button id="allPics" class="all" data-k="pic">Alle plaatjes</button>
+      <button id="allBoxes" class="all" data-k="box">Alle vakjes</button>
+    </div>
+    <div class="small">
+      <button id="undo">Ongedaan</button>
+      <button id="clear">Wis cirkels</button>
+      <button id="photo">Foto weg</button>
+      <button id="unknown">Gekende terugzetten</button>
+      <button id="share" disabled>Delen <span class="beta">beta</span></button>
+    </div>
+    <button class="big" id="start" disabled>Start</button>
+  </section>
+
+  <section id="play">
+    <p class="tip" id="pTip">Kies links een plaatje en zoek rechts wat erbij hoort.</p>
+    <div class="card" id="hider"><div class="stage"><img id="hImg" alt="Werkblad met verstopte stukjes"><canvas id="hCv"></canvas></div><span id="hideLeft"></span></div>
+    <div class="card" id="namer"><img id="nameImg" alt="Wat is dit?"><span id="nameLeft"></span></div>
+    <div class="card" id="board">
+      <div id="c1" aria-label="Groep 1"></div>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="pick">
+        <div id="c2" aria-label="Kies wat erbij hoort"></div>
+        <div class="nav">
+          <button id="prev" aria-label="Vorige"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span id="pos"></span>
+          <button id="next" aria-label="Volgende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="hill"></div>
+    <div class="btns">
+      <button class="big" id="yes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>Juist</button>
+      <button class="big no" id="no" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Fout</button>
+    </div>
+    <button class="big warm" id="again">Nog eens!</button>
+    <div class="small"><button id="known">Ken ik al, weglaten</button><button id="edit">Cirkels aanpassen</button><button id="restart">Opnieuw</button></div>
+  </section>
+</main>
+
+<script src="assets/reward.js"></script>
+<script src="assets/hill.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/share.js"></script>
+<script src="assets/detect.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
+const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
+const hill=Reward($('hill'),{compact:true,steps:3});
+let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
+
+/* photos */
+const here=()=>shapes.filter(x=>x.p===photos[pi]);
+function thumbs(){
+  $('thumbs').innerHTML=photos.map((ph,i)=>{const n=shapes.filter(x=>x.p===ph).length;return `<button class="th${i===pi?' on':''}" data-i="${i}" style="background-image:url('${ph.url}')" aria-label="Foto ${i+1}">${n?`<b>${n}</b>`:''}</button>`}).join('')+
+    `<label class="th add" id="addPh" for="file" aria-label="Foto toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></label>`;
+}
+function show(i){pi=i;img.src=photos[pi].url;thumbs()}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.i)});
+$('file').addEventListener('change',()=>{
+  const fs=[...$('file').files];$('file').value='';if(!fs.length)return;
+  const first=photos.length;
+  let left=fs.length,bad=0;
+  const done=()=>{if(--left)return;
+    photos=photos.filter(x=>!x.bad);
+    if(!photos.length){app.classList.remove('has');$('emptyMsg').textContent=BAD;return}
+    app.classList.add('has');toSetup();show(Math.min(first,photos.length-1));
+    if(bad)$('sTip').textContent=bad===fs.length?BAD:`${bad} van de ${fs.length} foto's konden niet geopend worden.`};
+  for(const f of fs){const ph={url:URL.createObjectURL(f),img:new Image()};ph.img.onload=done;ph.img.onerror=()=>{ph.bad=true;bad++;URL.revokeObjectURL(ph.url);done()};ph.img.src=ph.url;photos.push(ph)}
+});
+img.onload=()=>fit();
+const BAD='Die foto kon niet geopend worden. Probeer een andere (jpg of png).';
+$('photo').addEventListener('click',()=>{
+  const ph=photos[pi];if(!ph)return;shapes=shapes.filter(x=>x.p!==ph);URL.revokeObjectURL(ph.url);photos.splice(pi,1);
+  if(!photos.length){app.classList.remove('has');img.removeAttribute('src');thumbs();tools();return}
+  show(Math.min(pi,photos.length-1));tools();
+});
+
+/* canvas sizing */
+function fit(){const r=img.getBoundingClientRect();if(!r.width)return;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);draw()}
+new ResizeObserver(fit).observe(img);
+const P=p=>[p[0]*cv.width,p[1]*cv.height];
+function evPt(e){const r=cv.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
+function path(pts,close){const p=new Path2D();pts.forEach((q,i)=>{const [x,y]=P(q);i?p.lineTo(x,y):p.moveTo(x,y)});if(close)p.closePath();return p}
+function center(s){if(!s.c){let x=0,y=0;for(const q of s.pts){x+=q[0];y+=q[1]}s.c=[x/s.pts.length,y/s.pts.length]}return s.c}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.lineJoin=ctx.lineCap='round';
+  const play=app.classList.contains('play');
+  for(const s of here()){
+    const p=path(s.pts,true),c=s.known&&kind==='name'?'#9aa6b2':s.done?COL.ok:COL[single()?1:s.g],on=false;ctx.setLineDash(s.known&&kind==='name'?[6*dpr,6*dpr]:[]);
+    ctx.fillStyle=rgba(c,s.done?.22:on?.32:.14);ctx.fill(p);
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=(on?9:6)*dpr;ctx.stroke(p);
+    ctx.strokeStyle=c;ctx.lineWidth=(on?5:3)*dpr;ctx.stroke(p);ctx.setLineDash([]);
+  }
+  if(!play){
+    const n={1:0,2:0};
+    ctx.font=`600 ${14*dpr}px Fredoka, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const s of here()){const [x,y]=s.cand?P([s.cand.x,s.cand.y]).map(v=>v+9*dpr):P(center(s)),g=single()?1:s.g;n[g]++;ctx.beginPath();ctx.arc(x,y,(s.cand?10:12)*dpr,0,7);ctx.fillStyle=s.known&&kind==='name'?'#9aa6b2':COL[g];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5*dpr;ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(String(n[g]),x,y+.5*dpr)}
+  }
+  const ph=photos[pi];
+  if(!play&&ph&&ph.showG){
+    const taken=new Set(here().map(s=>s.cand));
+    for(const r of ph.guess)if(!taken.has(r)){
+      const x=r.x*cv.width,y=r.y*cv.height,w=r.w*cv.width,h=r.h*cv.height;
+      ctx.setLineDash([7*dpr,5*dpr]);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=5*dpr;ctx.strokeRect(x,y,w,h);
+      ctx.strokeStyle=r.kind==='pic'?'#1b6fd8':'#5a6b7d';ctx.lineWidth=2.4*dpr;ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);
+    }
+  }
+  if(cur&&cur.length>1){const p=path(cur,false);ctx.setLineDash([8*dpr,7*dpr]);ctx.strokeStyle='#fff';ctx.lineWidth=7*dpr;ctx.stroke(p);ctx.strokeStyle=COL[tool];ctx.lineWidth=4*dpr;ctx.stroke(p);ctx.setLineDash([])}
+}
+
+/* drawing circles */
+cv.addEventListener('pointerdown',e=>{
+  if(app.classList.contains('play'))return;
+  e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[evPt(e)];
+});
+cv.addEventListener('pointermove',e=>{
+  if(!cur)return;const p=evPt(e),q=cur[cur.length-1];
+  if(Math.hypot(p[0]-q[0],p[1]-q[1])>.004){cur.push(p);draw()}
+});
+function endDraw(){
+  if(!cur)return;
+  let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of cur){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  if(cur.length>=8&&(x1-x0)*(y1-y0)>.0012)shapes.push({g:tool,pts:cur,done:false,p:photos[pi]});
+  else if(x1-x0<.03&&y1-y0<.03)tapGuess(cur[0]);
+  cur=null;tools();draw();
+}
+cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+
+/* guessing boxes: the photo is searched for squares and boxes; tap one to choose it, or draw a circle as before */
+const rect=r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];
+function addGuess(r){shapes.push({g:tool,pts:rect(r),done:false,p:photos[pi],cand:r})}
+function tapGuess([x,y]){
+  const ph=photos[pi];if(!ph||!ph.showG)return;
+  const hit=ph.guess.filter(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0];if(!hit)return;
+  const old=here().find(s=>s.cand===hit);
+  if(old)shapes.splice(shapes.indexOf(old),1);else addGuess(hit);
+}
+$('guess').addEventListener('click',()=>{
+  const ph=photos[pi];if(!ph)return;
+  if(!ph.guess){try{ph.guess=findBoxes(ph.img)}catch(e){ph.guess=[]}}
+  ph.showG=!ph.showG;tools();draw();
+  if(ph.showG){const np=ph.guess.filter(r=>r.kind==='pic').length,nb=ph.guess.length-np;
+    $('sTip').textContent=ph.guess.length?`${np} ${np===1?'plaatje':'plaatjes'} en ${nb} ${nb===1?'vakje':'vakjes'} gevonden. Tik op wat je wilt kiezen. Klopt iets niet? Teken zelf een cirkel.`:'Geen vakjes gevonden. Teken zelf een cirkel.'}
+});
+for(const b of document.querySelectorAll('.small .all'))b.addEventListener('click',()=>{
+  const ph=photos[pi];if(!ph||!ph.showG)return;const taken=new Set(here().map(s=>s.cand));
+  for(const r of ph.guess)if(r.kind===b.dataset.k&&!taken.has(r))addGuess(r);tools();draw();
+});
+
+/* setup tools */
+let kind='connect',queue=[],shared=false;
+const TITLE={connect:'Verbinden',name:'Benoemen',hide:'Verbergen'};
+const single=()=>kind!=='connect'; // Benoemen and Verbergen use one group
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;for(const x of $('kind').children)x.classList.toggle('on',x===b);app.classList.toggle('name',kind==='name');app.classList.toggle('hide',kind==='hide');$('ttl').textContent=TITLE[kind];if(single())setTool(1);tools();draw()});
+function tools(){
+  if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
+  const ph=photos[pi],sg=!!(ph&&ph.showG),taken=new Set(here().map(s=>s.cand)),free=k=>sg?ph.guess.filter(r=>r.kind===k&&!taken.has(r)).length:0;
+  $('guess').textContent=sg?'Vakjes verbergen':'Raad de vakjes';$('guess').classList.toggle('hl',!sg);
+  for(const [id,k,t] of [['allPics','pic','plaatjes'],['allBoxes','box','vakjes']]){const n=free(k);$(id).classList.toggle('any',n>0);$(id).textContent=`Alle ${t} (${n})`}
+  const how=sg?'Tik op een vakje of teken een cirkel rond elk ding':'Teken met je vinger een cirkel rond elk ding';
+  const kn=shapes.filter(x=>x.known).length;$('unknown').classList.toggle('any',kn>0);
+  // Verbergen needs the whole photo, which is too big for a link: not shared (yet)
+  $('share').disabled=!shapes.length||kind==='hide'||(kind==='connect'&&!(shapes.some(x=>x.g===1)&&shapes.some(x=>x.g===2)));
+  if(kind==='hide'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'stukje':'stukjes'} om te verbergen. Klaar? Tik op Start.`:how+' om te verbergen.';return}
+  if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
+  const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;
+  $('n1').textContent=n1;$('n2').textContent=n2;
+  $('start').disabled=!(n1&&n2);
+  $('sTip').textContent=!n1?how+' van groep 1.':tool===1&&!n2?'Klaar met groep 1? Tik op Groep 2.':!n2?how+' van groep 2.':'Klaar? Tik op Start.';
+}
+function setTool(t){tool=t;for(const x of $('tool').children)x.classList.toggle('on',+x.dataset.t===t)}
+$('tool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTool(+b.dataset.t);tools()});
+$('undo').addEventListener('click',()=>{const h=here();if(h.length)shapes.splice(shapes.lastIndexOf(h[h.length-1]),1);tools();draw()});
+$('clear').addEventListener('click',()=>{shapes=shapes.filter(x=>x.p!==photos[pi]);tools();draw()});
+function toSetup(){app.classList.remove('play','won');app.classList.add('setup');shapes.forEach(s=>s.done=false);hill.reset();tools();requestAnimationFrame(fit)}
+function startGame(){
+  if(kind==='hide')return startHide();
+  if(kind==='name'){
+    if(shared&&!shapes.some(x=>!x.known))shapes.forEach(x=>x.known=false);
+    const pool=shapes.filter(x=>!x.known);if(!pool.length)return toSetup();
+    app.classList.remove('setup','won');app.classList.add('play');
+    pool.forEach(s=>{s.done=false;if(!s.src)s.src=crop(s)});queue=shuffle(pool);
+    hill.setSteps(pool.length);hill.reset();$('pTip').textContent='Hoe heet dit?';showNext(true);return;
+  }
+  const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;if(!n1||!n2)return;
+  app.classList.remove('setup','won');app.classList.add('play');
+  shapes.forEach(s=>s.done=false);hill.setSteps(Math.min(n1,n2));hill.reset();setBtns(false);build();
+  $('pTip').textContent=TIP;requestAnimationFrame(()=>{fit();nav()});
+}
+$('start').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
+$('edit').addEventListener('click',toSetup);
+$('unknown').addEventListener('click',()=>{shapes.forEach(x=>x.known=false);tools();draw()});
+$('known').addEventListener('click',async()=>{
+  if(kind!=='name'||hill.busy||!queue.length)return;
+  const s=queue.shift();s.known=true;setBtns(false);
+  hill.setSteps(Math.max(hill.pos,hill.steps-1));
+  if(!queue.length){$('nameLeft').textContent='';$('pTip').textContent='Alles benoemd!';while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!')}
+  else{$('pTip').textContent='Weggelaten. Volgende!';showNext()}
+});
+
+/* playing */
+function showNext(first){
+  const im=$('nameImg'),s=queue[0];setBtns(false);
+  $('nameLeft').textContent=`nog ${queue.length}`;
+  const swap=()=>{im.src=s.src;im.classList.remove('flip');setTimeout(()=>setBtns(true),first?0:220)};
+  if(first||matchMedia('(prefers-reduced-motion: reduce)').matches)swap();else{im.classList.add('flip');setTimeout(swap,220)}
+}
+
+function setBtns(on){$('yes').disabled=$('no').disabled=!on}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function crop(s){return cropCanvas(s,520).toDataURL('image/png')}
+function cropCanvas(s,max){
+  const im=s.p.img,nw=im.naturalWidth,nh=im.naturalHeight,pts=s.pts.map(q=>[q[0]*nw,q[1]*nh]);
+  let x0=nw,y0=nh,x1=0,y1=0;for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const pad=Math.max(nw,nh)*.01;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(nw,x1+pad);y1=Math.min(nh,y1+pad);
+  const w=x1-x0,h=y1-y0,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  const g=c.getContext('2d');g.scale(k,k);g.translate(-x0,-y0);
+  g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
+  g.drawImage(im,0,0);return c;
+}
+
+/* verbinden: group 1 as a list on the left, group 2 as a slider on the right.
+   The child picks a left item (or keeps the highlighted one), swipes the slider and taps the one that fits. */
+const TIP='Kies links een plaatje en zoek rechts wat erbij hoort.';
+const c1=$('c1'),c2=$('c2');
+let L=[],R=[],act=null,cand=null;
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smooth=()=>still()?'auto':'smooth';
+function itemEl(s,cls,label,fn){
+  if(!s.src)s.src=crop(s);
+  const b=document.createElement('button');b.className='item '+cls;b.setAttribute('aria-label',label);
+  const im=new Image();im.src=s.src;im.alt='';b.appendChild(im);b.onclick=fn;s.el=b;return b;
+}
+function build(){
+  L=shuffle(shapes.filter(s=>s.g===1));R=shuffle(shapes.filter(s=>s.g===2));
+  c1.innerHTML='';c2.innerHTML='';
+  L.forEach((s,i)=>c1.appendChild(itemEl(s,'g1i','Plaatje '+(i+1),()=>choose(s))));
+  R.forEach((s,i)=>c2.appendChild(itemEl(s,'g2i','Keuze '+(i+1),()=>propose(s))));
+  act=L[0]||null;cand=null;c1.scrollTop=0;c2.scrollLeft=0;mark();
+}
+const slides=()=>[...c2.children].filter(el=>!el.classList.contains('gone'));
+function slideIdx(){
+  const k=slides(),mid=c2.scrollLeft+c2.clientWidth/2;let best=0,bd=Infinity;
+  k.forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});return best;
+}
+function go(i,how){const k=slides();if(!k.length)return;const el=k[Math.max(0,Math.min(k.length-1,i))];c2.scrollTo({left:el.offsetLeft-(c2.clientWidth-el.offsetWidth)/2,behavior:how||smooth()})}
+function nav(){const k=slides(),i=slideIdx();$('pos').textContent=k.length?`${i+1} / ${k.length}`:'';$('prev').disabled=i<=0;$('next').disabled=i>=k.length-1}
+let navRaf=0;c2.addEventListener('scroll',()=>{cancelAnimationFrame(navRaf);navRaf=requestAnimationFrame(nav)},{passive:true});
+$('prev').addEventListener('click',()=>go(slideIdx()-1));$('next').addEventListener('click',()=>go(slideIdx()+1));
+function center1(s){if(s&&s.el)c1.scrollTo({top:s.el.offsetTop-(c1.clientHeight-s.el.offsetHeight)/2,behavior:smooth()})}
+function mark(){
+  for(const s of [...L,...R])if(s.el){s.el.classList.toggle('act',s===act&&!cand);s.el.classList.toggle('sel',!!cand&&(s===cand||s===act));s.el.classList.toggle('done',!!s.done)}
+  nav();
+}
+const locked=()=>app.classList.contains('won')||hill.busy;
+function nextAct(){const i=L.indexOf(act);for(let k=1;k<=L.length;k++){const s=L[(i+k)%L.length];if(!s.done)return s}return null}
+function choose(s){if(s.done||locked())return;act=s;cand=null;setBtns(false);$('pTip').textContent='Zoek rechts wat erbij hoort.';mark()}
+function propose(s){
+  if(s.done||locked())return;if(!act||act.done)act=nextAct();if(!act)return;
+  cand=cand===s?null:s;setBtns(!!cand);$('pTip').textContent=cand?'Klopt het?':'Zoek rechts wat erbij hoort.';mark();
+}
+function shake(s){if(s&&s.el){s.el.classList.remove('bad');void s.el.offsetWidth;s.el.classList.add('bad')}}
+async function finish(){$('nameLeft').textContent='';$('hideLeft').textContent='';$('pTip').textContent=kind==='name'?'Alles benoemd!':kind==='hide'?'Alles gevonden!':'Alles verbonden!';while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!')}
+addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connect'){go(slideIdx(),'auto');center1(act);nav()}});
+
+$('yes').addEventListener('click',async()=>{
+  if(kind==='hide')return hideAnswer(true);
+  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.shift();await hill.up();if(!queue.length)finish();else showNext();return}
+  if(!cand||!act||hill.busy)return;
+  const a=act,b=cand,i=slideIdx();a.done=b.done=true;cand=null;setBtns(false);
+  const m=new Image();m.src=b.src;m.alt='';m.className='mate';a.el.appendChild(m);
+  b.el.classList.add('gone');setTimeout(()=>{b.el.remove();b.el=null;go(i,'auto');nav()},still()?0:260);
+  act=nextAct();L.splice(L.indexOf(a),1);L.push(a);c1.appendChild(a.el);mark();center1(act);
+  const top=await hill.up();
+  if(top||!L.some(s=>!s.done)||!R.some(s=>!s.done))finish();
+  else $('pTip').textContent='Goed zo! Volgende.';
+});
+$('no').addEventListener('click',async()=>{
+  if(kind==='hide')return hideAnswer(false);
+  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens.';await hill.down();$('pTip').textContent='Hoe heet dit?';showNext();return}
+  if(!cand||!act||hill.busy)return;
+  const b=cand;cand=null;setBtns(false);shake(act);shake(b);mark();$('pTip').textContent='Probeer nog eens.';
+  await hill.down();
+});
+
+/* verbergen: the photo with the chosen parts covered. The child says what is under a cover, taps it to look,
+   and the parent taps Juist (it stays open) or Fout (it closes again and comes back later). */
+const hImg=$('hImg'),hCv=$('hCv'),hx=hCv.getContext('2d');
+let hPhotos=[],hp=0,hPend=null,hFade=null;
+const hHere=()=>shapes.filter(x=>x.p===hPhotos[hp]);
+function startHide(){
+  if(!shapes.length)return toSetup();
+  hPhotos=photos.filter(ph=>shapes.some(x=>x.p===ph));hp=0;hPend=null;
+  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1});
+  app.classList.remove('setup','won');app.classList.add('play');
+  hill.setSteps(shapes.length);hill.reset();setBtns(false);showHide();
+}
+function showHide(){
+  hImg.src=hPhotos[hp].url;
+  $('pTip').textContent='Wat is er verstopt? Tik om te kijken.';
+  hLeft();
+}
+function hLeft(){const n=shapes.filter(x=>!x.done).length;$('hideLeft').textContent=hPhotos.length>1?`foto ${hp+1} van ${hPhotos.length} · nog ${n}`:`nog ${n}`}
+function hFit(){const r=hImg.getBoundingClientRect();if(!r.width)return;const k=Math.min(3,devicePixelRatio||1);hCv.width=Math.round(r.width*k);hCv.height=Math.round(r.height*k);hDraw()}
+hImg.onload=hFit;new ResizeObserver(hFit).observe(hImg);
+const hPath=s=>{const p=new Path2D();s.pts.forEach(([x,y],i)=>{const X=x*hCv.width,Y=y*hCv.height;i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();return p};
+function hDraw(){
+  const W=hCv.width,H=hCv.height,k=W/Math.max(1,hCv.getBoundingClientRect().width);hx.clearRect(0,0,W,H);hx.lineJoin='round';
+  if(!hPhotos[hp])return;
+  for(const s of hHere()){
+    const p=hPath(s);
+    if(s.fade>0){
+      hx.globalAlpha=s.fade;hx.fillStyle='#8b5cf6';hx.fill(p);
+      hx.save();hx.clip(p);hx.strokeStyle='rgba(255,255,255,.18)';hx.lineWidth=8*k;
+      for(let x=-H;x<W;x+=22*k){hx.beginPath();hx.moveTo(x,0);hx.lineTo(x+H,H);hx.stroke()}
+      hx.restore();
+      hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke(p);
+      let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+      const fs=Math.max(14*k,Math.min(60*k,Math.min((x1-x0)*W,(y1-y0)*H)*.6));
+      hx.fillStyle='#fff';hx.font=`700 ${fs}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';
+      hx.fillText('?',(x0+x1)/2*W,(y0+y1)/2*H+fs*.04);hx.globalAlpha=1;
+    }
+    if(s.open||s.done){hx.strokeStyle='#fff';hx.lineWidth=7*k;hx.stroke(p);hx.strokeStyle=s.done?COL.ok:COL.pend;hx.lineWidth=4*k;hx.stroke(p)}
+  }
+}
+function hTween(s,to,ms){
+  return new Promise(res=>{
+    const from=s.fade,t0=performance.now(),dur=still()?0:ms;
+    const f=t=>{const q=dur?Math.min(1,(t-t0)/dur):1;s.fade=from+(to-from)*q;hDraw();if(q<1)requestAnimationFrame(f);else res()};
+    requestAnimationFrame(f);
+  });
+}
+hCv.addEventListener('click',e=>{
+  if(kind!=='hide'||hPend||locked())return;
+  const r=hCv.getBoundingClientRect(),x=(e.clientX-r.left)*hCv.width/r.width,y=(e.clientY-r.top)*hCv.height/r.height;
+  const s=hHere().find(s=>!s.open&&!s.done&&hx.isPointInPath(hPath(s),x,y));if(!s)return;
+  hPend=s;s.open=true;$('pTip').textContent='Klopt het?';hTween(s,0,350).then(()=>{if(hPend===s)setBtns(true)});
+});
+async function hideAnswer(ok){
+  const s=hPend;if(!s||hill.busy)return;hPend=null;setBtns(false);
+  if(ok){
+    s.done=true;hDraw();hLeft();
+    const photoDone=!hHere().some(x=>!x.done);
+    $('pTip').textContent=photoDone&&shapes.some(x=>!x.done)?'Goed zo! Volgende foto.':'Goed zo!';
+    await hill.up();
+    if(!shapes.some(x=>!x.done))return finish();
+    if(photoDone){await new Promise(r=>setTimeout(r,still()?0:500));hp++;showHide()}
+    else $('pTip').textContent='Wat zit er onder een ander vakje?';
+  }else{
+    $('pTip').textContent='Kijk nog eens goed. Hij gaat weer dicht.';
+    await Promise.all([hill.down(),new Promise(r=>setTimeout(r,still()?0:900))]);
+    s.open=false;await hTween(s,1,300);
+    $('pTip').textContent='Wat is er verstopt? Tik om te kijken.';
+  }
+}
+
+/* sharing: only the circled cut-outs travel, shrunk until the link is short enough for chat apps */
+const STEPS=[[320,.7],[280,.65],[240,.65],[200,.6],[160,.55]];
+/* Printed worksheets are halftone dots, which compress badly. Averaging a few slightly shifted copies
+   smooths the dots away (half the size, looks the same) and works in every browser. */
+function soften(c){
+  const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');
+  [[0,0,1],[.7,0,1/2],[-.7,.35,1/3],[0,-.7,1/4]].forEach(([x,y,a])=>{g.globalAlpha=a;g.drawImage(c,x,y)});return o;
+}
+$('share').addEventListener('click',async()=>{
+  const list=shapes.filter(x=>x.p);if(!list.length)return;
+  const b=$('share');b.disabled=true;b.textContent='Even…';
+  try{
+    const meta={a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)};
+    let first=null,bytes=null;
+    for(const [max,q] of STEPS){
+      const pics=[];for(const x of list)pics.push(await Share.picture(soften(cropCanvas(x,max)),q));
+      bytes=await Share.pack(meta,pics);if(!first)first=bytes;
+      if(Share.linkLen(bytes)<=Share.LINK_SAFE)break;
+    }
+    // nothing fits a short link: share the best pictures, the sheet offers a file
+    if(Share.linkLen(bytes)>Share.LINK_SAFE)bytes=first;
+    Share.dialog(bytes,kind==='name'?'benoemen':'verbinden');
+  }catch(e){$('sTip').textContent='Delen lukte niet in deze browser.'}
+  b.innerHTML='Delen <span class="beta">beta</span>';tools();
+});
+async function receive(bytes){
+  app.classList.add('loading');
+  try{
+    const {meta,pics}=await Share.unpack(bytes);
+    const k=meta.k==='name'?'name':meta.k==='connect'?'connect':null,g=meta.g;
+    if(meta.a!=='verbind'||!k||!Array.isArray(g)||g.length!==pics.length||!pics.length||g.some(x=>x!==1&&x!==2))throw 0;
+    if(k==='connect'&&!(g.includes(1)&&g.includes(2)))throw 0;
+    await Promise.all(pics.map(p=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=p.url})));
+    shared=true;kind=k;app.classList.toggle('name',k==='name');$('ttl').textContent=k==='name'?'Benoemen':'Verbinden';
+    shapes=pics.map((p,i)=>({g:g[i],src:p.url,pts:[],p:null,done:false}));
+    app.classList.remove('loading');app.classList.add('has','shared');startGame();
+  }catch(e){
+    app.classList.remove('loading');$('emptyMsg').textContent='Deze gedeelde oefening kon niet geopend worden. Misschien is de link afgeknipt?';
+  }
+}
+$('hwfile').addEventListener('change',async()=>{const f=$('hwfile').files[0];$('hwfile').value='';if(f)receive(await Share.fromFile(f))});
+const fromLink=Share.fromHash();if(fromLink)receive(fromLink);
+tools();
+}
+</script>
+</body>
+</html>

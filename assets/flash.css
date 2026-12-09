@@ -1,0 +1,25 @@
+/* Flash-card games (letters, woorden, rekenen): spin a card, the parent taps Juist or Fout. */
+:root{--h:min(clamp(170px,48vw,240px),27svh)}
+@media (min-aspect-ratio:5/4) and (max-height:820px){
+  :root{--h:min(240px,calc(100svh - 190px))}
+  #app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:12px;align-content:start}
+  #app>.bar{grid-column:1/-1}
+  #card{grid-column:1;grid-row:2/4;align-self:start}
+  #hill{grid-column:2;grid-row:2;align-self:start;max-height:calc(100svh - 190px)}
+  #app>.btns,#again{grid-column:2;grid-row:3;align-self:start;margin-top:0}
+}
+#card{border:0;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 0 12px;width:100%}
+#letter{font-family:var(--read);font-weight:700;height:var(--h);display:block;overflow:hidden;width:100%;white-space:nowrap;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.reel{will-change:transform}
+.reel div{height:var(--h);display:flex;align-items:center;justify-content:center;line-height:1.25}
+#letter.land .reel div:last-child{animation:pop .25s ease-out}
+@keyframes pop{40%{transform:scale(1.12)}}
+#hint{font:500 18px var(--ui);color:var(--muted)}
+#ans{font-size:15px;color:var(--muted);min-height:1.2em}
+#again{display:none}
+.beta{font:600 12px var(--ui);background:#ffb020;color:#2a1d00;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
+.won #again{display:flex}.won .btns{display:none}
+#again{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.prev{font:500 15px/1.5 var(--read)!important;color:var(--ink)!important;background:var(--soft);border-radius:12px;padding:8px 10px;margin-top:10px!important;user-select:text}
+#src{margin-bottom:2px}

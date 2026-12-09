@@ -1,0 +1,259 @@
+/* Flash-card games: Letters, Woorden and Rekenen share this code.
+   The page says which one it is with <body data-game="letters|words|math">.
+   Tap the card to spin, then the parent taps Juist or Fout; the reward scene moves forward or back.
+   Each game keeps its own settings on this device ('klimslim-letters', 'klimslim-woorden', 'klimslim-rekenen'). */
+{
+const $=id=>document.getElementById(id);
+const GAME=['letters','words','math'].includes(document.body.dataset.game)?document.body.dataset.game:'letters';
+const SLUG={letters:'letters',words:'woorden',math:'rekenen'},PAGE={letters:'letters.html',words:'woorden.html',math:'rekenen.html'};
+const KEY='klimslim-'+SLUG[GAME];
+const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
+const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
+const ALL=[...ABC,...DUO];
+const OPS=['+','−','×','÷'];
+const DEF={src:'list',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2]};
+
+/* settings sheet: only the part for this game */
+const SEC={
+letters:`<h3>Letters en klanken</h3>
+  <p>Tik om aan of uit te zetten. Kies er minstens 2.</p>
+  <div class="pills" id="lpre">
+    <button data-p="b d">b d</button><button data-p="b d p q">b d p q</button><button data-p="m n u">m n u</button>
+    <button data-p="oe ou au ij">oe ou au ij</button><button data-p="ij ei">ij ei</button><button data-p="ou au">ou au</button>
+    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="">Wissen</button>
+  </div>
+  <div class="chips" id="chips"></div>`,
+words:`<h3>Woorden</h3>
+  <div class="seg" id="src"><button data-s="list">Eigen woorden</button><button data-s="gen">Woorden maken</button></div>
+  <div id="srcList">
+    <p style="margin-top:10px">Eén woord per regel (of gescheiden door komma's). Minstens 2.</p>
+    <textarea id="words" spellcheck="false" autocapitalize="off"></textarea>
+    <div class="pills" id="wpre">
+      <button data-w="maan,boom,kat,vis,roos,deur,huis,bal,pop,zon">korte woorden</button>
+      <button data-w="ijs,trein,koe,boek,oud,auto,fout,hout,blauw,pauw,schoen,muis">met ij oe ou au</button>
+      <button data-w="bed,dak,bad,dop,bord,deeg,boot,dier">b en d</button>
+    </div>
+  </div>
+  <div id="srcGen">
+    <p style="margin-top:10px">Kies de letters en klanken die je kind al kent. Je krijgt echte woorden met alleen die letters, de bekendste eerst.</p>
+    <div class="pills" id="gpre"><button data-g="same">Zelfde als bij Letters</button><button data-g="">Wissen</button></div>
+    <div class="chips" id="genChips"></div>
+    <div class="row"><label for="maxLen">Hoogstens</label><select id="maxLen"><option value="2">2 letters</option><option value="3">3 letters</option><option value="4">4 letters</option><option value="5">5 letters</option></select></div>
+    <p id="genPrev" class="prev"></p>
+  </div>`,
+math:`<h3>Rekenen</h3>
+  <div class="chips" id="ops"></div>
+  <div class="row" id="maxRow"><label for="max">Grootste getal (+ en −)</label><input id="max" type="number" inputmode="numeric" min="2" max="1000" step="1"></div>
+  <div class="row" id="tabRow"><label for="tab">Tafel van</label><input id="tab" type="text" inputmode="numeric" placeholder="6" style="width:150px"></div>
+  <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>
+  <label class="check"><input type="checkbox" id="showAns"> Toon het antwoord klein (voor de ouder)</label>`};
+$('sheet').innerHTML=`<div class="panel">
+  <h2 id="st">Instellingen</h2>
+  ${SEC[GAME]}
+  ${GAME==='math'?'':`<div class="row"><label for="case">Toon als</label><select id="case"><option value="lower">klein (b)</option><option value="upper">hoofdletter (B)</option><option value="mix">allebei</option></select></div>`}
+  <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
+  <div class="row"><label for="rew">Beloning</label><select id="rew"></select></div>
+  <div class="warn" id="warn"></div>
+  <button class="done" id="done">Klaar</button>
+  <div class="pills" style="justify-content:center;margin-bottom:0"><button id="shareBtn">Deel deze oefening <span class="beta">beta</span></button></div>
+</div>`;
+
+/* settings from storage or from a shared link: keep only values the game understands */
+function norm(s){
+  const c=Object.assign({},DEF,s&&typeof s==='object'?s:{});
+  c.letters=Array.isArray(c.letters)?ALL.filter(l=>c.letters.includes(l)):[];if(c.letters.length<2)c.letters=[...DEF.letters];
+  c.ops=Array.isArray(c.ops)?OPS.filter(o=>c.ops.includes(o)):[];if(!c.ops.length)c.ops=['+'];
+  c.tabs=Array.isArray(c.tabs)?[...new Set(c.tabs.filter(n=>Number.isInteger(n)&&n>=1&&n<=100))]:[];if(!c.tabs.length)c.tabs=[2];
+  c.words=Array.isArray(c.words)?[...new Set(c.words.filter(w=>typeof w==='string').map(w=>w.trim().slice(0,30)).filter(Boolean))].slice(0,300):[];if(c.words.length<2)c.words=[...DEF.words];
+  if(![5,8,10,15].includes(c.steps))c.steps=8;
+  if(!['lower','upper','mix'].includes(c.case))c.case='lower';
+  if(!(Number.isInteger(c.max)&&c.max>=2&&c.max<=1000))c.max=10;
+  c.showAns=c.showAns===true;
+  if(!['list','gen'].includes(c.src))c.src='list';
+  c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
+  if(![2,3,4,5].includes(c.maxLen))c.maxLen=4;
+  c.game=GAME;
+  return c;
+}
+let cfg;
+// older versions kept all three games under one key ('klimslim-letters', before that 'bdhill')
+try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('klimslim-letters')||localStorage.getItem('bdhill')||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+
+const app=$('app'),card=$('card'),letter=$('letter'),hint=$('hint'),yes=$('yes'),no=$('no');
+const hill=Reward($('hill'),{steps:cfg.steps});
+$('rew').innerHTML=Reward.list().map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+let busy=false,ready=false,last='',timer=0;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const reel=()=>letter.firstElementChild;
+const ASK={letters:'Welke letter is dit?',words:'Lees het woord!',math:'Hoeveel is het?'};
+const probe=document.createElement('span');probe.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font-weight:700;font-size:100px;font-family:var(--read)';document.body.appendChild(probe);
+const fz={};
+function size(t){const k=t+'|'+card.clientWidth;if(fz[k])return fz[k];probe.textContent=t;const mw=Math.max(1,probe.getBoundingClientRect().width);return fz[k]=Math.min(letter.clientHeight*.6,(card.clientWidth-40)*100/mw)}
+const cell=t=>`<div style="font-size:${size(t)}px">${esc(t)}</div>`;
+function setBtns(on){yes.disabled=no.disabled=!on}
+function setL(t){letter.classList.remove('land');const r=reel();r.style.transition='none';r.style.transform='translateY(0)';r.innerHTML=cell(t)}
+function cased(t){const m=cfg.case==='mix'?(Math.random()<.5?'lower':'upper'):cfg.case;return m==='upper'?t.toLocaleUpperCase('nl'):t}
+function sum(){
+  const M=Math.max(2,cfg.max),op=cfg.ops[ri(0,cfg.ops.length-1)];let a,b,r;
+  if(op==='+'){a=ri(0,M);b=ri(0,M-a);r=a+b}
+  else if(op==='−'){a=ri(1,M);b=ri(0,a);r=a-b}
+  else{const n=cfg.tabs[ri(0,cfg.tabs.length-1)],k=ri(1,10);if(op==='×'){a=n;b=k;r=n*k}else{a=n*k;b=n;r=k}}
+  return {t:`${a} ${op} ${b}`,r};
+}
+/* Woorden maken: real words (assets/woorden-nl.js, earliest learned first) that use only the chosen
+   letters and sounds. A word is read in sounds: aa, ee, oo, uu, ie, oe, eu, ui, ij, ei, ou, au count as one,
+   so "maan" needs m, aa and n. Words with ch, ng or nk are skipped: those sounds are not in the letter list. */
+const GEN_MAX=40;
+function genWords(letters,maxLen){
+  const known=new Set(letters),out=[];
+  for(const w of Object.keys(window.WOORDEN_NL||{})){
+    if(w.length>maxLen)continue;
+    let ok=true;
+    for(let i=0;i<w.length&&ok;){
+      const two=w.slice(i,i+2);
+      if(two==='ch'||two==='ng'||two==='nk')ok=false;
+      else if(DUO.includes(two)){ok=known.has(two);i+=2}
+      else{ok=known.has(w[i]);i++}
+    }
+    if(ok&&out.push(w)>=GEN_MAX)break;
+  }
+  return out;
+}
+let genCache=null;
+const words=()=>{if(cfg.src!=='gen')return cfg.words;const k=cfg.gen.join()+'|'+cfg.maxLen;if(!genCache||genCache.k!==k)genCache={k,w:genWords(cfg.gen,cfg.maxLen)};return genCache.w};
+const pool=()=>GAME==='words'?words():cfg.letters;
+function one(){
+  if(GAME==='math')return sum();
+  const p=pool();return {t:cased(p[ri(0,p.length-1)])};
+}
+/* shuffled deck: every letter or word comes once before any repeats; the spinning reel still shows random ones */
+let deck=[];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(){
+  let x;
+  if(GAME==='math'){let n=0;do{x=sum()}while(x.t===last&&++n<4)}
+  else{
+    if(!deck.length){deck=shuffle(pool());if(deck.length>1&&deck[0].toLowerCase()===last)deck.push(deck.shift())}
+    x={t:cased(deck.shift())};
+  }
+  last=x.t.toLowerCase();return x;
+}
+function spin(){
+  if(busy||hill.busy||app.classList.contains('won'))return;
+  clearTimeout(timer);busy=true;ready=false;setBtns(false);hint.textContent='…';$('ans').textContent='';letter.classList.remove('land');
+  const items=[reel().lastElementChild.textContent];for(let i=0;i<9;i++)items.push(one().t);
+  const fin=pick();items.push(fin.t);
+  const r=reel();r.style.transition='none';r.style.transform='translateY(0)';
+  r.innerHTML=items.map(cell).join('');
+  void r.offsetHeight;
+  const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:750;
+  r.style.transition=`transform ${dur}ms cubic-bezier(.2,.7,.25,1.05)`;
+  r.style.transform=`translateY(-${(items.length-1)*letter.clientHeight}px)`;
+  setTimeout(()=>{setL(fin.t);letter.classList.add('land');hint.textContent=ASK[GAME];
+    if(GAME==='math'&&cfg.showAns)$('ans').textContent='= '+fin.r;
+    busy=false;ready=true;setBtns(true)},dur+30);
+}
+const next=()=>{timer=setTimeout(spin,150)};
+async function walk(){if(!ready)return;ready=false;setBtns(false);const top=await hill.up();if(top)win();else next()}
+async function fall(){if(!ready)return;ready=false;setBtns(false);await hill.down();next()}
+function win(){app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
+function reset(){clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
+
+/* settings */
+let d={};
+const on=id=>!!$(id);
+function drawSheet(){
+  if(GAME==='math'){
+    const tb=d.ops.includes('×')||d.ops.includes('÷'),pm=d.ops.includes('+')||d.ops.includes('−');
+    $('tabRow').style.display=$('tabHelp').style.display=tb?'':'none';$('maxRow').style.display=pm?'':'none';
+    $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
+  }
+  if(GAME==='words'){
+    for(const b of $('src').children)b.classList.toggle('on',b.dataset.s===d.src);
+    $('srcList').style.display=d.src==='list'?'':'none';$('srcGen').style.display=d.src==='gen'?'':'none';
+    $('genChips').innerHTML=ALL.map(l=>`<button data-l="${l}" class="${l.length>1?'two ':''}${d.gen.includes(l)?'on':''}" aria-pressed="${d.gen.includes(l)}">${l}</button>`).join('');
+  }
+  if(GAME==='letters')$('chips').innerHTML=ALL.map(l=>`<button data-l="${l}" class="${l.length>1?'two ':''}${d.letters.includes(l)?'on':''}" aria-pressed="${d.letters.includes(l)}">${l}</button>`).join('');
+  check();
+}
+const parseWords=()=>on('words')?[...new Set($('words').value.split(/[\n,;]+/).map(w=>w.trim()).filter(Boolean).map(w=>w.slice(0,30)))]:[];
+const parseTabs=()=>on('tab')?[...new Set(($('tab').value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=100))]:[];
+function check(){
+  let msg='';
+  if(GAME==='letters'&&d.letters.length<2)msg='Kies minstens 2 letters';
+  if(GAME==='words'&&d.src==='list'&&parseWords().length<2)msg='Typ minstens 2 woorden';
+  if(GAME==='words'&&d.src==='gen'){
+    const g=genWords(d.gen,+$('maxLen').value);
+    $('genPrev').textContent=g.length?`${g.length>=GEN_MAX?'De '+GEN_MAX+' bekendste':g.length} ${g.length===1?'woord':'woorden'}: ${g.join(', ')}`:'Nog geen woorden met deze letters.';
+    if(g.length<2)msg='Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
+  }
+  if(GAME==='math'){
+    const mx=+$('max').value;
+    if(!d.ops.length)msg='Kies minstens 1 bewerking';
+    else if((d.ops.includes('+')||d.ops.includes('−'))&&!(Number.isInteger(mx)&&mx>=2&&mx<=1000))msg='Grootste getal: tussen 2 en 1000';
+    else if((d.ops.includes('×')||d.ops.includes('÷'))&&!parseTabs().length)msg='Typ een tafel, bv. 6';
+  }
+  $('warn').textContent=msg;$('done').disabled=!!msg;
+}
+const clickOn=(id,fn)=>{if(on(id))$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b)})};
+clickOn('chips',b=>{const l=b.dataset.l;d.letters=d.letters.includes(l)?d.letters.filter(x=>x!==l):[...d.letters,l];drawSheet()});
+clickOn('ops',b=>{const o=b.dataset.o;d.ops=d.ops.includes(o)?d.ops.filter(x=>x!==o):[...d.ops,o];drawSheet()});
+clickOn('lpre',b=>{d.letters=b.dataset.p.split(' ').filter(Boolean);drawSheet()});
+clickOn('wpre',b=>{$('words').value=b.dataset.w.split(',').join('\n');check()});
+clickOn('src',b=>{d.src=b.dataset.s;drawSheet()});
+clickOn('genChips',b=>{const l=b.dataset.l;d.gen=d.gen.includes(l)?d.gen.filter(x=>x!==l):[...d.gen,l];drawSheet()});
+clickOn('gpre',b=>{
+  if(b.dataset.g==='same'){let l=null;try{l=JSON.parse(localStorage.getItem('klimslim-letters')||'null').letters}catch(e){}d.gen=Array.isArray(l)?ALL.filter(x=>l.includes(x)):[]}
+  else d.gen=[];
+  drawSheet();
+});
+if(on('maxLen'))$('maxLen').addEventListener('change',check);
+for(const id of ['words','max','tab'])if(on(id))$(id).addEventListener('input',check);
+$('gear').addEventListener('click',()=>{
+  if(busy||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen]};
+  if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
+  if(on('words'))$('words').value=cfg.words.join('\n');
+  if(on('case'))$('case').value=cfg.case;
+  if(on('max')){$('max').value=String(cfg.max);$('tab').value=cfg.tabs.join(', ');$('showAns').checked=!!cfg.showAns}
+  $('len').value=String(cfg.steps);$('rew').value=Reward.get();
+  drawSheet();$('sheet').classList.add('on');$('done').focus();
+});
+function closeSheet(){$('sheet').classList.remove('on');$('gear').focus()}
+function apply(){
+  cfg.letters=ALL.filter(l=>d.letters.includes(l));cfg.ops=OPS.filter(o=>d.ops.includes(o));
+  const w=parseWords();if(w.length>=2)cfg.words=w;
+  if(GAME==='words'){cfg.src=d.src;cfg.gen=ALL.filter(l=>d.gen.includes(l));cfg.maxLen=+$('maxLen').value}
+  if(on('max')){const mx=+$('max').value;if(Number.isInteger(mx)&&mx>=2&&mx<=1000)cfg.max=mx;cfg.showAns=$('showAns').checked}
+  const t=parseTabs();if(t.length)cfg.tabs=t;
+  if(on('case'))cfg.case=$('case').value;
+  cfg.steps=+$('len').value;
+  /* the reward scene is this device's own choice, not part of the exercise or a shared link */
+  hill.use($('rew').value);
+}
+$('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset()});
+/* share: only the settings for this game go in the link, so it stays short */
+$('shareBtn').addEventListener('click',async()=>{
+  if($('done').disabled)return;apply();save();last='';deck=[];reset();
+  const c={game:GAME,steps:cfg.steps};
+  if(GAME==='math')Object.assign(c,{ops:cfg.ops,max:cfg.max,tabs:cfg.tabs,showAns:cfg.showAns});
+  else Object.assign(c,{case:cfg.case},GAME==='letters'?{letters:cfg.letters}:cfg.src==='gen'?{src:'gen',gen:cfg.gen,maxLen:cfg.maxLen}:{words:cfg.words});
+  try{$('sheet').classList.remove('on');Share.dialog(await Share.pack({a:'letters',c}),KEY)}catch(e){$('warn').textContent='Delen lukte niet in deze browser.';$('sheet').classList.add('on')}
+});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+card.addEventListener('click',spin);yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',reset);
+addEventListener('resize',()=>{if(!busy)setL(reel().lastElementChild.textContent)});
+setL('?');
+/* opened from a shared link: play it, without touching this device's own saved settings.
+   Links made before the split all open letters.html; send them on to the right game. */
+const fromLink=Share.fromHash();
+if(fromLink)Share.unpack(fromLink).then(({meta})=>{
+  if(meta.a!=='letters')throw 0;
+  const g=meta.c&&meta.c.game;
+  if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
+  cfg=norm(meta.c);last='';deck=[];reset();hint.textContent='Gedeelde oefening. Tik om te draaien';
+}).catch(()=>{hint.textContent='Gedeelde link kapot. Tik om te draaien'});
+if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(reel().lastElementChild.textContent)});
+}
