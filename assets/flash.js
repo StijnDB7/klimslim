@@ -244,7 +244,7 @@ function check(){
   if(GAME==='words'&&d.src==='list'&&parseWords().length<2)msg='Typ minstens 2 woorden';
   if(GAME==='words'&&d.src==='gen'){
     const g=genWords(d.gen,+$('maxLen').value,d.must);
-    $('genPrev').textContent=g.length?`${g.length>=GEN_MAX?'De '+GEN_MAX+' bekendste':g.length} ${g.length===1?'woord':'woorden'}: ${g.join(', ')}`:(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' ')+' erin.':'Nog geen woorden met deze letters.');
+    $('genPrev').textContent=g.length?(g.length>=GEN_MAX?GEN_MAX+' woorden of meer':`${g.length} ${g.length===1?'woord':'woorden'}`):(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' ')+' erin.':'Nog geen woorden met deze letters.');
     if(g.length<2)msg=d.must.length?'Kies meer letters, langere woorden of minder ★-letters: er moeten minstens 2 woorden zijn':'Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
   }
   if(GAME==='math'){
