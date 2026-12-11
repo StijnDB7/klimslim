@@ -38,7 +38,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
 | `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
 | `worker/index.js` | The only server code: `/api/share` stores and returns encrypted exercises in Workers KV (30 days). Everything else is the static files |
-| `wrangler.jsonc`, `.assetsignore` | Cloudflare settings (static files from this folder, the Worker for `/api/*`, the KV store `klimslim-delen` in the EU, an upload limit); files that are not part of the site |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare settings (static files from this folder, the Worker for `/api/*`, the KV store `klimslim-delen` in the EU, an upload limit; branch previews use their own store `klimslim-delen-preview`); files that are not part of the site |
 | `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
 | `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
 | `backlog/` | Bugs, ideas and planned work, one Markdown file each (see Backlog below) |

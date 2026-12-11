@@ -17,5 +17,14 @@
   // at most 10 uploads a minute from one address; the address is only counted, never stored
   "ratelimits": [
     { "name": "UPLOADS", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
-  ]
+  ],
+  // branch previews (<branch>-klimslim.stijndb7.workers.dev) get their own store and limit, never the live ones
+  "previews": {
+    "kv_namespaces": [
+      { "binding": "SHARES", "id": "53c5885b190043bcb76de41ffb5ff219" }
+    ],
+    "ratelimits": [
+      { "name": "UPLOADS", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    ]
+  }
 }
