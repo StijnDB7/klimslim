@@ -32,7 +32,7 @@ window.Help = (() => {
         'Je kind zegt de klank.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**.'
+      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**. Met **Delen** onderaan stuur je dezelfde oefening naar iemand anders.'
     },
     woorden: {
       group: 'lezen', tag: 'Woorden lezen',
@@ -44,7 +44,7 @@ window.Help = (() => {
         'Je kind leest het woord voor.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Delen** onderaan stuur je dezelfde oefening naar iemand anders.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -56,7 +56,7 @@ window.Help = (() => {
         'Je kind zegt de uitkomst.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷, het grootste getal en welke tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷, het grootste getal en welke tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Delen** onderaan stuur je dezelfde sommen naar iemand anders.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',

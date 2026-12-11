@@ -11,13 +11,13 @@ const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2]};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2],must:[]};
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
 const LPRE=`    <button data-p="b d">b d</button><button data-p="b d p q">b d p q</button><button data-p="m n u">m n u</button>
     <button data-p="oe ou au ij">oe ou au ij</button><button data-p="ij ei">ij ei</button><button data-p="ou au">ou au</button>
-    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="m a aa n s i k r p oo ee t">eerste letters</button><button data-p="">Wissen</button>`;
+    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="">Wissen</button>`;
 const SAME='<p class="same">Dezelfde letters als bij <b>Letters</b> en <b>Woorden maken</b>: kies je ze hier, dan veranderen ze daar ook.</p>';
 const SEC={
 letters:`<h3>Letters en klanken</h3>
@@ -38,6 +38,7 @@ words:`<h3>Woorden</h3>
   <div id="srcGen">
     <p style="margin-top:10px">Kies de letters en klanken die je kind al kent. Je krijgt echte woorden met alleen die letters, de bekendste eerst.</p>
     <div class="pills" id="gpre">${LPRE}</div>
+    <p class="same" style="margin-top:0">Lang duwen op een letter: die <b>moet</b> in elk woord zitten (★). Nog eens lang duwen: weer gewoon.</p>
     <div class="chips" id="genChips"></div>${SAME}
     <div class="row"><label for="maxLen">Hoogstens</label><select id="maxLen"><option value="2">2 letters</option><option value="3">3 letters</option><option value="4">4 letters</option><option value="5">5 letters</option></select></div>
     <p id="genPrev" class="prev"></p>
@@ -57,6 +58,8 @@ $('sheet').innerHTML=`<div class="panel">
   <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
   <div class="warn" id="warn"></div>
   <button class="done" id="done">Klaar</button>
+  <div class="pills" style="justify-content:center;margin-top:14px"><button id="shareBtn">Delen</button></div>
+  <p id="shareMsg" style="text-align:center;margin:0"></p>
 </div>`;
 
 /* settings from storage or from a shared link: keep only values the game understands */
@@ -72,6 +75,7 @@ function norm(s){
   c.showAns=c.showAns===true;
   if(!['list','gen'].includes(c.src))c.src='gen';
   c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
+  c.must=Array.isArray(c.must)?ALL.filter(l=>c.must.includes(l)&&c.gen.includes(l)):[];
   if(![2,3,4,5].includes(c.maxLen))c.maxLen=4;
   c.game=GAME;
   return c;
@@ -108,19 +112,21 @@ function sum(){
 }
 /* Woorden maken: real words (assets/woorden-nl.js, earliest learned first) that use only the chosen
    letters and sounds. A word is read in sounds: aa, ee, oo, uu, ie, oe, eu, ui, ij, ei, ou, au count as one,
-   so "maan" needs m, aa and n. Words with ch, ng or nk are skipped: those sounds are not in the letter list. */
+   so "maan" needs m, aa and n. Words with ch, ng or nk are skipped: those sounds are not in the letter list.
+   must: letters and sounds that every word has to contain (long press on a chip). */
 const GEN_MAX=40;
-function genWords(letters,maxLen){
+function genWords(letters,maxLen,must=[]){
   const known=new Set(letters),out=[];
   for(const w of Object.keys(window.WOORDEN_NL||{})){
     if(w.length>maxLen)continue;
-    let ok=true;
+    let ok=true;const seen=new Set();
     for(let i=0;i<w.length&&ok;){
       const two=w.slice(i,i+2);
       if(two==='ch'||two==='ng'||two==='nk')ok=false;
-      else if(DUO.includes(two)){ok=known.has(two);i+=2}
-      else{ok=known.has(w[i]);i++}
+      else if(DUO.includes(two)){ok=known.has(two);seen.add(two);i+=2}
+      else{ok=known.has(w[i]);seen.add(w[i]);i++}
     }
+    if(ok)ok=must.every(l=>seen.has(l));
     if(ok&&out.push(w)>=GEN_MAX)break;
   }
   return out;
@@ -138,11 +144,11 @@ const LSET='klimslim-letterset';
   if(Array.isArray(set)){
     set=ALL.filter(l=>set.includes(l));
     if(GAME==='letters'&&set.length>=2)cfg.letters=set;
-    if(GAME==='words'&&genWords(set,cfg.maxLen).length>=2)cfg.gen=set;
+    if(GAME==='words'){const m=cfg.must.filter(l=>set.includes(l));if(genWords(set,cfg.maxLen,m).length>=2){cfg.gen=set;cfg.must=m}}
   }
 }
 let genCache=null;
-const words=()=>{if(cfg.src!=='gen')return cfg.words;const k=cfg.gen.join()+'|'+cfg.maxLen;if(!genCache||genCache.k!==k)genCache={k,w:genWords(cfg.gen,cfg.maxLen)};return genCache.w.length>=2?genCache.w:cfg.words}; // too few words: the own words
+const words=()=>{if(cfg.src!=='gen')return cfg.words;const k=cfg.gen.join()+'|'+cfg.maxLen+'|'+cfg.must.join();if(!genCache||genCache.k!==k)genCache={k,w:genWords(cfg.gen,cfg.maxLen,cfg.must)};return genCache.w.length>=2?genCache.w:cfg.words}; // too few words: the own words
 const pool=()=>GAME==='words'?words():cfg.letters;
 function one(){
   if(GAME==='math')return sum();
@@ -191,7 +197,7 @@ let score={right:0,wrong:0,t0:0};
 function info(){
   if(GAME==='math')return cfg.ops.join(' ')+(cfg.ops.some(o=>o==='+'||o==='−')?` tot ${cfg.max}`:'')+(cfg.ops.some(o=>o==='×'||o==='÷')?` · tafel ${cfg.tabs.join(', ')}`:'');
   if(GAME==='letters')return cfg.letters.join(' ');
-  const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
+  const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+(cfg.must.length?' (moet: '+cfg.must.join(' ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
 }
 /* missed: the last answer was Fout. A Fout right after a Fout costs no step, so a child who gets
    half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
@@ -225,7 +231,7 @@ function drawSheet(){
   if(GAME==='words'){
     for(const b of $('src').children)b.classList.toggle('on',b.dataset.s===d.src);
     $('srcList').style.display=d.src==='list'?'':'none';$('srcGen').style.display=d.src==='gen'?'':'none';
-    $('genChips').innerHTML=ALL.map(l=>`<button data-l="${l}" class="${l.length>1?'two ':''}${d.gen.includes(l)?'on':''}" aria-pressed="${d.gen.includes(l)}">${l}</button>`).join('');
+    $('genChips').innerHTML=ALL.map(l=>{const m=d.must.includes(l);return `<button data-l="${l}" class="${l.length>1?'two ':''}${d.gen.includes(l)?'on':''}${m?' must':''}" aria-pressed="${d.gen.includes(l)}"${m?` aria-label="${l}, moet erin"`:''}>${l}</button>`}).join('');
   }
   if(GAME==='letters')$('chips').innerHTML=ALL.map(l=>`<button data-l="${l}" class="${l.length>1?'two ':''}${d.letters.includes(l)?'on':''}" aria-pressed="${d.letters.includes(l)}">${l}</button>`).join('');
   check();
@@ -237,9 +243,9 @@ function check(){
   if(GAME==='letters'&&d.letters.length<2)msg='Kies minstens 2 letters';
   if(GAME==='words'&&d.src==='list'&&parseWords().length<2)msg='Typ minstens 2 woorden';
   if(GAME==='words'&&d.src==='gen'){
-    const g=genWords(d.gen,+$('maxLen').value);
-    $('genPrev').textContent=g.length?`${g.length>=GEN_MAX?'De '+GEN_MAX+' bekendste':g.length} ${g.length===1?'woord':'woorden'}: ${g.join(', ')}`:'Nog geen woorden met deze letters.';
-    if(g.length<2)msg='Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
+    const g=genWords(d.gen,+$('maxLen').value,d.must);
+    $('genPrev').textContent=g.length?`${g.length>=GEN_MAX?'De '+GEN_MAX+' bekendste':g.length} ${g.length===1?'woord':'woorden'}: ${g.join(', ')}`:(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' ')+' erin.':'Nog geen woorden met deze letters.');
+    if(g.length<2)msg=d.must.length?'Kies meer letters, langere woorden of minder ★-letters: er moeten minstens 2 woorden zijn':'Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
   }
   if(GAME==='math'){
     const mx=+$('max').value;
@@ -247,7 +253,7 @@ function check(){
     else if((d.ops.includes('+')||d.ops.includes('−'))&&!(Number.isInteger(mx)&&mx>=2&&mx<=1000))msg='Grootste getal: tussen 2 en 1000';
     else if((d.ops.includes('×')||d.ops.includes('÷'))&&!parseTabs().length)msg='Typ een tafel, bv. 6';
   }
-  $('warn').textContent=msg;$('done').disabled=!!msg;
+  $('warn').textContent=msg;$('done').disabled=$('shareBtn').disabled=!!msg;
 }
 const clickOn=(id,fn)=>{if(on(id))$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b)})};
 clickOn('chips',b=>{const l=b.dataset.l;d.letters=d.letters.includes(l)?d.letters.filter(x=>x!==l):[...d.letters,l];drawSheet()});
@@ -255,12 +261,25 @@ clickOn('ops',b=>{const o=b.dataset.o;d.ops=d.ops.includes(o)?d.ops.filter(x=>x!
 clickOn('lpre',b=>{d.letters=b.dataset.p.split(' ').filter(Boolean);drawSheet()});
 clickOn('wpre',b=>{$('words').value=b.dataset.w.split(',').join('\n');check()});
 clickOn('src',b=>{d.src=b.dataset.s;drawSheet()});
-clickOn('genChips',b=>{const l=b.dataset.l;d.gen=d.gen.includes(l)?d.gen.filter(x=>x!==l):[...d.gen,l];drawSheet()});
-clickOn('gpre',b=>{d.gen=b.dataset.p.split(' ').filter(Boolean);drawSheet()});
+clickOn('genChips',b=>{if(pressed){pressed=false;return}const l=b.dataset.l;if(d.gen.includes(l)){d.gen=d.gen.filter(x=>x!==l);d.must=d.must.filter(x=>x!==l)}else d.gen=[...d.gen,l];drawSheet()});
+clickOn('gpre',b=>{d.gen=b.dataset.p.split(' ').filter(Boolean);d.must=d.must.filter(l=>d.gen.includes(l));drawSheet()});
+/* long press on a Woorden maken chip: the letter must be in every word (it is also switched on); again: no longer a must.
+   The click that follows the press is swallowed (pressed). */
+let pressed=false,pt=0,p0=null;
+if(on('genChips')){
+  const gc=$('genChips'),stop=()=>{clearTimeout(pt);p0=null};
+  gc.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;stop();pressed=false;p0={x:e.clientX,y:e.clientY};
+    pt=setTimeout(()=>{p0=null;pressed=true;const l=b.dataset.l;
+      if(d.must.includes(l))d.must=d.must.filter(x=>x!==l);else{d.must=[...d.must,l];if(!d.gen.includes(l))d.gen=[...d.gen,l]}
+      if(navigator.vibrate)navigator.vibrate(15);drawSheet()},500)});
+  gc.addEventListener('pointermove',e=>{if(p0&&Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>10)stop()});
+  for(const t of ['pointerup','pointercancel','pointerleave'])gc.addEventListener(t,stop);
+  gc.addEventListener('contextmenu',e=>e.preventDefault());
+}
 if(on('maxLen'))$('maxLen').addEventListener('change',check);
 for(const id of ['words','max','tab'])if(on(id))$(id).addEventListener('input',check);
 $('gear').addEventListener('click',()=>{
-  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen]};
+  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must]};
   if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
@@ -269,15 +288,27 @@ $('gear').addEventListener('click',()=>{
   drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
 });
 function closeSheet(){$('sheet').classList.remove('on');$('gear').focus()}
-function apply(){
-  cfg.letters=ALL.filter(l=>d.letters.includes(l));cfg.ops=OPS.filter(o=>d.ops.includes(o));
-  const w=parseWords();if(w.length>=2)cfg.words=w;
-  if(GAME==='words'){cfg.src=d.src;cfg.gen=ALL.filter(l=>d.gen.includes(l));cfg.maxLen=+$('maxLen').value}
-  if(on('max')){const mx=+$('max').value;if(Number.isInteger(mx)&&mx>=2&&mx<=1000)cfg.max=mx;cfg.showAns=$('showAns').checked}
-  const t=parseTabs();if(t.length)cfg.tabs=t;
-  if(on('case'))cfg.case=$('case').value;
-  cfg.steps=+$('len').value;
+function apply(c=cfg){
+  c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
+  const w=parseWords();if(w.length>=2)c.words=w;
+  if(GAME==='words'){c.src=d.src;c.gen=ALL.filter(l=>d.gen.includes(l));c.must=ALL.filter(l=>d.must.includes(l)&&c.gen.includes(l));c.maxLen=+$('maxLen').value}
+  if(on('max')){const mx=+$('max').value;if(Number.isInteger(mx)&&mx>=2&&mx<=1000)c.max=mx;c.showAns=$('showAns').checked}
+  const t=parseTabs();if(t.length)c.tabs=t;
+  if(on('case'))c.case=$('case').value;
+  c.steps=+$('len').value;
 }
+/* Delen: the settings as they are in the sheet now, packed, locked and uploaded (assets/share.js).
+   The device's own settings do not change. meta.a stays 'letters' for every flash game, so old links keep working. */
+const SHARE_ERR={offline:'Delen lukte niet: ben je online?',busy:'Even te veel tegelijk gedeeld. Probeer het over een minuutje opnieuw.'};
+$('shareBtn').addEventListener('click',async()=>{
+  const b=$('shareBtn');if(b.disabled)return;b.disabled=true;b.textContent='Even…';$('shareMsg').textContent='';
+  try{
+    const c=norm(JSON.parse(JSON.stringify(cfg)));apply(c);
+    const {url,days}=await Share.upload(await Share.pack({a:'letters',c:norm(c)}),location.pathname);
+    Share.dialog(url,days);
+  }catch(e){$('shareMsg').textContent=SHARE_ERR[e&&e.message]||'Delen lukte niet. Probeer het nog eens.'}
+  finally{b.textContent='Delen';check()}
+});
 $('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset()});
 $('keepBtn').addEventListener('click',()=>{
   if($('done').disabled)return;shared=false;$('keepRow').hidden=true;apply();save();
@@ -291,13 +322,15 @@ addEventListener('resize',()=>{if(!busy)setL(reel().lastElementChild.textContent
 setL('?');
 /* opened from a shared link: play it, without touching this device's own saved settings.
    Links made before the split all open letters.html; send them on to the right game. */
-const fromLink=Share.fromHash(); // flash cards only ever came as #h= links (the bytes in the link itself)
-if(fromLink&&fromLink.bytes)Share.unpack(fromLink.bytes).then(({meta})=>{
+const fromLink=Share.fromHash(); // #d= (Delen, locked online) or an old #h= link (the bytes in the link itself)
+const LINK_ERR={gone:'Deze gedeelde oefening is verlopen. Tik om te draaien',offline:'Gedeelde oefening niet opgehaald: ben je online?'};
+if(!fromLink&&/^#[dh]=/.test(location.hash))hint.textContent='Gedeelde link kapot. Tik om te draaien';
+if(fromLink)(fromLink.bytes?Promise.resolve(fromLink.bytes):Share.download(fromLink)).then(Share.unpack).then(({meta})=>{
   if(meta.a!=='letters')throw 0;
   const g=meta.c&&meta.c.game;
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
   shared=true;$('keepRow').hidden=false;
   cfg=norm(meta.c);last='';deck=[];reset();hint.textContent='Gedeelde oefening. Tik om te draaien';
-}).catch(()=>{hint.textContent='Gedeelde link kapot. Tik om te draaien'});
+}).catch(e=>{hint.textContent=LINK_ERR[e&&e.message]||'Gedeelde link kapot. Tik om te draaien'});
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(reel().lastElementChild.textContent)});
 }

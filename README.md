@@ -26,7 +26,7 @@ Nieuw spel? Voeg één blok toe aan `GAMES`; het verschijnt dan vanzelf op de st
 
 ## Delen (beta)
 
-In Verbinden, Benoemen en Verbergen maakt **Delen** een korte link naar de oefening, om bv. via WhatsApp te sturen. Wie de link opent, kan meteen spelen.
+In elk spel maakt **Delen** een korte link naar de oefening (bij Letters, Woorden en Rekenen in de instellingen), om bv. via WhatsApp te sturen. Wie de link opent, kan meteen spelen.
 De oefening wordt op de telefoon versleuteld; alleen die versleutelde bytes gaan naar Cloudflare (`worker/index.js`, Workers KV in de EU) en worden na 30 dagen vanzelf gewist.
 De sleutel staat in de link na `#` en gaat nooit naar de server: zonder de link kan niemand de oefening openen, ook Cloudflare niet.
 Oudere links (met de oefening zelf na `#h=`) openen nog steeds.

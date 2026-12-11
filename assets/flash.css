@@ -19,3 +19,7 @@
 #src{margin-bottom:2px}
 /* the note that Letters and Woorden maken share one letter set */
 .same{margin:8px 0 0!important;font-size:14px!important;color:var(--muted)}
+/* Woorden maken: a letter that must be in every word (long press) */
+#genChips button{position:relative;-webkit-touch-callout:none}
+#genChips button.must{box-shadow:0 0 0 3px #ffb020}
+#genChips button.must::after{content:"★";position:absolute;top:3px;right:4px;font:700 13px/1 var(--ui);color:#ffb020}

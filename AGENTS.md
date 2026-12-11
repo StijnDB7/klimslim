@@ -105,13 +105,13 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Add the new `kind` to the `KIND` names in `bewaard.html`.
 
 ### 5. Sharing (Delen)
-- The photo games have **Delen** (while marking and while playing). `Share.pack(meta, pics)` → `Share.upload(bytes, path)`: a fresh 128-bit key,
+- Every game has **Delen**: the photo games while marking and while playing, the flash-card games in the settings sheet (the settings as they are in the sheet, `meta = {a:'letters', c}` for all three, so old links keep working). `Share.pack(meta, pics)` → `Share.upload(bytes, path)`: a fresh 128-bit key,
   AES-GCM on the phone, POST of the locked bytes (`"KS"`, version 1, IV, ciphertext) to `/api/share`. The link is `<page>#d=<id>.<key>`; `Share.dialog(url, days)` offers it.
 - The server only ever sees locked bytes: never send the key, the hash or anything readable to it, and never log them.
   `worker/index.js` keeps uploads 30 days (KV expiry), refuses anything over 4 MB or without the `KS` header, and allows 10 uploads a minute per address.
 - Opening: `Share.fromHash()` gives `{id, key}` (or `{bytes}` for an old `#h=` link) → `Share.download` → `Share.unpack`. Everything it returns is untrusted
   (run it through `norm` or an equally strict check; pictures only as blobs in `<img>`). A shared exercise is played without overwriting the device's own settings or saves.
-- The flash-card games have no Delen (their old `#h=` links still open). Add it there only when asked.
+- Old `#h=` links (bytes in the link itself, flash-card games only) still open.
 
 ### 6. Saving exercises (optional)
 - Games with user-made content (photos, circles) may save to `Saves.put` with a name. Changing the IndexedDB layout needs a version bump with `onupgradeneeded`.
