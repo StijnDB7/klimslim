@@ -1,2 +1,4 @@
 huiswerkheuvel.zip
 *.huiswerk
+.wrangler/
+node_modules/

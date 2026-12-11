@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "KlimSlim",
+  "short_name": "KlimSlim",
+  "description": "Kleine huiswerkspelletjes: letters, woorden, rekenen en foto-oefeningen.",
+  "lang": "nl-BE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#9fd7f8",
+  "background_color": "#9fd7f8",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KlimSlim</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="KlimSlim">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
@@ -48,6 +54,7 @@ h2.sec .beta{margin:0}
 .saved .go{color:var(--sandInk);flex:none}
 footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:12px;border-top:2px dashed light-dark(#d3b678,#6b5a3c);padding-top:4px;font-size:14px}
 footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
+footer .src{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:360px){.sign b{font-size:15px}.sign .ic{width:42px;height:42px}}
 @media (max-height:700px){#hill{max-height:20svh}.sign .ic{width:40px;height:40px;border-radius:13px}.sign .board{padding:8px 4px 7px}}
 @media (min-width:553px){
@@ -79,7 +86,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
       <span class="t"><b>Bewaard</b><span class="d" id="savedSub">Bewaarde oefeningen en scores</span></span>
       <svg class="go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </a>
-    <footer><span>Alles blijft op dit toestel.</span></footer>
+    <footer><span>Alles blijft op dit toestel, behalve wat je zelf deelt.</span>
+      <span class="src">Zelf gebruiken of aanpassen? <a href="https://github.com/StijnDB7/klimslim">GitHub</a> · <a href="https://github.com/StijnDB7/klimslim/archive/refs/heads/main.zip">Download</a></span></footer>
   </section>
 </main>
 <script src="assets/reward.js"></script>

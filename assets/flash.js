@@ -11,7 +11,7 @@ const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
-const DEF={src:'list',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2]};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2]};
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
@@ -25,7 +25,7 @@ letters:`<h3>Letters en klanken</h3>
   <div class="pills" id="lpre">${LPRE}</div>
   <div class="chips" id="chips"></div>${SAME}`,
 words:`<h3>Woorden</h3>
-  <div class="seg" id="src"><button data-s="list">Eigen woorden</button><button data-s="gen">Woorden maken</button></div>
+  <div class="seg" id="src"><button data-s="gen">Woorden maken</button><button data-s="list">Eigen woorden</button></div>
   <div id="srcList">
     <p style="margin-top:10px">Eén woord per regel (of gescheiden door komma's). Minstens 2.</p>
     <textarea id="words" spellcheck="false" autocapitalize="off"></textarea>
@@ -70,7 +70,7 @@ function norm(s){
   if(!['lower','upper','mix'].includes(c.case))c.case='lower';
   if(!(Number.isInteger(c.max)&&c.max>=2&&c.max<=1000))c.max=10;
   c.showAns=c.showAns===true;
-  if(!['list','gen'].includes(c.src))c.src='list';
+  if(!['list','gen'].includes(c.src))c.src='gen';
   c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
   if(![2,3,4,5].includes(c.maxLen))c.maxLen=4;
   c.game=GAME;
@@ -291,8 +291,8 @@ addEventListener('resize',()=>{if(!busy)setL(reel().lastElementChild.textContent
 setL('?');
 /* opened from a shared link: play it, without touching this device's own saved settings.
    Links made before the split all open letters.html; send them on to the right game. */
-const fromLink=Share.fromHash();
-if(fromLink)Share.unpack(fromLink).then(({meta})=>{
+const fromLink=Share.fromHash(); // flash cards only ever came as #h= links (the bytes in the link itself)
+if(fromLink&&fromLink.bytes)Share.unpack(fromLink.bytes).then(({meta})=>{
   if(meta.a!=='letters')throw 0;
   const g=meta.c&&meta.c.game;
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}

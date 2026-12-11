@@ -11,9 +11,11 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 
 ## Principles (do not break these)
 
-1. **Nothing leaves the device.** No server, no uploads, no analytics, no CDN, no fonts or scripts from elsewhere.
-   Photos stay in memory or in IndexedDB. There is no sharing (see rule 5).
+1. **Nothing leaves the device, unless the parent shares it.** No accounts, no cookies, no analytics, no CDN, no fonts or scripts from elsewhere.
+   Photos stay in memory or in IndexedDB. The one exception is **Delen**, which a parent chooses: the exercise is encrypted on the phone
+   and only the locked bytes are uploaded (kept 30 days); the key stays in the link after the `#` and never reaches the server (contract §5).
 2. **No build step.** Plain HTML, CSS and JavaScript files, served as they are. No npm, no frameworks, no bundler.
+   The only server code is `worker/index.js`, plain JavaScript that Cloudflare runs for `/api/*`.
 3. **The parent judges.** Games do not need to check answers themselves: the child says the answer, the parent taps Juist or Fout.
    (A game may check answers itself if it is natural, but Juist/Fout from the parent is the default.)
 4. **Phone first, one hand, a child next to you.** Big buttons, short Dutch sentences, no reading needed from the child except the exercise itself.
@@ -23,7 +25,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the page is a landscape (sky, reward scene, meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard) |
+| `index.html` | Home: the page is a landscape (sky, reward scene, meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
 | `letters.html`, `woorden.html`, `rekenen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math">` |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`). Beta |
 | `bewaard.html` | Saved exercises and score history |
@@ -34,11 +36,15 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/hill.js`, `assets/rabbit.js` | Reward scenes: hero climbs a hill; rabbit hops to the finish (default) |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
-| `assets/share.js` | `Share`: unpacks exercises from links shared earlier (`#h=`). Making new links is switched off |
+| `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
+| `worker/index.js` | The only server code: `/api/share` stores and returns encrypted exercises in Workers KV (30 days). Everything else is the static files |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare settings (static files from this folder, the Worker for `/api/*`, the KV store `klimslim-delen` in the EU, an upload limit); files that are not part of the site |
 | `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
 | `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
 | `backlog/` | Bugs, ideas and planned work, one Markdown file each (see Backlog below) |
 | `assets/fonts/` | Fredoka (UI) and Andika (reading), SIL Open Font License, self-hosted |
+| `manifest.json`, `assets/icon-*.png`, `assets/apple-touch-icon.png` | Installable app: name, home-screen icons (the PNGs are drawn from `assets/icon.svg`) |
+| `sw.js` | Offline support: keeps a copy of the site's own files on the device (never `/api/`); network first, the copy when offline. Its `FILES` list must name every page and asset |
 
 ## Design
 
@@ -66,6 +72,8 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 ### 1. Page
 - One page per game in the root, Dutch file name (`klokkijken.html`), `<html lang="nl">`, title `<Naam> · KlimSlim`.
 - Loads `assets/fonts.css` and `assets/base.css`, then its own CSS.
+- Its head has the same app lines as `index.html`: `manifest.json`, `apple-touch-icon`, the two `theme-color` metas and the one-line `sw.js` registration.
+  A new page or asset also goes in `FILES` in `sw.js`, or it will not open offline.
 - Scripts in this order: `reward.js`, `hill.js`, `rabbit.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
 - Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer),
@@ -96,10 +104,14 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
   `info` one short line a parent recognises ("b d p q", "+ − tot 20"). Wrap it in `.catch(()=>{})`: scores must never break play.
 - Add the new `kind` to the `KIND` names in `bewaard.html`.
 
-### 5. Sharing (switched off)
-- There is no way to make a share link or file any more (removed on request of the user). Do not add share buttons back without asking.
-- Links shared earlier (`#h=` in the URL) still open: `Share.fromHash` and `Share.unpack` stay, and everything they return is untrusted
+### 5. Sharing (Delen)
+- The photo games have **Delen** (while marking and while playing). `Share.pack(meta, pics)` → `Share.upload(bytes, path)`: a fresh 128-bit key,
+  AES-GCM on the phone, POST of the locked bytes (`"KS"`, version 1, IV, ciphertext) to `/api/share`. The link is `<page>#d=<id>.<key>`; `Share.dialog(url, days)` offers it.
+- The server only ever sees locked bytes: never send the key, the hash or anything readable to it, and never log them.
+  `worker/index.js` keeps uploads 30 days (KV expiry), refuses anything over 4 MB or without the `KS` header, and allows 10 uploads a minute per address.
+- Opening: `Share.fromHash()` gives `{id, key}` (or `{bytes}` for an old `#h=` link) → `Share.download` → `Share.unpack`. Everything it returns is untrusted
   (run it through `norm` or an equally strict check; pictures only as blobs in `<img>`). A shared exercise is played without overwriting the device's own settings or saves.
+- The flash-card games have no Delen (their old `#h=` links still open). Add it there only when asked.
 
 ### 6. Saving exercises (optional)
 - Games with user-made content (photos, circles) may save to `Saves.put` with a name. Changing the IndexedDB layout needs a version bump with `onupgradeneeded`.
@@ -139,4 +151,4 @@ The folder is part of the public repo and site: write nothing private in it (no 
 
 ## Known gaps against the contract
 
-- No branch previews yet: Cloudflare can give each branch a preview link (Preview URLs), not set up or written down yet.
+- Branch previews: Preview URLs are on in Cloudflare (a pushed branch should get `<branch>-klimslim.stijndb7.workers.dev`), but not tried yet.

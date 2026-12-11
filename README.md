@@ -3,12 +3,14 @@
 Kleine huiswerkspelletjes voor de kinderen, onder de naam KlimSlim. Alles draait in de browser; er wordt niets geüpload en niets van elders geladen (ook de lettertypes staan in `assets/fonts`).
 
 - `letters.html`, `woorden.html`, `rekenen.html`: Letters, Woorden en Rekenen. Draai een kaart, de ouder tikt Juist of Fout. Ze delen `assets/flash.js` en `assets/flash.css`; elk spel onthoudt zijn eigen instellingen.
-  - Woorden heeft twee soorten: **Eigen woorden** (zelf typen) en **Woorden maken**: kies de letters en klanken die je kind kent en hoe lang de woorden mogen zijn (2 tot 5 letters); je krijgt de 40 bekendste echte woorden met alleen die letters. Letters en Woorden maken gebruiken één lettersetje (`klimslim-letterset`): kies je letters in het ene spel, dan veranderen ze ook in het andere. Klanken als aa, oe, ij tellen als één; woorden met ch, ng of nk vallen weg.
+  - Woorden heeft twee soorten: **Woorden maken** (standaard) en **Eigen woorden** (zelf typen). Bij Woorden maken kies de letters en klanken die je kind kent en hoe lang de woorden mogen zijn (2 tot 5 letters); je krijgt de 40 bekendste echte woorden met alleen die letters. Letters en Woorden maken gebruiken één lettersetje (`klimslim-letterset`): kies je letters in het ene spel, dan veranderen ze ook in het andere. Klanken als aa, oe, ij tellen als één; woorden met ch, ng of nk vallen weg.
   - `assets/woorden-nl.js`: 1484 Nederlandse woorden met de leeftijd waarop kinderen ze leren, uit de leeftijdsnormen van Ghyselinck e.a. (2000, 2003), Moors e.a. (2013) en Brysbaert e.a. (2014), https://osf.io/fq7h3/ (vrij voor onderzoek). Enkele woorden bewust weggelaten.
 - `verbind.html`: Verbinden (beta): duid op een foto twee groepen aan; daarna veeg je links (groep 1) en rechts (groep 2) omhoog of omlaag tot de twee plaatjes in beeld bij elkaar horen, en de ouder tikt Juist of Fout. Of Benoemen: zeg hoe elk omcirkeld ding heet. Of Verbergen: de gekozen stukjes worden afgedekt; KlimSlim zoomt in op één stukje tegelijk met de foto eromheen ("Hele foto" toont alles), zeg wat eronder zit en tik om te kijken. Aanduiden kan op twee manieren: **Raad** zoekt zelf de plaatjes en vakjes op de foto (op het toestel, zonder internet) en je tikt ze aan; vegen tekent dan nooit per ongeluk. **Tekenen**: trek zelf een cirkel. Een verkeerde cirkel of vakje: tik erop en dan op het rode kruisje. Inzoomen met twee vingers, + / − of het muiswiel; foto's toevoegen kan altijd (Foto's: kiezen uit de galerij; een foto maken in de pagina zelf werkt niet op elke telefoon en is weggehaald).
 - `assets/detect.js`: zoekt plaatjes en vakjes op een foto
 - `bewaard.html` en `assets/saves.js`: Bewaard. In Verbinden kun je een oefening **bewaren** met een naam (foto's, cirkels en soort spel, in IndexedDB op het toestel); open ze later met Spelen (`verbind.html?bewaard=<id>`). Elke ronde die de finish haalt, komt in de geschiedenis met juist, fout en tijd, ook bij Letters, Woorden en Rekenen. "Ken ik al" bij Benoemen wordt meteen in de bewaarde oefening onthouden.
 - `assets/`: gedeelde stijl en lettertypes
+- App op het beginscherm: `manifest.json` en de icoontjes in `assets/` (Android: "App installeren", iPhone: Deel → "Zet op beginscherm"). `sw.js` bewaart een kopie van de bestanden op het toestel, zodat KlimSlim na het eerste bezoek ook zonder internet opent. Met internet krijg je altijd de nieuwste versie. Nieuwe pagina of bestand? Zet het ook in de lijst `FILES` in `sw.js`.
+- Onderaan de startpagina staat een link naar de GitHub-repo en een download (ZIP), voor wie KlimSlim zelf wil gebruiken of aanpassen.
 - De beloning is standaard het konijn; het mannetje op de heuvel kan ook.
 - Beloning (kies op de startpagina; onthouden per toestel):
   - `assets/reward.js`: kiest en bouwt de beloning, plus confetti en de "Hoera!"-banner
@@ -22,10 +24,12 @@ Alle spelletjes staan op één plek: `assets/help.js` (per spel: groep, korte re
 Daaruit worden gebouwd: de kaartjes op de startpagina, de hulppagina `hulp.html` (eerst alles kort, dan de uitgebreide uitleg) en de uitleg achter het vraagteken (rechtsboven op de startpagina en in elk spel).
 Nieuw spel? Voeg één blok toe aan `GAMES`; het verschijnt dan vanzelf op de startpagina en in de hulp. In het spel zelf zet je `data-help="naam"` op de vraagteken-knop. De startpagina toont de algemene uitleg één keer bij het eerste bezoek.
 
-## Delen (uitgeschakeld)
+## Delen (beta)
 
-Delen is uit KlimSlim gehaald: er zijn geen knoppen meer om een link of bestand te maken.
-Links die eerder gedeeld zijn (met de oefening na `#h=`) openen nog wel, via `assets/share.js`.
+In Verbinden, Benoemen en Verbergen maakt **Delen** een korte link naar de oefening, om bv. via WhatsApp te sturen. Wie de link opent, kan meteen spelen.
+De oefening wordt op de telefoon versleuteld; alleen die versleutelde bytes gaan naar Cloudflare (`worker/index.js`, Workers KV in de EU) en worden na 30 dagen vanzelf gewist.
+De sleutel staat in de link na `#` en gaat nooit naar de server: zonder de link kan niemand de oefening openen, ook Cloudflare niet.
+Oudere links (met de oefening zelf na `#h=`) openen nog steeds.
 
 ## Online zetten met Cloudflare
 

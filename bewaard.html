@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bewaard · KlimSlim</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="KlimSlim">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
@@ -57,7 +63,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;paddi
   <div class="acts" id="more" hidden><button>Meer tonen</button></div>
   <button id="wipe" hidden>Geschiedenis wissen</button>
 
-  <footer>Alles blijft op dit toestel. Er wordt niets geüpload.</footer>
+  <footer>Alles blijft op dit toestel. Alleen wat je zelf deelt, gaat versleuteld online.</footer>
 </main>
 <script src="assets/saves.js"></script>
 <script>

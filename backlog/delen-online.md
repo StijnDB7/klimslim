@@ -1,7 +1,7 @@
 ---
 title: Foto-oefeningen delen met een korte link (versleuteld, Cloudflare)
 type: feature
-status: idea
+status: doing
 priority: normal
 game: all
 added: 2026-12-09
@@ -12,9 +12,9 @@ Sharing an exercise with photos (Verbinden, Benoemen, Verbergen) is the painful 
 reliably. Parents want to send a short link by WhatsApp and have it open in KlimSlim, ready to play.
 
 ## What
-- Move hosting from GitHub Pages to Cloudflare Pages (connected to the same GitHub repo, deploys on push, no build step).
+- Hosting: Cloudflare Workers with static files (done on 2026-12-10, see Notes).
 - **Delen** in the photo games: encrypt the exercise on the phone with a fresh random key (Web Crypto, AES-GCM),
-  upload only the encrypted bytes to Cloudflare R2 through a small Pages Function (`functions/`), get back an id.
+  upload only the encrypted bytes to Workers KV through `worker/index.js`, get back an id.
   The link is `…/verbind.html#d=<id>.<key>`: the key sits after `#`, so it never reaches the server.
 - Opening: fetch the bytes by id, decrypt with the key, run them through `Share.unpack` and the usual strict checks.
   Play without overwriting the device's own saves (contract §5).
@@ -36,3 +36,8 @@ reliably. Parents want to send a short link by WhatsApp and have it open in Klim
   which the user has (cf CLI logged in). The site URL changes; GitHub Pages can stay on for old links or redirect.
 - 2026-12-09: No own domain: use the free Cloudflare address, `klimslim.pages.dev` (or the nearest free name if that one is taken).
 - 2026-12-10: hosting moved: the site runs on Cloudflare Workers (static files, deploys on push) and GitHub Pages is switched off. Old github.io links no longer open.
+- 2026-12-11: Built on branch `delen-online`: `worker/index.js` + `wrangler.jsonc` (KV namespace `klimslim-delen`, EU jurisdiction, 30-day expiry,
+  4 MB max, 10 uploads a minute per address), `Share.upload`/`download`/`dialog` in `assets/share.js`, Delen in setup and play of `verbind.html`.
+  KV instead of R2: built-in expiry and no payment card needed. Tested locally with `wrangler dev` in two browsers for all three games,
+  passing an exercise on to a third browser, expired/cut/wrong-key links, and that the key never appears in a request. Still to do: two real phones over WhatsApp.
+- 2026-12-11: merged into `main` together with offline support (sw.js, manifest). Still to do: two real phones over WhatsApp, then `done`.

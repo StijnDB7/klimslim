@@ -20,7 +20,7 @@ window.Help = (() => {
         'Bij Juist springt het konijn (of klimt het mannetje) een stap verder, bij Fout gaat het een stapje terug.',
         'Aan de finish is het feest!'
       ],
-      tip: 'Kies op de startpagina de beloning: het konijn of het mannetje op de heuvel. Alles blijft op dit toestel; foto’s worden nergens naartoe gestuurd.'
+      tip: 'Kies op de startpagina de beloning: het konijn of het mannetje op de heuvel. Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'
     },
     letters: {
       group: 'lezen', tag: 'Letters en klanken',
@@ -44,7 +44,7 @@ window.Help = (() => {
         'Je kind leest het woord voor.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Bij het tandwiel typ je je eigen woorden, of kies je **Woorden maken**: duid de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -70,7 +70,7 @@ window.Help = (() => {
         'Tik **Juist** of **Fout**. Bij Juist verdwijnt het paar.',
         'Heeft een groep er minder (bv. 2 woorden voor 6 plaatjes)? Dan blijft die groep staan, want één ding past bij meer dan één. Je bent klaar als de grootste groep op is.'
       ],
-      tip: 'KlimSlim weet zelf niet wat juist is: jij beslist. Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**.'
+      tip: 'KlimSlim weet zelf niet wat juist is: jij beslist. Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     benoemen: {
       group: 'foto', tag: 'Hoe heet dit?',
@@ -83,7 +83,7 @@ window.Help = (() => {
         'Tik **Start**. Eén voor één verschijnt een stukje van de foto. Je kind zegt hoe het heet.',
         'Tik **Juist** of **Fout**. Wat fout was, komt later nog eens terug.'
       ],
-      tip: 'Kent je kind iets al goed? Tik **Ken ik al, weglaten**: het doet dan niet meer mee. Met **Gekende terugzetten** haal je het terug.'
+      tip: 'Kent je kind iets al goed? Tik **Ken ik al, weglaten**: het doet dan niet meer mee. Met **Gekende terugzetten** haal je het terug. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     verbergen: {
       group: 'foto', tag: 'Wat zit eronder?',
@@ -97,7 +97,7 @@ window.Help = (() => {
         'Tik **Juist**: het stukje gaat open (als het nog dicht was) en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
         'Sleep met je vinger om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen. Klopt een vakje niet? Tik **Aanpassen**: sleep om een nieuw vakje te tekenen, of tik op een vakje en dan op het rode kruisje.'
       ],
-      tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord.'
+      tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     }
   };
 

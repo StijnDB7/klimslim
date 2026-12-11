@@ -1,0 +1,11 @@
+# files in this folder that are not part of the website
+.assetsignore
+.git
+.gitignore
+.wrangler
+node_modules
+wrangler.jsonc
+worker
+CLAUDE.md
+*.zip
+*.huiswerk

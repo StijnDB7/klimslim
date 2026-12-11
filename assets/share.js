@@ -1,12 +1,13 @@
-/* Share an exercise without uploading it.
+/* Share an exercise with a short link.
    The whole exercise is packed into bytes: "HW", version 1, then a 4-byte length,
    the deflated JSON settings, then the raw picture bytes one after another.
-   As a link those bytes go after the #, which browsers never send to the server.
-   As a file (.klimslim) the same bytes are shared through the phone's share menu. */
+   Delen locks those bytes on this phone (AES-GCM, a fresh random key for every share) and uploads only the locked bytes
+   (worker/index.js keeps them 30 days). The link is <page>#d=<id>.<key>: the key sits after the #, which browsers never send,
+   so the server cannot open what it stores. Links made before (#h=<the bytes themselves>) still open. */
 window.Share=(()=>{
-const MAGIC=[72,87,1];          // "HW", version 1
-const LINK_SAFE=60000;          // longer links can be cut off by WhatsApp, sms and mail apps
-const LINK_MAX=1900000;         // Chrome refuses addresses over 2 MB
+const MAGIC=[72,87,1];          // "HW", version 1: the packed exercise
+const LOCK=[75,83,1];           // "KS", version 1: 12-byte IV, then the AES-GCM ciphertext (see worker/index.js)
+const API='/api/share';
 const TYPES={w:'image/webp',j:'image/jpeg'};
 
 async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
@@ -44,11 +45,43 @@ async function unpack(bytes){
 
 function b64url(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64url(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-const linkLen=bytes=>location.origin.length+location.pathname.length+3+Math.ceil(bytes.length*4/3);
-const link=bytes=>location.origin+location.pathname+'#h='+b64url(bytes);
-/* The packed bytes in this page's address, or null. */
-function fromHash(){const m=/^#h=([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return null;try{return unb64url(m[1])}catch(e){return null}}
-async function fromFile(file){return new Uint8Array(await file.arrayBuffer())}
+
+/* What this page's address carries: {bytes} for an old #h= link, {id,key} for a #d= link, or null. */
+function fromHash(){
+  let m=/^#h=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if(m){try{return {bytes:unb64url(m[1])}}catch(e){return null}}
+  m=/^#d=([A-Za-z0-9]{16})\.([A-Za-z0-9_-]{22})$/.exec(location.hash);
+  if(m){try{const key=unb64url(m[2]);return key.length===16?{id:m[1],key}:null}catch(e){return null}}
+  return null;
+}
+
+/* Lock and upload. Returns {url, days}; throws Error('offline'|'busy'|'big'|'failed'). */
+async function upload(bytes,path){
+  const raw=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes));
+  const body=new Uint8Array(LOCK.length+iv.length+ct.length);body.set(LOCK);body.set(iv,LOCK.length);body.set(ct,LOCK.length+iv.length);
+  let r;
+  try{r=await fetch(API,{method:'POST',headers:{'content-type':'application/octet-stream'},body})}catch(e){throw new Error('offline')}
+  if(r.status===429)throw new Error('busy');
+  if(r.status===413)throw new Error('big');
+  const j=r.ok?await r.json().catch(()=>null):null;
+  if(!j||!/^[A-Za-z0-9]{16}$/.test(j.id))throw new Error('failed');
+  return {url:location.origin+path+'#d='+j.id+'.'+b64url(raw),days:j.days||30};
+}
+/* Download and unlock a #d= link. Returns the packed bytes; throws Error('gone'|'offline'|'broken'). */
+async function download({id,key}){
+  let r;
+  try{r=await fetch(API+'/'+id,{cache:'no-store'})}catch(e){throw new Error('offline')}
+  if(r.status===404)throw new Error('gone');
+  if(!r.ok)throw new Error('offline');
+  const b=new Uint8Array(await r.arrayBuffer());
+  if(b.length<LOCK.length+12+16||LOCK.some((v,i)=>b[i]!==v))throw new Error('broken');
+  try{
+    const k=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']);
+    return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(3,15)},k,b.subarray(15)));
+  }catch(e){throw new Error('broken')}   // wrong key or changed bytes: AES-GCM refuses
+}
 
 /* Picture encoding: WebP where the browser can make it (much smaller), else JPEG on white. */
 let webp=null;
@@ -60,35 +93,26 @@ async function picture(canvas,quality=.85){
   return {type,bytes:new Uint8Array(await blob.arrayBuffer())};
 }
 
-/* The share sheet */
-const kb=n=>n<1e6?Math.max(1,Math.round(n/1000))+' kB':(n/1e6).toFixed(1).replace('.',',')+' MB';
+/* The share sheet: one link, sent with the phone's own share menu or copied. */
 let sheet;
-/* opts.fileOnly: offer only the file (a whole photo makes a link that chat apps cut off) */
-function dialog(bytes,name,opts={}){
+function dialog(url,days){
   if(!sheet){
-    sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');
-    sheet.innerHTML='<div class="panel"><h2>Delen <span class="beta">beta</span></h2><p data-r="info"></p><div class="pills" data-r="btns"></div><p class="warn" data-r="warn"></p><p data-r="ok" style="color:var(--yes);font-weight:600;min-height:1.2em"></p><button class="done" data-r="close">Sluiten</button></div>';
+    sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','shareTitle');
+    sheet.innerHTML='<div class="panel"><h2 id="shareTitle">Delen <span class="beta">beta</span></h2><p data-r="info"></p><div class="pills" data-r="btns"></div><p data-r="ok" style="color:var(--yesInk);font-weight:600;min-height:1.2em"></p><button class="done" data-r="close">Sluiten</button></div>';
     sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.dataset.r==='close')sheet.classList.remove('on')});
     addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
     document.body.appendChild(sheet);
   }
   const R=k=>sheet.querySelector(`[data-r=${k}]`);
-  const url=link(bytes),file=new File([bytes],name+'.klimslim',{type:'application/octet-stream'});
-  const tooLong=!!opts.fileOnly||url.length>LINK_MAX;
-  R('info').textContent=tooLong?`Er wordt niets geüpload: de oefening zit in het bestand zelf (${kb(bytes.length)}).`
-    :`Er wordt niets geüpload: de oefening zit in de link of het bestand zelf. Link ${kb(url.length)}, bestand ${kb(bytes.length)}.`;
-  R('warn').textContent=tooLong?'Te groot voor een link. Deel als bestand; de ander opent het in het spel met "Gedeelde oefening openen".'
-    :url.length>LINK_SAFE?'Lange link. In de browser werkt hij, maar WhatsApp, sms en mail knippen lange links soms af. Lukt het niet? Deel dan als bestand.':'';
+  R('info').textContent=`De link is klaar. Wie hem opent, kan meteen spelen. De oefening staat versleuteld online: alleen wie de link heeft, kan ze openen. Na ${days} dagen wordt ze gewist.`;
   R('ok').textContent='';
   const btns=[];
-  if(!tooLong&&navigator.share)btns.push(['Deel link',()=>navigator.share({url})]);
-  if(!tooLong)btns.push(['Kopieer link',async()=>{await navigator.clipboard.writeText(url);R('ok').textContent='Link gekopieerd.'}]);
-  if(navigator.canShare&&navigator.canShare({files:[file]}))btns.push(['Deel als bestand',()=>navigator.share({files:[file]})]);
-  btns.push(['Bewaar bestand',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}]);
+  if(navigator.share)btns.push(['Deel link',()=>navigator.share({title:'KlimSlim',url})]);
+  btns.push(['Kopieer link',async()=>{await navigator.clipboard.writeText(url);R('ok').textContent='Link gekopieerd.'}]);
   const box=R('btns');box.innerHTML='';
-  for(const [t,fn] of btns){const b=document.createElement('button');b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){if(e&&e.name!=='AbortError')R('ok').textContent='Dat lukte niet. Probeer een andere knop.'}};box.appendChild(b)}
+  for(const [t,fn] of btns){const b=document.createElement('button');b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){if(e&&e.name!=='AbortError')R('ok').textContent='Dat lukte niet. Probeer de andere knop.'}};box.appendChild(b)}
   sheet.classList.add('on');box.firstChild.focus();
 }
 
-return {pack,unpack,fromHash,fromFile,picture,dialog,linkLen,LINK_SAFE};
+return {pack,unpack,fromHash,upload,download,picture,dialog};
 })();
