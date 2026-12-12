@@ -66,7 +66,7 @@ window.Help = (() => {
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden (of tik **Niet bijsnijden**). Met **Foto\'s** voeg je later nog foto\'s toe.',
         'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden). Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan. Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. Je kind bladert in beide kolommen met de pijltjes tot de twee plaatjes in beeld bij elkaar horen.',
+        'Tik **Start**. Links staan de plaatjes in de volgorde van het werkblad, rechts door elkaar. Je kind bladert met de pijltjes tot de twee plaatjes in beeld bij elkaar horen.',
         'Tik **Juist** of **Fout**. Bij Juist verdwijnt het paar.',
         'Heeft een groep er minder (bv. 2 woorden voor 6 plaatjes)? Dan blijft die groep staan, want één ding past bij meer dan één. Je bent klaar als de grootste groep op is.'
       ],

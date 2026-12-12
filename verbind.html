@@ -313,7 +313,7 @@ $('cOk').addEventListener('click',async()=>{
       if(s.p!==ph)return true;
       const q=s.pts.map(m),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);
       if(Math.min(...xs)>=1||Math.max(...xs)<=0||Math.min(...ys)>=1||Math.max(...ys)<=0)return false;
-      s.pts=q.map(([x,y])=>[cl(x),cl(y)]);
+      s.pts=q.map(([x,y])=>[cl(x),cl(y)]);delete s.c;
       if(s.cand){const [a,b]=m([s.cand.x,s.cand.y]);s.cand={x:cl(a),y:cl(b),w:Math.min(1,s.cand.w/r.w),h:Math.min(1,s.cand.h/r.h),kind:s.cand.kind}}
       return true;
     });
@@ -586,8 +586,23 @@ function Gal(track,box){
   return g;
 }
 const G1=Gal(c1,$('gal1')),G2=Gal(c2,$('gal2'));
+/* left stays in the order of the sheet (photo by photo, row by row, left to right), like on paper;
+   the right is shuffled, and never left in the order of the sheet */
+function byPlace(list){
+  const at=s=>s.p&&s.pts.length?[photos.indexOf(s.p),...center(s)]:null;
+  return list.map((s,i)=>({s,i,a:at(s)})).sort((u,v)=>{
+    if(!u.a||!v.a)return u.i-v.i;
+    if(u.a[0]!==v.a[0])return u.a[0]-v.a[0];
+    return Math.abs(u.a[2]-v.a[2])>.03?u.a[2]-v.a[2]:u.a[1]-v.a[1];
+  }).map(o=>o.s);
+}
+function mixed(list){
+  const sheet=byPlace(list);let out=shuffle(list);
+  for(let n=0;n<8&&list.length>2&&out.every((s,i)=>s===sheet[i]);n++)out=shuffle(list);
+  return out;
+}
 function build(){
-  G1.fill(shuffle(shapes.filter(s=>s.g===1)),'g1i','Plaatje');G2.fill(shuffle(shapes.filter(s=>s.g===2)),'g2i','Keuze');mark();
+  G1.fill(byPlace(shapes.filter(s=>s.g===1)),'g1i','Plaatje');G2.fill(mixed(shapes.filter(s=>s.g===2)),'g2i','Keuze');mark();
 }
 function nav(){G1.nav();G2.nav()}
 const locked=()=>app.classList.contains('won')||hill.busy;
@@ -842,7 +857,7 @@ async function packIt(){
     const pics=[];for(const ph of used)pics.push(await Share.picture(soften(scaled(ph.img,1600)),.7));
     return Share.pack(meta,pics);
   }
-  const list=shapes.filter(x=>x.p||x.src);if(!list.length)throw 0;
+  const list=byPlace(shapes.filter(x=>x.p||x.src));if(!list.length)throw 0; // in the order of the sheet: the receiver has no photo to sort by
   const pics=[];for(const x of list)pics.push(await Share.picture(await piece(x,480),.8));
   return Share.pack({a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)},pics);
 }
