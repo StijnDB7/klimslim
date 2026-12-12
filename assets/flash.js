@@ -298,15 +298,20 @@ function apply(c=cfg){
   c.steps=+$('len').value;
 }
 /* Delen: the settings as they are in the sheet now, packed, locked and uploaded (assets/share.js).
-   The device's own settings do not change. meta.a stays 'letters' for every flash game, so old links keep working. */
-const SHARE_ERR={offline:'Delen lukte niet: ben je online?',busy:'Even te veel tegelijk gedeeld. Probeer het over een minuutje opnieuw.'};
+   The device's own settings do not change. meta.a stays 'letters' for every flash game, so old links keep working.
+   Only what this game (and this kind of Woorden) needs goes along: no typed word list when sharing letters or sums.
+   The receiver's norm() fills in the rest with defaults. */
+function shareable(c){
+  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','max','showAns','tabs']:c.src==='list'?['src','words']:['src','gen','must','maxLen'];
+  const o={};for(const k of ['game','case','steps',...own])if(k in c)o[k]=c[k];return o;
+}
 $('shareBtn').addEventListener('click',async()=>{
   const b=$('shareBtn');if(b.disabled)return;b.disabled=true;b.textContent='Even…';$('shareMsg').textContent='';
   try{
     const c=norm(JSON.parse(JSON.stringify(cfg)));apply(c);
-    const {url,days}=await Share.upload(await Share.pack({a:'letters',c:norm(c)}),location.pathname);
+    const {url,days}=await Share.upload(await Share.pack({a:'letters',c:shareable(norm(c))}),location.pathname);
     Share.dialog(url,days);
-  }catch(e){$('shareMsg').textContent=SHARE_ERR[e&&e.message]||'Delen lukte niet. Probeer het nog eens.'}
+  }catch(e){$('shareMsg').textContent=Share.message(e)}
   finally{b.textContent='Delen';check()}
 });
 $('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset()});
@@ -323,14 +328,16 @@ setL('?');
 /* opened from a shared link: play it, without touching this device's own saved settings.
    Links made before the split all open letters.html; send them on to the right game. */
 const fromLink=Share.fromHash(); // #d= (Delen, locked online) or an old #h= link (the bytes in the link itself)
-const LINK_ERR={gone:'Deze gedeelde oefening is verlopen. Tik om te draaien',offline:'Gedeelde oefening niet opgehaald: ben je online?'};
+const LINK_ERR={gone:'Deze gedeelde oefening is verlopen. Tik om te draaien',offline:'Gedeelde oefening niet opgehaald: ben je online?',
+  full:'Gedeelde oefeningen openen lukt vandaag niet meer. Probeer het morgen opnieuw. Tik om te draaien',
+  busy:'Even te veel tegelijk geopend. Probeer het over een minuutje opnieuw.'};
 if(!fromLink&&/^#[dh]=/.test(location.hash))hint.textContent='Gedeelde link kapot. Tik om te draaien';
 if(fromLink)(fromLink.bytes?Promise.resolve(fromLink.bytes):Share.download(fromLink)).then(Share.unpack).then(({meta})=>{
   if(meta.a!=='letters')throw 0;
   const g=meta.c&&meta.c.game;
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
   shared=true;$('keepRow').hidden=false;
-  cfg=norm(meta.c);last='';deck=[];reset();hint.textContent='Gedeelde oefening. Tik om te draaien';
+  cfg=norm(Object.assign({},cfg,meta.c&&typeof meta.c==='object'?meta.c:{}));last='';deck=[];reset(); // a link carries only its own game's settings; the rest stays this device'shint.textContent='Gedeelde oefening. Tik om te draaien';
 }).catch(e=>{hint.textContent=LINK_ERR[e&&e.message]||'Gedeelde link kapot. Tik om te draaien'});
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(reel().lastElementChild.textContent)});
 }

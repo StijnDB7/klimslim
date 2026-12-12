@@ -1,11 +1,11 @@
 /* Offline support. Keeps a copy of KlimSlim's own files on this device, so the games open without internet
    after the first visit. Nothing is sent anywhere: only same-origin GET requests are handled, and /api/ is left alone.
    Network first: online you always get the newest version (a push shows up on the next load);
-   when the network fails or is slow (TIMEOUT), the saved copy is used.
+   only when the network fails is the saved copy used. No timeout on purpose: deciding per file would let a slow
+   connection mix new files with old ones (a new flash.js with an old share.js), which breaks the page.
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
-const CACHE='klimslim';
-const TIMEOUT=4000;
+const CACHE='klimslim-sw-1';
 const FILES=['./','letters.html','woorden.html','rekenen.html','verbind.html','bewaard.html','hulp.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/hill.js','assets/rabbit.js','assets/share.js','assets/saves.js','assets/help.js',
@@ -33,7 +33,8 @@ self.addEventListener('install',e=>{
   ))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  // only this script's own old caches ('klimslim' was the first name); 'klimslim-delen' belongs to share.js (opened links)
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k==='klimslim'||k.startsWith('klimslim-sw'))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 
 self.addEventListener('fetch',e=>{
@@ -46,11 +47,5 @@ self.addEventListener('fetch',e=>{
   // registered first, so it clones the response before the page reads it; it may finish after the answer was given
   e.waitUntil(net.then(res=>{if(!res.ok||res.type!=='basic')return;const c=res.clone();return caches.open(CACHE).then(cache=>store(cache,key(res.url||req.url),c))}).catch(()=>{}));
   const saved=()=>caches.match(k).then(r=>r||(req.mode==='navigate'?caches.match(key('./')):undefined));
-  e.respondWith(new Promise(done=>{
-    let over=false;
-    const fallback=()=>{if(over)return;saved().then(r=>{if(r&&!over){over=true;done(r)}})};
-    const t=setTimeout(fallback,TIMEOUT);
-    net.then(res=>{clearTimeout(t);if(!over){over=true;done(res)}})
-       .catch(()=>{clearTimeout(t);saved().then(r=>{if(!over){over=true;done(r||Response.error())}})});
-  }));
+  e.respondWith(net.catch(()=>saved().then(r=>r||Response.error())));
 });

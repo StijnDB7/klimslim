@@ -397,7 +397,7 @@ function tools(){
   if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
   const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;
   $('n1').textContent=n1;$('n2').textContent=n2;
-  $('start').disabled=!(n1&&n2);
+  $('start').disabled=$('share').disabled=!(n1&&n2);   // a connect exercise without both groups cannot be played, so not shared either
   $('sTip').textContent=!n1?how+' van groep 1.':tool===1&&!n2?'Klaar met groep 1? Tik op Groep 2.':!n2?how+' van groep 2.':n1===n2?'Klaar? Tik op Start.':`Groep ${n1<n2?1:2} heeft er minder: die blijven staan en passen bij meer dan één. Klaar? Tik op Start.`;
 }
 function setTool(t){tool=t;for(const x of $('tool').children)x.classList.toggle('on',+x.dataset.t===t)}
@@ -754,8 +754,6 @@ async function packIt(){
   const pics=[];for(const x of list)pics.push(await Share.picture(await piece(x,480),.8));
   return Share.pack({a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)},pics);
 }
-const SHARE_ERR={offline:'Delen lukte niet: ben je online?',busy:'Even te veel tegelijk gedeeld. Probeer het over een minuutje opnieuw.',
-  big:'Te groot om te delen. Haal een paar foto’s weg en probeer opnieuw.'};
 async function shareIt(b){
   const label=b.textContent;b.disabled=true;b.textContent='Even…';
   try{
@@ -763,7 +761,7 @@ async function shareIt(b){
     const {url,days}=await Share.upload(bytes,location.pathname+(kind==='name'?'?m=name':kind==='hide'?'?m=hide':''));
     Share.dialog(url,days);
   }catch(e){
-    const t=SHARE_ERR[e&&e.message]||'Delen lukte niet. Probeer het nog eens.';
+    const t=Share.message(e);
     if(app.classList.contains('play'))$('pTip').textContent=t;else $('sTip').textContent=t;
   }finally{b.textContent=label;b.disabled=false;if(!app.classList.contains('play'))tools()}
 }
@@ -875,7 +873,9 @@ async function loadSaved(id){
 }
 const fromLink=Share.fromHash(),savedId=new URLSearchParams(location.search).get('bewaard');
 const LINK_ERR={gone:'Deze gedeelde oefening is verlopen of bestaat niet meer. Vraag een nieuwe link.',offline:'De oefening kon niet opgehaald worden. Ben je online?',
-  broken:'Deze gedeelde oefening kon niet geopend worden. Is de link volledig?'};
+  broken:'Deze gedeelde oefening kon niet geopend worden. Is de link volledig?',
+  full:'Gedeelde oefeningen openen lukt vandaag niet meer. Probeer het morgen opnieuw: de link blijft 30 dagen geldig.',
+  busy:'Even te veel tegelijk geopend. Probeer het over een minuutje opnieuw.'};
 if(fromLink&&fromLink.bytes)receive(fromLink.bytes);
 else if(!fromLink&&/^#[dh]=/.test(location.hash))$('emptyMsg').textContent=LINK_ERR.broken; // a link cut short
 else if(fromLink){app.classList.add('loading');Share.download(fromLink).then(receive,e=>{app.classList.remove('loading');$('emptyMsg').textContent=LINK_ERR[e&&e.message]||LINK_ERR.broken})}else if(savedId&&window.Saves)loadSaved(savedId);

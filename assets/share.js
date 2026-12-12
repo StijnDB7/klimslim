@@ -12,7 +12,13 @@ const TYPES={w:'image/webp',j:'image/jpeg'};
 
 async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
 const deflate=b=>pipe(b,new CompressionStream('deflate-raw'));
-const inflate=b=>pipe(b,new DecompressionStream('deflate-raw'));
+/* inflating untrusted bytes: stop at MAXMETA, so a small "zip bomb" cannot fill the phone's memory */
+const MAXMETA=1<<20;
+async function inflate(b){
+  const rd=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;n+=value.length;if(n>MAXMETA){rd.cancel().catch(()=>{});throw new Error('kapot')}parts.push(value)}
+  const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
+}
 
 /* meta: plain JSON object. pics: [{type:'w'|'j', bytes:Uint8Array}] */
 async function pack(meta,pics=[]){
@@ -55,7 +61,30 @@ function fromHash(){
   return null;
 }
 
-/* Lock and upload. Returns {url, days}; throws Error('offline'|'busy'|'big'|'failed'). */
+/* What went wrong, in words for the parent. Every game shows these, so they live here. */
+const WHY={offline:'Delen lukte niet: ben je online?',
+  busy:'Even te veel tegelijk gedeeld. Probeer het over een minuutje opnieuw.',
+  big:'Te groot om te delen. Haal een paar foto’s weg en probeer opnieuw.',
+  full:'Delen lukt vandaag niet meer: alle ouders samen hebben de gratis ruimte voor vandaag opgebruikt. Probeer het morgen opnieuw. Spelen gaat gewoon verder.',
+  daily:'Je deelde vandaag al veel oefeningen. Morgen kan het weer. Spelen gaat gewoon verder.'};
+const message=e=>WHY[e&&e.message]||'Delen lukte niet. Probeer het nog eens.';
+
+/* Links opened (or shared) on this phone keep their locked bytes here, so opening a link again needs no download.
+   Only the locked bytes: the key stays in the link. Gone after DAYS, like on the server. sw.js leaves this cache alone. */
+const KEEP='klimslim-delen',DAYS=30;
+const keepUrl=id=>location.origin+API+'/'+id;
+async function keep(id,bytes){
+  try{const c=await caches.open(KEEP);await c.put(keepUrl(id),new Response(bytes,{headers:{'x-saved':String(Date.now())}}))}catch(e){}
+}
+async function kept(id){
+  try{
+    const c=await caches.open(KEEP),old=Date.now()-DAYS*864e5;
+    for(const rq of await c.keys()){const r=await c.match(rq);if(!r||!(+r.headers.get('x-saved')>old))await c.delete(rq)}
+    const r=await c.match(keepUrl(id));return r?new Uint8Array(await r.arrayBuffer()):null;
+  }catch(e){return null}
+}
+
+/* Lock and upload. Returns {url, days}; throws Error('offline'|'busy'|'daily'|'big'|'full'|'failed'). */
 async function upload(bytes,path){
   const raw=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
@@ -63,19 +92,27 @@ async function upload(bytes,path){
   const body=new Uint8Array(LOCK.length+iv.length+ct.length);body.set(LOCK);body.set(iv,LOCK.length);body.set(ct,LOCK.length+iv.length);
   let r;
   try{r=await fetch(API,{method:'POST',headers:{'content-type':'application/octet-stream'},body})}catch(e){throw new Error('offline')}
-  if(r.status===429)throw new Error('busy');
+  const j=await r.json().catch(()=>null);
+  if(r.status===429)throw new Error(j&&j.error==='daily'?'daily':'busy');
   if(r.status===413)throw new Error('big');
-  const j=r.ok?await r.json().catch(()=>null):null;
-  if(!j||!/^[A-Za-z0-9]{16}$/.test(j.id))throw new Error('failed');
+  if(r.status===503)throw new Error('full');
+  if(!r.ok||!j||!/^[A-Za-z0-9]{16}$/.test(j.id))throw new Error('failed');
+  await keep(j.id,body);   // opening your own link needs no download
   return {url:location.origin+path+'#d='+j.id+'.'+b64url(raw),days:j.days||30};
 }
-/* Download and unlock a #d= link. Returns the packed bytes; throws Error('gone'|'offline'|'broken'). */
+/* Download (or take from this phone) and unlock a #d= link. Returns the packed bytes; throws Error('gone'|'busy'|'full'|'offline'|'broken'). */
 async function download({id,key}){
-  let r;
-  try{r=await fetch(API+'/'+id,{cache:'no-store'})}catch(e){throw new Error('offline')}
-  if(r.status===404)throw new Error('gone');
-  if(!r.ok)throw new Error('offline');
-  const b=new Uint8Array(await r.arrayBuffer());
+  let b=await kept(id);
+  if(!b){
+    let r;
+    try{r=await fetch(API+'/'+id,{cache:'no-store'})}catch(e){throw new Error('offline')}
+    if(r.status===404)throw new Error('gone');
+    if(r.status===429)throw new Error('busy');
+    if(r.status===503)throw new Error('full');
+    if(!r.ok)throw new Error('offline');
+    b=new Uint8Array(await r.arrayBuffer());
+    if(b.length>=LOCK.length+12+16&&!LOCK.some((v,i)=>b[i]!==v))await keep(id,b);
+  }
   if(b.length<LOCK.length+12+16||LOCK.some((v,i)=>b[i]!==v))throw new Error('broken');
   try{
     const k=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']);
@@ -114,5 +151,5 @@ function dialog(url,days){
   sheet.classList.add('on');box.firstChild.focus();
 }
 
-return {pack,unpack,fromHash,upload,download,picture,dialog};
+return {pack,unpack,fromHash,upload,download,picture,dialog,message};
 })();

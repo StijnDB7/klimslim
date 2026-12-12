@@ -14,17 +14,27 @@
   "kv_namespaces": [
     { "binding": "SHARES", "id": "08c2375a0cca406f8962dfa340decba3" }
   ],
-  // at most 10 uploads a minute from one address; the address is only counted, never stored
+  // per address per minute: 3 uploads, 60 links opened; the address is only counted, never stored
   "ratelimits": [
-    { "name": "UPLOADS", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+    { "name": "UPLOADS", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } },
+    { "name": "READS", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
   ],
+  // uploads per day: 20 per address, 800 for everyone (worker/index.js, class Quota). SQLite storage: free plan
+  "durable_objects": {
+    "bindings": [ { "name": "QUOTA", "class_name": "Quota" } ]
+  },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Quota"] } ],
   // branch previews (<branch>-klimslim.stijndb7.workers.dev) get their own store and limit, never the live ones
   "previews": {
     "kv_namespaces": [
       { "binding": "SHARES", "id": "53c5885b190043bcb76de41ffb5ff219" }
     ],
     "ratelimits": [
-      { "name": "UPLOADS", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
-    ]
+      { "name": "UPLOADS", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } },
+      { "name": "READS", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
+    ],
+    "durable_objects": {
+      "bindings": [ { "name": "QUOTA", "class_name": "Quota" } ]
+    }
   }
 }

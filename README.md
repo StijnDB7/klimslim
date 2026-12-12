@@ -30,6 +30,8 @@ In elk spel maakt **Delen** een korte link naar de oefening (bij Letters, Woorde
 De oefening wordt op de telefoon versleuteld; alleen die versleutelde bytes gaan naar Cloudflare (`worker/index.js`, Workers KV in de EU) en worden na 30 dagen vanzelf gewist.
 De sleutel staat in de link na `#` en gaat nooit naar de server: zonder de link kan niemand de oefening openen, ook Cloudflare niet.
 Oudere links (met de oefening zelf na `#h=`) openen nog steeds.
+Delen is gratis binnen de grenzen van Cloudflare. Daarom zijn er limieten, zodat niemand het voor iedereen kan opgebruiken: per adres 3 keer delen per minuut en 20 per dag, 800 per dag voor iedereen samen, en een oefening mag hoogstens 2,5 MB zijn. Een link die je al eens opende (of zelf deelde), wordt op je toestel onthouden en niet opnieuw gedownload.
+Is de dagruimte toch op, dan zegt KlimSlim dat het morgen weer lukt; spelen gaat gewoon verder.
 
 ## Online zetten met Cloudflare
 
