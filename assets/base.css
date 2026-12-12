@@ -22,6 +22,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--stars:.9}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--stars:.9}}
 *{box-sizing:border-box;min-width:0}
+/* pages fade into each other instead of flashing white (Chrome 126+, Safari 18.2+; others just switch) */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(120% 60% at 50% 0,light-dark(#f3fbff,#18264a),var(--bg));color:var(--ink);font:17px/1.4 var(--ui);overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none}
 main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 16px 18px}
@@ -148,5 +151,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v21 · 12-12-2026"}
+:root{--ver:"v22 · 12-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

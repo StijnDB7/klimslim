@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
@@ -69,7 +70,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
     <button class="icon q" data-help="klimslim" aria-label="Hoe werkt KlimSlim?">?</button>
   </header>
   <div class="land">
-    <div id="hill"></div>
+    <div id="hill" class="scene"></div>
     <section class="meadow band" aria-label="Spelletjes">
       <h2 class="sec" id="pickLbl" style="margin-top:0">Wie loopt mee?</h2>
       <div class="pick" id="rew" role="group" aria-labelledby="pickLbl"></div>
@@ -97,10 +98,12 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 Help.tiles(document.getElementById('gLezen'),'lezen');Help.tiles(document.getElementById('gFoto'),'foto');
 </script>
 <script>
-Promise.all([Saves.list(),Saves.plays()]).then(([g,p])=>{
+function savedCount(){Promise.all([Saves.list(),Saves.plays()]).then(([g,p])=>{
   if(!g.length&&!p.length)return;
   document.getElementById('savedSub').textContent=`${g.length} ${g.length===1?'oefening':'oefeningen'} bewaard · ${p.length} ${p.length===1?'ronde':'rondes'} gespeeld`;
-}).catch(()=>{});
+}).catch(()=>{})}
+savedCount();
+addEventListener('pageshow',e=>{if(e.persisted)savedCount()}); // back from a game: the kept page shows old numbers
 </script>
 <script>
 {

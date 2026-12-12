@@ -78,5 +78,17 @@ function when(t){
 }
 function dur(ms){const s=Math.max(0,Math.round(ms/1000));return s<60?s+' s':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 
+/* "Terug" (href="./"): when we came from home, go back in history instead of loading home again,
+   so the browser shows the page it kept (no reload, no flash, the scene where it was).
+   The same block is in help.js and saves.js (bewaard.html loads only saves.js); defaultPrevented stops a double back. */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href="./"]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  let ref; try { ref = new URL(document.referrer) } catch (x) { return }
+  const home = new URL('./', location.href);
+  if (ref.origin !== home.origin || ref.pathname !== home.pathname || history.length < 2) return;
+  e.preventDefault(); history.back();
+});
+
 return {get,put,list,rename,remove,addPlay,relink,plays,clearPlays,ask,when,dur};
 })();
