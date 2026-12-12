@@ -56,7 +56,7 @@ window.Help = (() => {
         'Je kind zegt de uitkomst.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷, tussen welke getallen de uitkomst ligt (bv. van 7 tot 10, dan geen 1 + 1) en welke tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Delen** onderaan stuur je dezelfde sommen naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7: KlimSlim maakt er sommen mee (3 + 4 = 7, 7 − 2 = 5), soms met een gat (3 + □ = 7) en soms met 5 of 6 als herhaling. Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Delen** onderaan stuur je dezelfde sommen naar iemand anders.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',

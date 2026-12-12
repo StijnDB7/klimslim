@@ -23,5 +23,13 @@
 #genChips button{position:relative;-webkit-touch-callout:none}
 #genChips button.must{box-shadow:0 0 0 3px #ffb020}
 #genChips button.must::after{content:"★";position:absolute;top:3px;right:4px;font:700 13px/1 var(--ui);color:#ffb020}
-.rng{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.row .rng input{width:84px}
+/* Rekenen: the number the + and − sums are built on, a stepper */
+.row .lbl{font-weight:600}
+.step{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.step button{width:52px;height:52px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:700 28px/1 var(--ui);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.step button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.step button:disabled{opacity:.4;cursor:default}
+.step output{min-width:2.2ch;text-align:center;font:700 34px/1 var(--read)}
+#nHelp{font-family:var(--read)}
+/* the gap in 3 + □ = 7 */
+.gap{display:inline-block;width:.62em;height:.78em;border:.07em solid currentColor;border-radius:.12em;vertical-align:-.04em;box-sizing:border-box}
