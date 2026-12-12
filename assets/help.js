@@ -61,7 +61,7 @@ window.Help = (() => {
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',
       href: 'verbind.html', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8.5 9 Q12 16 15.5 15"/></svg>',
-      name: 'Verbinden',
+      name: 'Verbinden', example: 'verbind',
       intro: 'Op een werkblad zoeken wat bij elkaar hoort, bv. een plaatje en zijn woord.',
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Met **Foto\'s** voeg je later nog foto\'s toe.',
@@ -75,7 +75,7 @@ window.Help = (() => {
     benoemen: {
       group: 'foto', tag: 'Hoe heet dit?',
       href: 'verbind.html?m=name', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 10h8M8 13h5"/></svg>',
-      name: 'Benoemen',
+      name: 'Benoemen', example: 'prentjes',
       intro: 'Zeggen hoe iets heet.',
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim.',
@@ -88,7 +88,7 @@ window.Help = (() => {
     verbergen: {
       group: 'foto', tag: 'Wat zit eronder?',
       href: 'verbind.html?m=hide', color: 'var(--teal)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.8-.9 1.4"/><circle cx="12" cy="16.3" r=".4" fill="#fff"/></svg>',
-      name: 'Verbergen',
+      name: 'Verbergen', example: 'zonnestelsel',
       intro: 'Raden wat er verstopt zit op het werkblad.',
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim.',
@@ -105,6 +105,7 @@ window.Help = (() => {
   const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const body = g => `<p class="hIntro">${rich(g.intro)}</p>
     <ol class="hSteps">${g.steps.map(s => `<li><span>${rich(s)}</span></li>`).join('')}</ol>
+    ${g.example ? `<a class="hEx" href="verbind.html?voorbeeld=${g.example}"><img src="voorbeelden/${g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
     ${g.tip ? `<p class="hTip"><b>Tip voor de ouder</b>${rich(g.tip)}</p>` : ''}`;
 
   /* The pop-up never leaves the page: a game page may hold work that only lives in memory

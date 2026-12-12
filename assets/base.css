@@ -124,6 +124,9 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .hSteps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
 .hSteps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start;font:500 17px/1.4 var(--ui)}
 .hSteps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#1b6fd8;color:#fff;display:grid;place-items:center;font:700 17px var(--ui)}
+.hEx{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:8px 12px 8px 8px;border-radius:16px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.hEx img{flex:none;width:66px;height:93px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.12);background:#fff}
+.hEx b{display:block;font:600 17px var(--ui);color:var(--link)}
 .hTip{margin:14px 0 0!important;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--ink)!important;font-size:15px!important;line-height:1.45}
 .hTip b:first-child{display:block;font:600 15px var(--ui);color:var(--link);margin-bottom:2px}
 .hAll,.hBack{display:block;border:0;background:none;color:var(--link);font:600 16px var(--ui);min-height:44px;cursor:pointer}
@@ -145,5 +148,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v16 · 12-12-2026"}
+:root{--ver:"v17 · 12-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

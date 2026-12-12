@@ -42,6 +42,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
 | `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
 | `backlog/` | Bugs, ideas and planned work, one Markdown file each (see Backlog below) |
+| `voorbeelden/` | Example sheets for the photo games (`<name>.jpg`, `<name>-klein.jpg` for the help), opened with `verbind.html?voorbeeld=<name>` already marked (`EXAMPLES` in `verbind.html`). Our own drawings only, never school worksheets. `voorbeelden/bron` (not served) has the SVGs and the Python script that draws them |
 | `assets/fonts/` | Fredoka (UI) and Andika (reading), SIL Open Font License, self-hosted |
 | `manifest.json`, `assets/icon-*.png`, `assets/apple-touch-icon.png` | Installable app: name, home-screen icons (the PNGs are drawn from `assets/icon.svg`) |
 | `sw.js` | Offline support: keeps a copy of the site's own files on the device (never `/api/`); network first, the copy when offline. Its `FILES` list must name every page and asset |
@@ -123,7 +124,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Games with user-made content (photos, circles) may save to `Saves.put` with a name. Changing the IndexedDB layout needs a version bump with `onupgradeneeded`.
 
 ### 7. Home and docs
-- Add one entry to `GAMES` in `assets/help.js` (group, tag, href, token colour, icon, name, intro, steps, tip): the home tile, the help page and the "?" pop-up come from it.
+- Add one entry to `GAMES` in `assets/help.js` (group, tag, href, token colour, icon, name, intro, steps, tip, and `example` for a game with an example sheet): the home tile, the help page and the "?" pop-up come from it.
 - Add a line to `README.md` (Dutch) and to the file table above.
 
 ### 8. Accessibility and quality

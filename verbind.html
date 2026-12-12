@@ -19,6 +19,8 @@
 #empty .ph svg{width:64px;height:64px;color:var(--g1)}
 #empty b{font:600 22px var(--ui)}
 #empty small{color:var(--muted);font-size:15px;max-width:30ch}
+#tryEx{display:block;width:fit-content;margin:0 auto;text-align:center;color:var(--link);font-weight:600;padding:10px 14px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.has #tryEx,.loading #tryEx{display:none}
 #stageWrap{padding:8px;display:none}
 .stage{position:relative;margin:0 auto;width:fit-content;max-width:100%;border-radius:18px;overflow:hidden}
 .stage img{display:block;max-width:100%;max-height:min(60svh,calc(100svh - 330px));-webkit-user-drag:none}
@@ -127,6 +129,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <b>Kies foto's</b>
     <small id="emptyMsg">Eén of meer foto's van een werkblad, uit je fotogalerij. Ze blijven op je toestel en verdwijnen als je de pagina sluit.</small>
   </label>
+  <a id="tryEx" href="verbind.html?voorbeeld=verbind">Nog geen werkblad? Probeer een voorbeeld</a>
   <input type="file" id="file" accept="image/*" multiple>
   <div class="card" id="loading">Oefening laden…</div>
   <div id="thumbs"></div>
@@ -381,8 +384,8 @@ const TITLE={connect:'Verbinden',name:'Benoemen',hide:'Verbergen'};
 const single=()=>kind!=='connect'; // Benoemen and Verbergen use one group
 let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
 const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · KlimSlim'};
-const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen'};
-function setKind(k){kind=k;$('helpBtn').dataset.help=HELP[k];for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
+const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel'};
+function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=HELP[k];for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
 $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
@@ -871,7 +874,30 @@ async function loadSaved(id){
     app.classList.remove('loading');$('emptyMsg').textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.';
   }
 }
-const fromLink=Share.fromHash(),savedId=new URLSearchParams(location.search).get('bewaard');
+/* examples (voorbeelden/): our own sheets, opened with everything already marked so a new visitor sees the game at once.
+   Boxes as [group, x, y, w, h], from 0 to 1 on the sheet; made with the sheets (voorbeelden/bron). Nothing is saved unless the parent saves it. */
+const EXAMPLES={
+  verbind:{k:'connect',s:[[1,.103,.147,.261,.128],[1,.103,.279,.261,.128],[1,.103,.41,.261,.128],[1,.103,.542,.261,.128],[1,.103,.673,.261,.128],[1,.103,.805,.261,.128],
+    [2,.635,.173,.261,.076],[2,.635,.304,.261,.076],[2,.635,.436,.261,.076],[2,.635,.567,.261,.076],[2,.635,.699,.261,.076],[2,.635,.83,.261,.076]]},
+  prentjes:{k:'name',s:[[1,.059,.21,.261,.179],[1,.369,.21,.261,.179],[1,.68,.21,.261,.179],[1,.059,.415,.261,.179],[1,.369,.415,.261,.179],[1,.68,.415,.261,.179],
+    [1,.059,.62,.261,.179],[1,.369,.62,.261,.179],[1,.68,.62,.261,.179]]},
+  zonnestelsel:{k:'hide',s:[[1,.131,.346,.142,.04],[1,.28,.217,.215,.04],[1,.558,.305,.142,.04],[1,.76,.438,.142,.04],[1,.494,.501,.142,.04],[1,.178,.648,.176,.04],
+    [1,.596,.738,.195,.04],[1,.269,.842,.156,.04],[1,.628,.909,.195,.04]]}};
+async function loadExample(id){
+  const ex=EXAMPLES[id];
+  app.classList.add('loading');
+  try{
+    const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
+    await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
+    photos=[ph];pi=0;
+    shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||g===2?'box':'pic'};return {g,pts:rect(r),done:false,p:ph,cand:r}});
+    savedSig=sig(); // an untouched example is not work to lose
+    app.classList.remove('loading');app.classList.add('has');setKind(ex.k);toSetup();show(0);
+  }catch(e){
+    app.classList.remove('loading');$('emptyMsg').textContent='Het voorbeeld kon niet geladen worden. Ben je online?';
+  }
+}
+const fromLink=Share.fromHash(),savedId=new URLSearchParams(location.search).get('bewaard'),exId=new URLSearchParams(location.search).get('voorbeeld');
 const LINK_ERR={gone:'Deze gedeelde oefening is verlopen of bestaat niet meer. Vraag een nieuwe link.',offline:'De oefening kon niet opgehaald worden. Ben je online?',
   broken:'Deze gedeelde oefening kon niet geopend worden. Is de link volledig?',
   full:'Gedeelde oefeningen openen lukt vandaag niet meer. Probeer het morgen opnieuw: de link blijft 30 dagen geldig.',
@@ -879,6 +905,7 @@ const LINK_ERR={gone:'Deze gedeelde oefening is verlopen of bestaat niet meer. V
 if(fromLink&&fromLink.bytes)receive(fromLink.bytes);
 else if(!fromLink&&/^#[dh]=/.test(location.hash))$('emptyMsg').textContent=LINK_ERR.broken; // a link cut short
 else if(fromLink){app.classList.add('loading');Share.download(fromLink).then(receive,e=>{app.classList.remove('loading');$('emptyMsg').textContent=LINK_ERR[e&&e.message]||LINK_ERR.broken})}else if(savedId&&window.Saves)loadSaved(savedId);
+else if(Object.hasOwn(EXAMPLES,exId||''))loadExample(exId);
 else{const m=new URLSearchParams(location.search).get('m');if(m==='name'||m==='hide')setKind(m)} // from the home page: Benoemen or Verbergen
 tools();
 }

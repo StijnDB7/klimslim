@@ -1,7 +1,7 @@
 ---
 title: Voorbeeldbladen (Probeer met een voorbeeld)
 type: feature
-status: idea
+status: done
 priority: normal
 game: all
 added: 2026-12-12
@@ -11,7 +11,7 @@ added: 2026-12-12
 The photo games only make sense once you have a worksheet photo. A new visitor (another parent, a teacher)
 has none at hand, so Verbinden, Benoemen and Verbergen stay abstract. One tap on an example shows what they do.
 
-## What (proposal, to agree on first)
+## What
 - **One sheet per photo game**, our own drawings only (never school worksheets):
   Verbinden → a matching sheet, Benoemen → picture cards, Verbergen → the solar system.
   Letters, Woorden and Rekenen need no sheet: they already show something on the first tap.
@@ -27,12 +27,16 @@ has none at hand, so Verbinden, Benoemen and Verbergen stay abstract. One tap on
   so the offline copy stays small; cached when first opened.
 
 ## Done when
-- [ ] Three sheets drawn in the new style and checked with Raad (detection finds exactly the right boxes).
-- [ ] Empty-state link in the three photo games, help thumbnails from `GAMES`.
-- [ ] Examples open marked and playable; nothing is saved or shared without the parent choosing it.
-- [ ] Checked on a narrow phone, a tablet, dark mode, reduced motion.
+- [x] Three sheets drawn in the new style and checked with Raad (detection finds exactly the right boxes).
+- [x] Empty-state link in the three photo games, help thumbnails from `GAMES`.
+- [x] Examples open marked and playable; nothing is saved or shared without the parent choosing it.
+- [x] Checked on a narrow phone, a tablet, dark mode, reduced motion.
 
 ## Notes
 - 2026-12-12: From the Notion inbox (KLIM-6). The first SVGs (word cards, autumn leaves and nuts, solar system) work,
   but they look plain: white page, grey boxes, everything in one row. A redesigned solar system was made as a style sample.
   The autumn sheet (leaves to nuts) may be hard for 4 to 6-year-olds; something they know (animal and its food, or animal and its young) could work better.
+- 2026-12-12: Style approved, built. Sheets: `verbind` (six pictures to six words), `prentjes` (nine picture tiles), `zonnestelsel`.
+  Raad still finds the boxes on all three. Examples open in setup with every box marked (as Raad picks), so Start plays at once and "Aanpassen" shows marking.
+  The help shows a thumbnail with "Probeer dit voorbeeld"; the empty photo screen has one line under the card.
+  Not in `sw.js` FILES: the runtime cache keeps an example once it was opened.
