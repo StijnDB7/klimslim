@@ -108,8 +108,9 @@ How it fits the code:
 - `verbind.html` asks for `Reward(el, {steps, game:'demir'})` on a Demir sheet (built). AGENTS.md §2 and §9 note the exception.
 - Uses `kit.tween` / `kit.party`; respects reduced motion like the other scenes.
 
-What switches Demir mode on (built): the sheet id in the link (`DEMIR` in `verbind.html`). Still open: a Demir sheet that is
-saved (Bewaren) or shared (Delen) plays with the normal reward; a flag in the packed meta would fix that.
+What switches Demir mode on (built): the sheet id in the link (`DEMIR` in `verbind.html`).
+Decided 2026-12-12: a Demir sheet is never saved (no Bewaren) and Delen sends the plain page link (`verbind.html?voorbeeld=egypte`):
+no upload, the receiver opens the same Demir sheet. No "unsaved work" warning when leaving it either.
 
 ---
 

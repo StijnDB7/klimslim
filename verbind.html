@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/base.css">
 <style>
+/* a Demir sheet (DEMIR below): no Bewaren, it is always the same sheet */
+.demir #save,.demir #saveP{display:none}
 #empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:34px 20px;cursor:pointer;flex:1;max-height:440px}
 #empty .ph{width:120px;height:120px;border-radius:32px;background:var(--soft);display:grid;place-items:center}
 #empty .ph svg{width:64px;height:64px;color:var(--g1)}
@@ -233,6 +235,7 @@ const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
 const DEMIR=['egypte','toen-en-nu','wereldbol'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
+if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 
 /* photos */
@@ -875,6 +878,7 @@ async function packIt(){
   return Share.pack({a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)},pics);
 }
 async function shareIt(b){
+  if(DEMIR){Share.dialog(new URL('verbind.html?voorbeeld='+DEMIR,location.href).href);return} // just the sheet's page: nothing to pack or upload
   const label=b.textContent;b.disabled=true;b.textContent='Even…';
   try{
     const bytes=await packIt();
@@ -967,7 +971,7 @@ $('save').addEventListener('click',saveGame);$('saveP').addEventListener('click'
 /* photos and circles only live in this page: ask before leaving with work that is not saved */
 let savedSig='';
 function sig(){return photos.length+'|'+shapes.map(s=>s.pts.length+':'+photos.indexOf(s.p)).join(',')}
-addEventListener('beforeunload',e=>{if(photos.length&&sig()!==savedSig){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(!DEMIR&&photos.length&&sig()!==savedSig){e.preventDefault();e.returnValue=''}});
 
 async function loadSaved(id){
   app.classList.add('loading');

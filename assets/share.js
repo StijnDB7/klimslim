@@ -130,7 +130,8 @@ async function picture(canvas,quality=.85){
   return {type,bytes:new Uint8Array(await blob.arrayBuffer())};
 }
 
-/* The share sheet: one link, sent with the phone's own share menu or copied. */
+/* The share sheet: one link, sent with the phone's own share menu or copied.
+   Without days it is a plain page link (a Demir sheet): nothing was uploaded. */
 let sheet;
 function dialog(url,days){
   if(!sheet){
@@ -141,7 +142,8 @@ function dialog(url,days){
     document.body.appendChild(sheet);
   }
   const R=k=>sheet.querySelector(`[data-r=${k}]`);
-  R('info').textContent=`De link is klaar. Wie hem opent, kan meteen spelen. De oefening staat versleuteld online: alleen wie de link heeft, kan ze openen. Na ${days} dagen wordt ze gewist.`;
+  R('info').textContent=days?`De link is klaar. Wie hem opent, kan meteen spelen. De oefening staat versleuteld online: alleen wie de link heeft, kan ze openen. Na ${days} dagen wordt ze gewist.`
+    :'Wie de link opent, krijgt hetzelfde werkblad en kan meteen spelen.';
   R('ok').textContent='';
   const btns=[];
   if(navigator.share)btns.push(['Deel link',()=>navigator.share({title:'KlimSlim',url})]);

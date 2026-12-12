@@ -95,6 +95,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
   (see `fall()` in `flash.js`). Fixed-set rounds end when every item is done, so they step back on every Fout.
 - Do not hard-code a reward scene and do not store the reward choice yourself: `Reward` keeps it per device (`localStorage['beloning']`).
   The one exception: the Demir sheets (`DEMIR` in `verbind.html`) always play with the hidden scene `demir`, a small surprise.
+  They are never saved, and their Delen sends the plain page link (`Share.dialog(url)` without days: no upload).
 
 ### 3. Settings
 - Kept per game in `localStorage['klimslim-<slug>']` (`<slug>` = the Dutch page name, e.g. `klimslim-rekenen`).
