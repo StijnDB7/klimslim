@@ -30,6 +30,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`). Beta |
 | `bewaard.html` | Saved exercises and score history |
 | `hulp.html` | Help page: every game in one line, then the full explanation |
+| `over.html` | About page to send to other parents and teachers: what KlimSlim is, real screenshots in phone frames (`assets/over/*.webp`), a link preview image (`assets/over/delen.jpg`, its `og:image` URL is absolute, so it follows the site address). No scripts. Retake the screenshots when a game changes a lot |
 | `assets/base.css` | Design tokens, layout, buttons, sheet, reward scene styles. Shared by every page |
 | `assets/flash.css`, `assets/flash.js` | The flash-card engine and its settings sheet |
 | `assets/reward.js` | `Reward(el, opts)`: builds the reward scene chosen on this device; confetti, banner. Scenes register themselves |

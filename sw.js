@@ -6,7 +6,7 @@
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
 const CACHE='klimslim-sw-1';
-const FILES=['./','letters.html','woorden.html','rekenen.html','verbind.html','bewaard.html','hulp.html','manifest.json',
+const FILES=['./','letters.html','woorden.html','rekenen.html','verbind.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/hill.js','assets/rabbit.js','assets/share.js','assets/saves.js','assets/help.js',
   'assets/flash.js','assets/detect.js','assets/woorden-nl.js',
