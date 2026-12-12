@@ -219,6 +219,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/reward.js"></script>
 <script src="assets/hill.js"></script>
 <script src="assets/rabbit.js"></script>
+<script src="assets/demir.js"></script>
 <script src="assets/share.js"></script>
 <script src="assets/detect.js"></script>
 <script src="assets/saves.js"></script>
@@ -228,7 +229,10 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 const $=id=>document.getElementById(id);
 const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
 const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
-const hill=Reward($('hill'),{compact:true,steps:3});
+/* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
+   Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
+const DEMIR=['egypte','toen-en-nu','wereldbol'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 
 /* photos */
@@ -475,7 +479,7 @@ const single=()=>kind!=='connect'; // Benoemen and Verbergen use one group
 let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
 const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · KlimSlim'};
 const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel'};
-function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=HELP[k];for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
+function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=DEMIR||HELP[k];for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
 $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
@@ -995,7 +999,13 @@ const EXAMPLES={
   prentjes:{k:'name',s:[[1,.059,.21,.261,.179],[1,.369,.21,.261,.179],[1,.68,.21,.261,.179],[1,.059,.415,.261,.179],[1,.369,.415,.261,.179],[1,.68,.415,.261,.179],
     [1,.059,.62,.261,.179],[1,.369,.62,.261,.179],[1,.68,.62,.261,.179]]},
   zonnestelsel:{k:'hide',s:[[1,.131,.346,.142,.04],[1,.28,.217,.215,.04],[1,.558,.305,.142,.04],[1,.76,.438,.142,.04],[1,.494,.501,.142,.04],[1,.178,.648,.176,.04],
-    [1,.596,.738,.195,.04],[1,.269,.842,.156,.04],[1,.628,.909,.195,.04]]}};
+    [1,.596,.738,.195,.04],[1,.269,.842,.156,.04],[1,.628,.909,.195,.04]]},
+  // Demir (derde kleuterklas): also listed in DEMIR above. p:1 = group 2 are pictures too
+  egypte:{k:'name',s:[[1,.059,.158,.261,.185],[1,.369,.158,.261,.185],[1,.68,.158,.261,.185],[1,.059,.387,.261,.185],[1,.369,.387,.261,.185],[1,.68,.387,.261,.185],
+    [1,.059,.615,.261,.185],[1,.369,.615,.261,.185],[1,.68,.615,.261,.185]]},
+  'toen-en-nu':{k:'connect',p:1,s:[[1,.115,.186,.237,.116],[1,.115,.311,.237,.116],[1,.115,.435,.237,.116],[1,.115,.56,.237,.116],[1,.115,.684,.237,.116],[1,.115,.808,.237,.116],
+    [2,.648,.186,.237,.116],[2,.648,.311,.237,.116],[2,.648,.435,.237,.116],[2,.648,.56,.237,.116],[2,.648,.684,.237,.116],[2,.648,.808,.237,.116]]},
+  wereldbol:{k:'hide',s:[[1,.35,.159,.3,.058],[1,.364,.86,.273,.058],[1,.101,.29,.218,.058],[1,.123,.609,.166,.058],[1,.711,.644,.19,.058],[1,.684,.461,.245,.058]]}};
 async function loadExample(id){
   const ex=EXAMPLES[id];
   app.classList.add('loading');
@@ -1003,7 +1013,7 @@ async function loadExample(id){
     const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
-    shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||g===2?'box':'pic'};return {g,pts:rect(r),done:false,p:ph,cand:r}});
+    shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g,pts:rect(r),done:false,p:ph,cand:r}});
     savedSig=sig(); // an untouched example is not work to lose
     app.classList.remove('loading');app.classList.add('has');setKind(ex.k);toSetup();show(0);
   }catch(e){

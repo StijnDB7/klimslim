@@ -35,6 +35,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/flash.css`, `assets/flash.js` | The flash-card engine and its settings sheet |
 | `assets/reward.js` | `Reward(el, opts)`: builds the reward scene chosen on this device; confetti, banner. Scenes register themselves |
 | `assets/hill.js`, `assets/rabbit.js` | Reward scenes: hero climbs a hill; rabbit hops to the finish (default) |
+| `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
 | `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
@@ -43,7 +44,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
 | `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
 | `backlog/` | Bugs, ideas and planned work, one Markdown file each (see Backlog below) |
-| `voorbeelden/` | Example sheets for the photo games (`<name>.jpg`, `<name>-klein.jpg` for the help), opened with `verbind.html?voorbeeld=<name>` already marked (`EXAMPLES` in `verbind.html`). Our own drawings only, never school worksheets. `voorbeelden/bron` (not served) has the SVGs and the Python script that draws them |
+| `voorbeelden/` | Example sheets for the photo games (`<name>.jpg`, `<name>-klein.jpg` for the help), opened with `verbind.html?voorbeeld=<name>` already marked (`EXAMPLES` in `verbind.html`). Our own drawings only, never school worksheets. `voorbeelden/bron` (not served) has the SVGs and the Python scripts that draw them (`sheets.py`, `space.py`, `demir.py`) |
+| `demir/` | Not served. Brainstorm and goal list for the Demir sheets (minimumdoelen derde kleuterklas): `README.md`, `doelen.md` |
 | `assets/fonts/` | Fredoka (UI) and Andika (reading), SIL Open Font License, self-hosted |
 | `manifest.json`, `assets/icon-*.png`, `assets/apple-touch-icon.png` | Installable app: name, home-screen icons (the PNGs are drawn from `assets/icon.svg`) |
 | `sw.js` | Offline support: keeps a copy of the site's own files on the device (never `/api/`); network first, the copy when offline. Its `FILES` list must name every page and asset |
@@ -92,6 +94,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - A round with a step count (not a fixed set) must stay finishable for a child who gets half wrong: a Fout right after a Fout costs no step
   (see `fall()` in `flash.js`). Fixed-set rounds end when every item is done, so they step back on every Fout.
 - Do not hard-code a reward scene and do not store the reward choice yourself: `Reward` keeps it per device (`localStorage['beloning']`).
+  The one exception: the Demir sheets (`DEMIR` in `verbind.html`) always play with the hidden scene `demir`, a small surprise.
 
 ### 3. Settings
 - Kept per game in `localStorage['klimslim-<slug>']` (`<slug>` = the Dutch page name, e.g. `klimslim-rekenen`).
@@ -136,6 +139,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 
 ### 9. A new reward scene
 - A file that calls `Reward.register('id', {name, create(host, opts, kit)})`, loaded after `reward.js` on every page.
+- `hidden: true` keeps a scene out of the chooser and out of `localStorage`: only `Reward(el, {game: 'id'})` builds it (see `demir.js`). Such a scene is loaded only where it is used.
 - `create` returns `{pos, steps, busy, up, down, win, reset, setSteps, idleWalk}`; `up()` resolves `true` at the finish.
 - Use `kit` (`sleep`, `tween`, `party`, `SKY`) so motion settings and the party look the same everywhere.
 

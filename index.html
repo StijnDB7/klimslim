@@ -39,6 +39,8 @@ h2.sec .beta{margin:0}
 .sign{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink)}
 .sign:nth-child(3n+1){transform:rotate(-1.5deg)}.sign:nth-child(3n+2){transform:rotate(1deg)}.sign:nth-child(3n){transform:rotate(-.6deg)}
 #gFoto .sign:nth-child(3n+1){transform:rotate(.8deg)}#gFoto .sign:nth-child(3n+2){transform:rotate(-1.2deg)}#gFoto .sign:nth-child(3n){transform:rotate(1.4deg)}
+#gDemir .sign:nth-child(3n+1){transform:rotate(-.8deg)}#gDemir .sign:nth-child(3n+2){transform:rotate(1.3deg)}#gDemir .sign:nth-child(3n){transform:rotate(-1.4deg)}
+h2.sec .mier{width:34px;height:30px;vertical-align:-6px}
 .sign .board{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px 9px;background:var(--card);border:2.5px solid var(--wood);border-radius:15px;box-shadow:0 5px 0 var(--wood);transition:transform .08s,box-shadow .08s}
 .sign .post{width:9px;height:16px;margin-top:5px;background:var(--wood);border-radius:0 0 3px 3px}
 .sign:active .board{transform:translateY(4px);box-shadow:0 1px 0 var(--wood)}
@@ -78,6 +80,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
       <div class="games" id="gLezen"></div>
       <h2 class="sec">Met een foto van een werkblad <span class="beta">beta</span></h2>
       <div class="games" id="gFoto"></div>
+      <h2 class="sec">Demir de mier <svg class="mier" viewBox="-17 -31 37 33" aria-hidden="true"><ellipse cx="-10" cy="-10" rx="7.5" ry="6" fill="#a8432b"/><circle cx="-2.4" cy="-9.4" r="1.8" fill="#8a3420"/><ellipse cx="2.4" cy="-10.4" rx="4.6" ry="3.8" fill="#a8432b"/><g stroke="#5a2416" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M-2,-8 L-6,0 M2,-8 L1,0 M5,-8 L8,0"/><path d="M9,-20 Q7,-26 3,-28 M12,-20 Q14,-27 18,-28" stroke-width="1.2"/></g><circle cx="11" cy="-15" r="6.4" fill="#b84d31"/><circle cx="13" cy="-16.6" r="2.5" fill="#fff"/><circle cx="13.7" cy="-16.4" r="1.4" fill="#1d2b3a"/></svg> <span class="beta">beta</span></h2>
+      <div class="games" id="gDemir"></div>
     </section>
   </div>
   <section class="sand band">
@@ -95,7 +99,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 <script src="assets/saves.js"></script>
 <script src="assets/help.js"></script>
 <script>
-Help.tiles(document.getElementById('gLezen'),'lezen');Help.tiles(document.getElementById('gFoto'),'foto');
+Help.tiles(document.getElementById('gLezen'),'lezen');Help.tiles(document.getElementById('gFoto'),'foto');Help.tiles(document.getElementById('gDemir'),'demir');
 </script>
 <script>
 function savedCount(){Promise.all([Saves.list(),Saves.plays()]).then(([g,p])=>{

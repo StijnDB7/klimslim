@@ -1,7 +1,8 @@
 # Demir de mier: brainstorm
 
 Working folder for games built on the new minimumdoelen for the **derde kleuterklas** (K3).
-Nothing here is built yet. The goals themselves, with their official codes, are in [doelen.md](doelen.md).
+**Built (2026-12-12, branch `demir`):** the Demir row on home with three sheets (Egypte in Benoemen, Toen en nu in Verbinden, Wereldbol in Verbergen)
+and the ant scene (`assets/demir.js`). The rest of this file is still the brainstorm. The goals themselves, with their official codes, are in [doelen.md](doelen.md).
 The 4th leerjaar is out of scope for now: too far away for our children.
 
 **Demir** is an ant (*de mier*). She is the face of this set of games: hard-working, a bit bossy, always carrying something.
@@ -102,14 +103,13 @@ Idea: **Demir carries a stone up a pyramid**. Juist: one step up. Fout: the ston
 At the finish the pyramid is complete and the sun rises behind it, with confetti in sand colours.
 
 How it fits the code:
-- `assets/demir.js` registers the scene with a hidden flag, e.g. `Reward.register('demir', {name, hidden:true, create})`.
-  `reward.js` must leave hidden scenes out of `order` (home choice and the flip button) and only build them when asked by `opts.game`.
-- `verbind.html` asks for `Reward(el, {steps, game:'demir'})` when the sheet is a Demir sheet.
-- This is a deliberate exception to contract §2 ("do not hard-code a reward scene"). Note it in AGENTS.md when built.
+- `assets/demir.js` registers `Reward.register('demir', {name, hidden:true, create})`; `reward.js` leaves hidden scenes out of the chooser,
+  the flip button and `localStorage`, and only builds them when asked by `opts.game` (built).
+- `verbind.html` asks for `Reward(el, {steps, game:'demir'})` on a Demir sheet (built). AGENTS.md §2 and §9 note the exception.
 - Uses `kit.tween` / `kit.party`; respects reduced motion like the other scenes.
 
-What switches Demir mode on (open): an example sheet flagged `demir: true` in `EXAMPLES`, a `?demir` in the link,
-or a shared link of a Demir sheet. Must survive Delen (a flag in the packed meta).
+What switches Demir mode on (built): the sheet id in the link (`DEMIR` in `verbind.html`). Still open: a Demir sheet that is
+saved (Bewaren) or shared (Delen) plays with the normal reward; a flag in the packed meta would fix that.
 
 ---
 
@@ -120,17 +120,17 @@ not a fourth sign in the photo row (with 3 columns that sign would end up alone 
 Scrolling is no problem; more rows may follow later.
 
 - Heading: "Demir de mier" with a small ant (and `beta` while it is new).
-- Three signs to start: **Egypte**, **Prehistorie**, **De wereld**. A sign opens a short list of sheets;
-  each sheet starts the right game (Verbinden, Benoemen, Verbergen, later Op volgorde) already marked.
+- Three signs to start: **Egypte**, **Toen en nu**, **Wereldbol** (built). For now a sign opens its one sheet directly;
+  a short list of sheets per sign comes when there are more sheets.
 - No photo needed: the sheets are ours, drawn and marked in advance.
 - Everything started from this row plays with the ant (section 3).
 - In `help.js`: a new `group: 'demir'` and its own `Help.tiles(..., 'demir')` call on home.
 
 ## 5. Suggested order
 
-1. **Example sheets** (drawings only, no code): `egypte` (Benoemen), `prehistorie-werktuig` (Verbinden),
-   `toen-of-nu` (Verbinden as Sorteren), `wereldbol` (Verbergen), `bronnen` (Verbinden).
-2. **The Demir row on home** and **the ant scene**, switched on by those sheets.
+1. ~~Example sheets `egypte`, `toen-en-nu`, `wereldbol`~~ (built). Next sheets: `prehistorie` (Benoemen), `bronnen` (Verbinden),
+   `toen-of-nu` as baskets (Sorteren), `land-of-water`, `nijl` (Verbergen), `piramide-binnen`.
+2. ~~The Demir row on home and the ant scene~~ (built). Later: a sheet list per sign.
 3. **Zoeken** (try it out).
 4. **Op volgorde**.
 

@@ -4,7 +4,9 @@
    Usage on a page: const r = Reward(el, {steps: 8, compact: false, flip: false})  // builds the scene chosen on this device;
    flip: true adds a corner button that switches to the next scene (off by default: a child mid-round taps it;
    the reward is chosen on the home page and in each game's settings)
-   The choice is kept per device in localStorage ('beloning'). */
+   The choice is kept per device in localStorage ('beloning').
+   A scene registered with hidden: true (demir.js) is never offered or remembered: only a page that asks for it with
+   opts.game gets it (the Demir sheets, a small surprise). */
 (function () {
   const KEY = 'beloning', DEFAULT = 'rabbit';
   const games = {}, order = [];
@@ -74,7 +76,7 @@
 
   function chosen() {
     let v = null; try { v = localStorage.getItem(KEY) } catch (e) { }
-    return games[v] ? v : (games[DEFAULT] ? DEFAULT : order[0]);
+    return games[v] && !games[v].hidden ? v : (games[DEFAULT] ? DEFAULT : order[0]);
   }
 
   const FLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>';
@@ -126,10 +128,10 @@
     build(games[opts.game] ? opts.game : chosen(), 0, opts.steps);
     return api;
   };
-  /* def: {name: 'shown in the chooser', create(host, opts, kit) -> api} */
-  Reward.register = (id, def) => { if (!games[id]) order.push(id); games[id] = def };
+  /* def: {name: 'shown in the chooser', create(host, opts, kit) -> api, hidden: true to keep it out of the chooser} */
+  Reward.register = (id, def) => { if (!games[id] && !def.hidden) order.push(id); games[id] = def };
   Reward.list = () => order.map(id => ({ id, name: games[id].name }));
   Reward.get = chosen;
-  Reward.set = id => { if (!games[id]) return; try { localStorage.setItem(KEY, id) } catch (e) { } };
+  Reward.set = id => { if (!games[id] || games[id].hidden) return; try { localStorage.setItem(KEY, id) } catch (e) { } };
   window.Reward = Reward;
 })();
