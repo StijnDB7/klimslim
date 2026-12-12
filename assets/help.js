@@ -124,17 +124,17 @@ window.Help = (() => {
       ],
       tip: 'Praat erover: vroeger woonden mensen in een grot, nu in een huis. Vuur gaf licht, nu een lamp. Papyrus werd een boek, hiërogliefen werden letters. Een kameel of een auto om te reizen; jagen met een speer of naar de winkel.'
     },
-    wereldbol: {
-      group: 'demir', tag: 'Water, land en de polen',
-      href: 'verbind.html?voorbeeld=wereldbol', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3-3.2 14 0 17M12 3.5c3.2 3 3.2 14 0 17"/></svg>',
-      name: 'Wereldbol', example: 'wereldbol',
-      intro: 'Water, land, de Noordpool en de Zuidpool, België en de Nijl op de wereldbol.',
+    wereldkaart: {
+      group: 'demir', tag: 'Werelddelen, polen, rivieren',
+      href: 'verbind.html?voorbeeld=wereldkaart', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3-3.2 14 0 17M12 3.5c3.2 3 3.2 14 0 17"/></svg>',
+      name: 'Wereldkaart', example: 'wereldkaart',
+      intro: 'De echte wereldkaart: de werelddelen, de Noordpool en de Zuidpool, België, de Nijl, de Amazone en de Mount Everest.',
       steps: [
         'Het werkblad is al klaar: tik **Start**.',
         'KlimSlim zoomt in op een verstopt woord. Je kind zegt wat eronder zit. Tik erop om te kijken.',
         'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
       ],
-      tip: 'Heb je thuis een wereldbol of een kaart? Zoek samen België, de Nijl en de polen. Waar is het koud, waar is het warm?'
+      tip: 'Elk werelddeel heeft zijn eigen kleur. België is heel klein: zoek samen het rode rondje. Waar is het koud (de polen), waar is het warm? Heb je thuis een wereldbol? Zoek er dezelfde dingen op.'
     }
   };
 

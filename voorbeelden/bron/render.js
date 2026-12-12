@@ -1,8 +1,11 @@
 // node render.js <playwright> <svg> <out.jpg|png> [width]
+// The page size comes from the svg (portrait A4 sheets are 1240x1754, the world map is landscape); width scales it.
 const {chromium}=require(process.argv[2]);const fs=require('fs');
-(async()=>{const w=+(process.argv[5]||1240),h=Math.round(w*1754/1240);
+(async()=>{let svg=fs.readFileSync(process.argv[3],'utf8');
+const m=svg.match(/width="(\d+)" height="(\d+)"/),W0=+m[1],H0=+m[2];
+const w=+(process.argv[5]||W0),h=Math.round(w*H0/W0);
+svg=svg.replace(m[0],`width="${w}" height="${h}"`);
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:w,height:h}});
-const svg=fs.readFileSync(process.argv[3],'utf8').replace(/width="1240" height="1754"/,`width="${w}" height="${h}"`);
 await p.goto('http://localhost:8765/assets/fonts.css');
 await p.setContent(`<html><head><link rel="stylesheet" href="http://localhost:8765/assets/fonts.css"><style>body{margin:0}svg{display:block}</style></head><body>${svg}</body></html>`);
 await p.evaluate(async()=>{await document.fonts.load('bold 34px Andika');await document.fonts.load('34px Andika');await document.fonts.ready});await p.waitForTimeout(200);

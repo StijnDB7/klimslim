@@ -1,6 +1,6 @@
 # Demir sheets (derde kleuterklas, see demir/doelen.md): our own drawings, portrait A4 at 150 dpi, same style as sheets.py.
 # Not part of the site (see .assetsignore). From the repo folder:
-#   python3 -I voorbeelden/bron/demir.py voorbeelden/bron    -> egypte, toen-en-nu, wereldbol (.svg and .json)
+#   python3 -I voorbeelden/bron/demir.py voorbeelden/bron    -> egypte, toen-en-nu (.svg and .json); the world map is wereldkaart.py
 # Then render each with render.js (see sheets.py) to voorbeelden/<name>.jpg and <name>-klein.jpg (width 300),
 # and copy the boxes (the .json, divided by the page size) into EXAMPLES in verbind.html.
 import sys,json,math
@@ -145,37 +145,5 @@ def toen(svg,js):
         tile(o,x,y,tw,th,p,'#dcecff',(1,-1.4,.6,-.8,1.2,-1)[i]);B.append([2,x-12,y-12,tw+24,th+24])
     foot(o);open(svg,'w').write('\n'.join(o));json.dump({'k':'connect','w':W,'h':H,'s':B},open(js,'w'))
 
-# --- Verbergen: de wereldbol (4.1.1, 4.1.2, 4.1.4) ---
-def wereld(svg,js):
-    o=[];X0,Y0,X1,Y1,bg=panel('#e8f4ff')
-    bg+=''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff"/>' for x,y,r in [(140,300,4),(1080,330,5),(1120,1500,4),(170,1420,5),(980,1580,3),(250,980,3)])
-    head(o,'De wereldbol','Wat zit eronder?',bg);o.append('</g>')
-    cx,cy,R=620,960,420
-    o.append(f'<defs><clipPath id="globe"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath></defs>')
-    o.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#4f9fe0"/><g clip-path="url(#globe)">')
-    # our own simple shapes: Europe on top, Africa below it, a bit of Asia to the right
-    europe='M440 690 C470 640 520 620 560 640 C600 610 650 600 700 615 C760 600 820 620 840 660 C850 700 820 730 780 735 C740 760 700 750 670 770 C640 790 600 785 580 760 C540 770 500 760 480 735 C455 730 435 715 440 690 Z'
-    africa='M500 820 C560 790 640 795 700 815 C750 830 790 860 800 910 C815 960 780 1000 770 1050 C760 1110 730 1170 690 1220 C665 1250 640 1255 625 1225 C605 1180 610 1120 590 1080 C570 1040 520 1020 495 980 C470 940 460 860 500 820 Z'
-    asia='M880 640 C940 630 1010 660 1040 700 L1040 900 C1000 880 960 860 930 820 C900 790 870 760 860 720 C850 690 855 655 880 640 Z'
-    for d in (europe,africa,asia):o.append(f'<path d="{d}" fill="#6fbf4a" stroke="#3f8a35" stroke-width="5"/>')
-    o.append('<path d="M705 1010 C712 960 720 900 735 850 C742 830 752 820 760 812" fill="none" stroke="#2d7ff9" stroke-width="9" stroke-linecap="round"/>')  # de Nijl
-    o.append(f'<ellipse cx="{cx}" cy="{cy-R+40}" rx="260" ry="80" fill="#fff" stroke="#cfe3f2" stroke-width="4"/>')   # Noordpool
-    o.append(f'<ellipse cx="{cx}" cy="{cy+R-40}" rx="280" ry="85" fill="#fff" stroke="#cfe3f2" stroke-width="4"/>')   # Zuidpool
-    o.append('<circle cx="585" cy="690" r="12" fill="#d9534f" stroke="#fff" stroke-width="4"/>')                     # België
-    o.append(f'<ellipse cx="{cx-150}" cy="{cy-220}" rx="70" ry="150" fill="#fff" opacity=".18" transform="rotate(30 {cx-150} {cy-220})"/></g>')
-    o.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{O}" stroke-width="8"/>')
-    # labels with a line to what they name; the boxes are what Verbergen hides
-    labels=[('Noordpool',cx,330,cx,cy-R+40),('Zuidpool',cx,1560,cx,cy+R-40),('België',260,560,585,690),
-            ('land',255,1120,560,950),('water',1000,1180,880,1050),('de Nijl',1000,860,735,880)]
-    B=[]
-    for t,lx,ly,tx,ty in labels:
-        bw=max(190,len(t)*34+50);bh=86;x=lx-bw/2;y=ly-bh/2
-        ex,ey=(lx,ly+bh/2) if ty>ly+bh/2 else ((lx,ly-bh/2) if ty<ly-bh/2 else ((x+bw,ly) if tx>lx else (x,ly)))
-        o.append(f'<line x1="{ex}" y1="{ey}" x2="{tx}" y2="{ty}" stroke="{O}" stroke-width="4"/><circle cx="{tx}" cy="{ty}" r="8" fill="{O}"/>')
-        o.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="14" fill="#fff" stroke="{O}" stroke-width="5"/>')
-        o.append(f'<text x="{lx}" y="{ly+20}" text-anchor="middle" {F} font-size="54" fill="{O}">{t}</text>')
-        B.append([1,x-8,y-8,bw+16,bh+16])
-    foot(o);open(svg,'w').write('\n'.join(o));json.dump({'k':'hide','w':W,'h':H,'s':B},open(js,'w'))
-
 d=sys.argv[1]
-egypte(d+'/egypte.svg',d+'/egypte.json');toen(d+'/toen-en-nu.svg',d+'/toen-en-nu.json');wereld(d+'/wereldbol.svg',d+'/wereldbol.json')
+egypte(d+'/egypte.svg',d+'/egypte.json');toen(d+'/toen-en-nu.svg',d+'/toen-en-nu.json')

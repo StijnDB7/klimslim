@@ -233,7 +233,7 @@ const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
 const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
 /* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
-const DEMIR=['egypte','toen-en-nu','wereldbol'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const DEMIR=['egypte','toen-en-nu','wereldkaart'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
@@ -1009,7 +1009,8 @@ const EXAMPLES={
     [1,.059,.615,.261,.185],[1,.369,.615,.261,.185],[1,.68,.615,.261,.185]]},
   'toen-en-nu':{k:'connect',p:1,s:[[1,.115,.186,.237,.116],[1,.115,.311,.237,.116],[1,.115,.435,.237,.116],[1,.115,.56,.237,.116],[1,.115,.684,.237,.116],[1,.115,.808,.237,.116],
     [2,.648,.186,.237,.116],[2,.648,.311,.237,.116],[2,.648,.435,.237,.116],[2,.648,.56,.237,.116],[2,.648,.684,.237,.116],[2,.648,.808,.237,.116]]},
-  wereldbol:{k:'hide',s:[[1,.35,.159,.3,.058],[1,.364,.86,.273,.058],[1,.101,.29,.218,.058],[1,.123,.609,.166,.058],[1,.711,.644,.19,.058],[1,.684,.461,.245,.058]]}};
+  wereldkaart:{k:'hide',s:[[1,.431,.117,.139,.066],[1,.437,.835,.127,.066],[1,.147,.29,.186,.066],[1,.257,.551,.174,.066],[1,.532,.253,.103,.066],[1,.48,.441,.103,.066],[1,.72,.235,.079,.066],
+    [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]}};
 async function loadExample(id){
   const ex=EXAMPLES[id];
   app.classList.add('loading');

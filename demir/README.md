@@ -1,7 +1,7 @@
 # Demir de mier: brainstorm
 
 Working folder for games built on the new minimumdoelen for the **derde kleuterklas** (K3).
-**Built (2026-12-12, branch `demir`):** the Demir row on home with three sheets (Egypte in Benoemen, Toen en nu in Verbinden, Wereldbol in Verbergen)
+**Built (2026-12-12, branch `demir`):** the Demir row on home with three sheets (Egypte in Benoemen, Toen en nu in Verbinden, Wereldkaart in Verbergen)
 and the ant scene (`assets/demir.js`). The rest of this file is still the brainstorm. The goals themselves, with their official codes, are in [doelen.md](doelen.md).
 The 4th leerjaar is out of scope for now: too far away for our children.
 
@@ -42,7 +42,7 @@ is **new example sheets**, drawn by us, opened with `verbind.html?voorbeeld=<nam
 - `boek`: a drawn book cover, to point at the titel, de auteur, de tekening, de kaft. Goal 1.5.1.
 
 ### Verbergen (what is under it?)
-- `wereldbol`: a drawn globe with labels hidden: water, land, Noordpool, Zuidpool, België. Goal 4.1.1, 4.1.2.
+- ~~`wereldbol`~~ became `wereldkaart` (built): a real world map (Natural Earth), hidden: Noordpool, Zuidpool, the 7 werelddelen, België, de Nijl, de Amazone, Mount Everest. Goal 4.1.1, 4.1.2.
 - `nijl`: a map of Egypt. Hidden: de Nijl, de piramides, de zee, de woestijn. Goal 4.1.1, 5.1.2.
 - `piramide-binnen`: a cross-section of a pyramid (the tomb of the farao, the corridor, the treasure). Children love this. Goal 5.1.2 (bouwen en begraven).
 - `weerbericht`: a weather map with the symbols hidden. Goal 4.2.4.
@@ -121,7 +121,7 @@ not a fourth sign in the photo row (with 3 columns that sign would end up alone 
 Scrolling is no problem; more rows may follow later.
 
 - Heading: "Demir de mier" with a small ant (and `beta` while it is new).
-- Three signs to start: **Egypte**, **Toen en nu**, **Wereldbol** (built). For now a sign opens its one sheet directly;
+- Three signs to start: **Egypte**, **Toen en nu**, **Wereldkaart** (built; the map replaced the drawn globe on 2026-12-12). For now a sign opens its one sheet directly;
   a short list of sheets per sign comes when there are more sheets.
 - No photo needed: the sheets are ours, drawn and marked in advance.
 - Everything started from this row plays with the ant (section 3).
@@ -129,7 +129,7 @@ Scrolling is no problem; more rows may follow later.
 
 ## 5. Suggested order
 
-1. ~~Example sheets `egypte`, `toen-en-nu`, `wereldbol`~~ (built). Next sheets: `prehistorie` (Benoemen), `bronnen` (Verbinden),
+1. ~~Example sheets `egypte`, `toen-en-nu`, `wereldkaart`~~ (built). `toen-en-nu` looks too plain: rethink it later (user, 2026-12-12). Next sheets: `prehistorie` (Benoemen), `bronnen` (Verbinden),
    `toen-of-nu` as baskets (Sorteren), `land-of-water`, `nijl` (Verbergen), `piramide-binnen`.
 2. ~~The Demir row on home and the ant scene~~ (built). Later: a sheet list per sign.
 3. **Zoeken** (try it out).
