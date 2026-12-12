@@ -44,7 +44,7 @@ window.Help = (() => {
         'Je kind leest het woord voor.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Delen** onderaan stuur je dezelfde oefening naar iemand anders.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Delen** onderaan stuur je dezelfde oefening naar iemand anders.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',

@@ -117,10 +117,11 @@ function sum(){
 /* Woorden maken: real words (assets/woorden-nl.js, earliest learned first) that use only the chosen
    letters and sounds. A word is read in sounds: aa, ee, oo, uu, ie, oe, eu, ui, ij, ei, ou, au count as one,
    so "maan" needs m, aa and n. Words with ch, ng or nk are skipped: those sounds are not in the letter list.
-   must: letters and sounds that every word has to contain (long press on a chip). */
+   must (★, long press on a chip): every word has at least one of them. With more than one ★ a word with all of them
+   is rare, so up to a quarter of the list is kept for those (b and d: "bed", "dab" next to "bal", "das"). */
 const GEN_MAX=40;
 function genWords(letters,maxLen,must=[]){
-  const known=new Set(letters),out=[];
+  const known=new Set(letters),all=[],some=[];
   for(const w of Object.keys(window.WOORDEN_NL||{})){
     if(w.length>maxLen)continue;
     let ok=true;const seen=new Set();
@@ -130,10 +131,12 @@ function genWords(letters,maxLen,must=[]){
       else if(DUO.includes(two)){ok=known.has(two);seen.add(two);i+=2}
       else{ok=known.has(w[i]);seen.add(w[i]);i++}
     }
-    if(ok)ok=must.every(l=>seen.has(l));
-    if(ok&&out.push(w)>=GEN_MAX)break;
+    if(!ok)continue;
+    if(must.every(l=>seen.has(l)))all.push(w);else if(must.some(l=>seen.has(l)))some.push(w);
   }
-  return out;
+  if(must.length<2)return all.slice(0,GEN_MAX);
+  const a=all.slice(0,Math.max(GEN_MAX/4,GEN_MAX-some.length)),keep=new Set([...a,...some.slice(0,GEN_MAX-a.length)]);
+  return Object.keys(window.WOORDEN_NL).filter(w=>keep.has(w)); // earliest learned first, as before
 }
 /* one letter set for Letters and Woorden maken ('klimslim-letterset'). The first time it is made from what
    Woorden maken had (if that was in use), else from Letters. Woorden only takes it when it gives at least 2 words;
@@ -201,7 +204,7 @@ let score={right:0,wrong:0,t0:0};
 function info(){
   if(GAME==='math')return cfg.ops.join(' ')+(cfg.ops.some(o=>o==='+'||o==='−')?(cfg.min>0?` van ${cfg.min}`:'')+` tot ${cfg.max}`:'')+(cfg.ops.some(o=>o==='×'||o==='÷')?` · tafel ${cfg.tabs.join(', ')}`:'');
   if(GAME==='letters')return cfg.letters.join(' ');
-  const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+(cfg.must.length?' (moet: '+cfg.must.join(' ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
+  const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+(cfg.must.length?' (met '+cfg.must.join(' of ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
 }
 /* missed: the last answer was Fout. A Fout right after a Fout costs no step, so a child who gets
    half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
@@ -248,8 +251,8 @@ function check(){
   if(GAME==='words'&&d.src==='list'&&parseWords().length<2)msg='Typ minstens 2 woorden';
   if(GAME==='words'&&d.src==='gen'){
     const g=genWords(d.gen,+$('maxLen').value,d.must);
-    $('genPrev').textContent=g.length?(g.length>=GEN_MAX?GEN_MAX+' woorden of meer':`${g.length} ${g.length===1?'woord':'woorden'}`):(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' ')+' erin.':'Nog geen woorden met deze letters.');
-    if(g.length<2)msg=d.must.length?'Kies meer letters, langere woorden of minder ★-letters: er moeten minstens 2 woorden zijn':'Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
+    $('genPrev').textContent=g.length?(g.length>=GEN_MAX?GEN_MAX+' woorden of meer':`${g.length} ${g.length===1?'woord':'woorden'}`):(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' of ')+' erin.':'Nog geen woorden met deze letters.');
+    if(g.length<2)msg=d.must.length?'Kies meer letters, langere woorden of meer ★-letters: er moeten minstens 2 woorden zijn':'Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
   }
   if(GAME==='math'){
     const mx=+$('max').value,mn=+$('min').value,pm=d.ops.includes('+')||d.ops.includes('−');
