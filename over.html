@@ -65,7 +65,8 @@ h2{margin:0 0 6px;font:700 clamp(26px,6vw,34px)/1.15 var(--ui)}
 .game b{font:600 20px var(--ui)}
 .game span{font-size:15px;max-width:26ch;opacity:.92}
 .tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#ffb020;color:#3a2600;font:600 13px var(--ui);vertical-align:3px}
-.try{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--card);color:var(--ink);font:600 17px var(--ui);text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.game .try{margin-top:auto}
+.try{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;background:var(--card);color:var(--ink);font:600 17px var(--ui);text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 /* why */
 .why{background:var(--card)}
 .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -136,19 +137,18 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit;fo
       <h2>Lezen en rekenen</h2>
       <p class="lead">Kaartjes die draaien, in een letter die gemaakt is voor kinderen die leren lezen (een b en een d die je niet verwart).</p>
       <div class="games">
-        <div class="game"><div class="phone"><img src="assets/over/letters.webp" alt="Letters: een grote letter b op een kaart, met het konijn eronder" width="360" height="761" loading="lazy"></div><b>Letters</b><span>Kies zelf welke letters en klanken: b d p q, of ij ei.</span></div>
-        <div class="game"><div class="phone"><img src="assets/over/woorden.webp" alt="Woorden: het woord kin op een kaart" width="360" height="761" loading="lazy"></div><b>Woorden</b><span>Echte woorden met enkel de letters die je kind al kent.</span></div>
-        <div class="game"><div class="phone"><img src="assets/over/rekenen.webp" alt="Rekenen: de som 4 + 3 op een kaart" width="360" height="761" loading="lazy"></div><b>Rekenen</b><span>Plus, min en de tafels, met de uitkomsten die jij kiest.</span></div>
+        <div class="game"><div class="phone"><img src="assets/over/letters.webp" alt="Letters: een grote letter b op een kaart, met het konijn eronder" width="360" height="761" loading="lazy"></div><b>Letters</b><span>Kies zelf welke letters en klanken: b d p q, of ij ei.</span><a class="try" href="letters.html" aria-label="Probeer Letters">Probeer</a></div>
+        <div class="game"><div class="phone"><img src="assets/over/woorden.webp" alt="Woorden: het woord kin op een kaart" width="360" height="761" loading="lazy"></div><b>Woorden</b><span>Echte woorden met enkel de letters die je kind al kent.</span><a class="try" href="woorden.html" aria-label="Probeer Woorden">Probeer</a></div>
+        <div class="game"><div class="phone"><img src="assets/over/rekenen.webp" alt="Rekenen: de som 4 + 3 op een kaart" width="360" height="761" loading="lazy"></div><b>Rekenen</b><span>Plus, min en de tafels, met de uitkomsten die jij kiest.</span><a class="try" href="rekenen.html" aria-label="Probeer Rekenen">Probeer</a></div>
       </div>
 
       <h2>Met een foto van het werkblad <span class="tag">beta</span></h2>
-      <p class="lead">Neem een foto van het werkblad, snij het bij en duid aan wat je wil oefenen. KlimSlim vindt de vakjes zelf.</p>
+      <p class="lead">Neem een foto van het werkblad, snij het bij en duid aan wat je wil oefenen. KlimSlim vindt de vakjes zelf. Probeer gerust: er staat telkens een voorbeeldblad klaar.</p>
       <div class="games">
-        <div class="game"><div class="phone"><img src="assets/over/verbinden.webp" alt="Verbinden: links een zon, rechts het woord boom, om te verbinden" width="360" height="761" loading="lazy"></div><b>Verbinden</b><span>Welk prentje hoort bij welk woord?</span></div>
-        <div class="game"><div class="phone"><img src="assets/over/benoemen.webp" alt="Benoemen: een prentje van een huis" width="360" height="761" loading="lazy"></div><b>Benoemen</b><span>Zeg hoe elk prentje heet.</span></div>
-        <div class="game"><div class="phone"><img src="assets/over/verbergen.webp" alt="Verbergen: een paars vakje verstopt de naam van een planeet" width="360" height="761" loading="lazy"></div><b>Verbergen</b><span>Wat staat er onder het paarse vakje?</span></div>
+        <div class="game"><div class="phone"><img src="assets/over/verbinden.webp" alt="Verbinden: links een zon, rechts het woord boom, om te verbinden" width="360" height="761" loading="lazy"></div><b>Verbinden</b><span>Welk prentje hoort bij welk woord?</span><a class="try" href="verbind.html?voorbeeld=verbind" aria-label="Probeer Verbinden">Probeer</a></div>
+        <div class="game"><div class="phone"><img src="assets/over/benoemen.webp" alt="Benoemen: een prentje van een huis" width="360" height="761" loading="lazy"></div><b>Benoemen</b><span>Zeg hoe elk prentje heet.</span><a class="try" href="verbind.html?voorbeeld=prentjes" aria-label="Probeer Benoemen">Probeer</a></div>
+        <div class="game"><div class="phone"><img src="assets/over/verbergen.webp" alt="Verbergen: een paars vakje verstopt de naam van een planeet" width="360" height="761" loading="lazy"></div><b>Verbergen</b><span>Wat staat er onder het paarse vakje?</span><a class="try" href="verbind.html?voorbeeld=zonnestelsel" aria-label="Probeer Verbergen">Probeer</a></div>
       </div>
-      <a class="try" href="verbind.html?voorbeeld=verbind">Geen werkblad bij de hand? Probeer een voorbeeld</a>
     </div>
   </section>
 
