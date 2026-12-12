@@ -505,7 +505,14 @@ $('clear').addEventListener('click',()=>{
 function toSetup(){sel=null;app.classList.remove('play','won');app.classList.add('setup');shapes.forEach(s=>s.done=false);hill.reset();tools();requestAnimationFrame(fit)}
 /* score of the round being played: kept in the history when it is finished */
 let score={right:0,wrong:0,skip:0,t0:0},keep=0; // keep: Verbinden, the group (1 or 2) whose pictures stay in play, 0 for none
+/* Faster pace (as in flash.js): the reward scene moves in a queue of its own, while the next picture is already shown.
+   Juist/Fout wait only until the next thing can be judged, never for the scene. round: moves left over from an
+   earlier round are dropped. */
+let moves=0,chain=Promise.resolve(),round=0;
+function move(fn){const r=round;moves++;const p=chain.then(()=>r===round?fn():null).catch(()=>{}).then(()=>{moves--});chain=p;return p}
+const pause=ms=>new Promise(r=>setTimeout(r,still()?0:ms));
 function startGame(){
+  round++;
   score={right:0,wrong:0,skip:0,t0:Date.now()};
   if(kind==='hide')return startHide();
   if(kind==='name'){
@@ -527,10 +534,10 @@ $('start').addEventListener('click',startGame);$('restart').addEventListener('cl
 $('edit').addEventListener('click',toSetup);
 $('unknown').addEventListener('click',()=>{shapes.forEach(x=>x.known=false);tools();draw();quietSave()});
 $('known').addEventListener('click',async()=>{
-  if(kind!=='name'||hill.busy||!queue.length)return;
+  if(kind!=='name'||!queue.length)return;
   const s=queue.shift();s.known=true;score.skip++;setBtns(false);quietSave();
-  hill.setSteps(Math.max(hill.pos,hill.steps-1));
-  if(!queue.length)finish();
+  move(()=>hill.setSteps(Math.max(hill.pos,hill.steps-1)));
+  if(!queue.length)move(finish);
   else{$('pTip').textContent='Weggelaten. Volgende!';showNext()}
 });
 
@@ -538,7 +545,7 @@ $('known').addEventListener('click',async()=>{
 function showNext(first){
   const im=$('nameImg'),s=queue[0];setBtns(false);
   $('nameLeft').textContent=`nog ${queue.length}`;
-  const swap=()=>{im.src=s.src;im.classList.remove('turn');setTimeout(()=>setBtns(true),first?0:220)};
+  const swap=()=>{im.src=s.src;im.classList.remove('turn');setBtns(true)}; // the new picture is there: it can be judged
   /* load the next picture first, so only the picture turns over and nothing else moves */
   const next=new Image();next.src=s.src;const ready=next.decode().catch(()=>{});
   if(first||matchMedia('(prefers-reduced-motion: reduce)').matches)ready.then(swap);
@@ -605,7 +612,7 @@ function build(){
   G1.fill(byPlace(shapes.filter(s=>s.g===1)),'g1i','Plaatje');G2.fill(mixed(shapes.filter(s=>s.g===2)),'g2i','Keuze');mark();
 }
 function nav(){G1.nav();G2.nav()}
-const locked=()=>app.classList.contains('won')||hill.busy;
+const locked=()=>app.classList.contains('won');
 /* the two pictures in view are the choice: Juist and Fout work whenever both sides show one */
 function mark(){nav();if(kind==='connect'&&app.classList.contains('play'))setBtns(!!(G1.cur()&&G2.cur())&&!locked())}
 function shake(s){if(s&&s.el){s.el.classList.remove('bad');void s.el.offsetWidth;s.el.classList.add('bad')}}
@@ -625,27 +632,27 @@ addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connec
 
 $('yes').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(true);
-  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);queue.shift();score.right++;await hill.up();if(!queue.length)finish();else showNext();return}
-  const a=G1.cur(),b=G2.cur();if(!a||!b||hill.busy)return;
+  if(kind==='name'){if(!queue.length||$('yes').disabled)return;setBtns(false);queue.shift();score.right++;move(()=>hill.up());if(!queue.length)move(finish);else{$('pTip').textContent='Goed zo! Hoe heet dit?';showNext()}return}
+  const a=G1.cur(),b=G2.cur();if(!a||!b||$('yes').disabled)return;
   setBtns(false);score.right++;
-  if(keep!==1){a.done=true;G1.take(a)}
+  if(keep!==1){a.done=true;G1.take(a)}  // take() calls mark() when the pair is gone: then Juist/Fout work again
   if(keep!==2){b.done=true;G2.take(b)}
-  const top=await hill.up();
-  if(top||(keep!==1&&!G1.items.some(s=>!s.done))||(keep!==2&&!G2.items.some(s=>!s.done)))finish();
-  else{$('pTip').textContent='Goed zo! Zoek het volgende paar.';mark()}
+  move(()=>hill.up());
+  if((keep!==1&&!G1.items.some(s=>!s.done))||(keep!==2&&!G2.items.some(s=>!s.done)))move(finish);
+  else $('pTip').textContent='Goed zo! Zoek het volgende paar.';
 });
 $('no').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(false);
-  if(kind==='name'){if(hill.busy||!queue.length)return;setBtns(false);score.wrong++;queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens.';await hill.down();$('pTip').textContent='Hoe heet dit?';showNext();return}
-  const a=G1.cur(),b=G2.cur();if(!a||!b||hill.busy)return;
+  if(kind==='name'){if(!queue.length||$('no').disabled)return;setBtns(false);score.wrong++;queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens. Hoe heet dit?';move(()=>hill.down());showNext();return}
+  const a=G1.cur(),b=G2.cur();if(!a||!b||$('no').disabled)return;
   setBtns(false);score.wrong++;shake(a);shake(b);$('pTip').textContent='Die horen niet bij elkaar. Probeer nog eens.';
-  await hill.down();mark();
+  move(()=>hill.down());await pause(350);mark();
 });
 
 /* verbergen: the photo with the chosen parts covered. The child says what is under a cover, taps it to look,
    and the parent taps Juist (it stays open) or Fout (it closes again and comes back later). */
 const hImg=$('hImg'),hCv=$('hCv'),hx=hCv.getContext('2d');
-let hPhotos=[],hp=0,hPend=null,hCur=null,hWhole=false,hView=null,hAnim=0,hEdit=false,hSel=null,hNew=null;
+let hBusy=false,hPhotos=[],hp=0,hPend=null,hCur=null,hWhole=false,hView=null,hAnim=0,hEdit=false,hSel=null,hNew=null;
 const H_TIP='Wat is er verstopt? Tik op het paarse vakje.';
 const hHere=()=>shapes.filter(x=>x.p===hPhotos[hp]);
 const box=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return {x0,y0,x1,y1}};
@@ -815,22 +822,23 @@ hCv.addEventListener('click',e=>{
 });
 async function hideAnswer(ok){
   // the part that was opened, or else the current part: the child may answer without looking first
-  const s=hPend||(hEdit?null:hCur);if(!s||s.done||hill.busy)return;hPend=null;setBtns(false);score[ok?'right':'wrong']++;
+  const s=hPend||(hEdit?null:hCur);if(!s||s.done||hBusy)return;hPend=null;setBtns(false);score[ok?'right':'wrong']++;hBusy=true;
   if(ok){
     if(!s.open){s.open=true;hTween(s,0,350)} // Juist without looking: open it now, so the child sees it
     s.done=true;hDraw();hLeft();
     const photoDone=!hHere().some(x=>!x.done);
     $('pTip').textContent=photoDone&&shapes.some(x=>!x.done)?'Goed zo! Volgende foto.':'Goed zo!';
-    await hill.up();
-    if(!shapes.some(x=>!x.done))return finish();
-    if(photoDone){await new Promise(r=>setTimeout(r,still()?0:500));hp++;showHide()}
+    move(()=>hill.up());
+    if(!shapes.some(x=>!x.done)){hBusy=false;move(finish);return}
+    if(photoDone){await pause(500);hp++;showHide()}
     else hNext();
   }else{
     $('pTip').textContent='Kijk nog eens goed. Hij komt straks terug.';
-    await Promise.all([hill.down(),new Promise(r=>setTimeout(r,still()?0:900))]);
-    const was=s.open;s.open=false;s.later=Math.max(0,...shapes.map(x=>x.later||0))+1;if(was)await hTween(s,1,300);
+    move(()=>hill.down());await pause(600); // long enough to see the answer once more
+    const was=s.open;s.open=false;s.later=Math.max(0,...shapes.map(x=>x.later||0))+1;if(was)await hTween(s,1,250);
     hNext();
   }
+  hBusy=false;
 }
 
 /* Delen: the exercise is packed (Share.pack), locked on this phone and uploaded (Share.upload); the sheet offers the short link.
