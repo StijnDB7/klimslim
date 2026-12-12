@@ -11,7 +11,7 @@ const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,max:10,ops:['+','−'],showAns:false,tabs:[2],must:[]};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,min:0,max:10,ops:['+','−'],showAns:false,tabs:[2],must:[]};
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
@@ -45,7 +45,8 @@ words:`<h3>Woorden</h3>
   </div>`,
 math:`<h3>Rekenen</h3>
   <div class="chips" id="ops"></div>
-  <div class="row" id="maxRow"><label for="max">Grootste getal (+ en −)</label><input id="max" type="number" inputmode="numeric" min="2" max="1000" step="1"></div>
+  <div class="row" id="maxRow"><label for="min">Uitkomst (+ en −)</label><span class="rng">van <input id="min" type="number" inputmode="numeric" min="0" max="1000" step="1" aria-label="Kleinste uitkomst"> tot <input id="max" type="number" inputmode="numeric" min="2" max="1000" step="1" aria-label="Grootste uitkomst"></span></div>
+  <p id="maxHelp" style="margin-top:6px">Bv. van 7 tot 10: dan komt 3 + 4 wel, 1 + 1 niet.</p>
   <div class="row" id="tabRow"><label for="tab">Tafel van</label><input id="tab" type="text" inputmode="numeric" placeholder="6" style="width:150px"></div>
   <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>
   <label class="check"><input type="checkbox" id="showAns"> Toon het antwoord klein (voor de ouder)</label>`};
@@ -72,6 +73,7 @@ function norm(s){
   if(![5,8,10,15].includes(c.steps))c.steps=8;
   if(!['lower','upper','mix'].includes(c.case))c.case='lower';
   if(!(Number.isInteger(c.max)&&c.max>=2&&c.max<=1000))c.max=10;
+  if(!(Number.isInteger(c.min)&&c.min>=0&&c.min<=c.max))c.min=0;
   c.showAns=c.showAns===true;
   if(!['list','gen'].includes(c.src))c.src='gen';
   c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
@@ -105,8 +107,10 @@ function setL(t){letter.classList.remove('land');const r=reel();r.style.transiti
 function cased(t){const m=cfg.case==='mix'?(Math.random()<.5?'lower':'upper'):cfg.case;return m==='upper'?t.toLocaleUpperCase('nl'):t}
 function sum(){
   const M=Math.max(2,cfg.max),op=cfg.ops[ri(0,cfg.ops.length-1)];let a,b,r;
-  if(op==='+'){a=ri(0,M);b=ri(0,M-a);r=a+b}
-  else if(op==='−'){a=ri(1,M);b=ri(0,a);r=a-b}
+  // + and −: the answer is between min and max; for − the first number is at most max too (no negatives)
+  const lo=Math.min(Math.max(0,cfg.min|0),M);
+  if(op==='+'){r=ri(lo,M);a=ri(0,r);b=r-a}
+  else if(op==='−'){r=ri(lo,M);a=ri(Math.max(1,r),M);b=a-r}
   else{const n=cfg.tabs[ri(0,cfg.tabs.length-1)],k=ri(1,10);if(op==='×'){a=n;b=k;r=n*k}else{a=n*k;b=n;r=k}}
   return {t:`${a} ${op} ${b}`,r};
 }
@@ -195,7 +199,7 @@ function move(fn){moves++;const p=chain.then(fn).catch(()=>{}).then(()=>{moves--
 /* score of this round, kept in the history (assets/saves.js) when the finish is reached */
 let score={right:0,wrong:0,t0:0};
 function info(){
-  if(GAME==='math')return cfg.ops.join(' ')+(cfg.ops.some(o=>o==='+'||o==='−')?` tot ${cfg.max}`:'')+(cfg.ops.some(o=>o==='×'||o==='÷')?` · tafel ${cfg.tabs.join(', ')}`:'');
+  if(GAME==='math')return cfg.ops.join(' ')+(cfg.ops.some(o=>o==='+'||o==='−')?(cfg.min>0?` van ${cfg.min}`:'')+` tot ${cfg.max}`:'')+(cfg.ops.some(o=>o==='×'||o==='÷')?` · tafel ${cfg.tabs.join(', ')}`:'');
   if(GAME==='letters')return cfg.letters.join(' ');
   const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+(cfg.must.length?' (moet: '+cfg.must.join(' ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
 }
@@ -225,7 +229,7 @@ const on=id=>!!$(id);
 function drawSheet(){
   if(GAME==='math'){
     const tb=d.ops.includes('×')||d.ops.includes('÷'),pm=d.ops.includes('+')||d.ops.includes('−');
-    $('tabRow').style.display=$('tabHelp').style.display=tb?'':'none';$('maxRow').style.display=pm?'':'none';
+    $('tabRow').style.display=$('tabHelp').style.display=tb?'':'none';$('maxRow').style.display=$('maxHelp').style.display=pm?'':'none';
     $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
   }
   if(GAME==='words'){
@@ -248,9 +252,11 @@ function check(){
     if(g.length<2)msg=d.must.length?'Kies meer letters, langere woorden of minder ★-letters: er moeten minstens 2 woorden zijn':'Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
   }
   if(GAME==='math'){
-    const mx=+$('max').value;
+    const mx=+$('max').value,mn=+$('min').value,pm=d.ops.includes('+')||d.ops.includes('−');
     if(!d.ops.length)msg='Kies minstens 1 bewerking';
-    else if((d.ops.includes('+')||d.ops.includes('−'))&&!(Number.isInteger(mx)&&mx>=2&&mx<=1000))msg='Grootste getal: tussen 2 en 1000';
+    else if(pm&&!(Number.isInteger(mx)&&mx>=2&&mx<=1000))msg='Uitkomst tot: tussen 2 en 1000';
+    else if(pm&&!(Number.isInteger(mn)&&mn>=0&&$('min').value!==''))msg='Uitkomst van: 0 of meer';
+    else if(pm&&mn>mx)msg=`Uitkomst: ${mn} is groter dan ${mx}. Kies een kleiner eerste getal.`;
     else if((d.ops.includes('×')||d.ops.includes('÷'))&&!parseTabs().length)msg='Typ een tafel, bv. 6';
   }
   $('warn').textContent=msg;$('done').disabled=$('shareBtn').disabled=!!msg;
@@ -277,13 +283,13 @@ if(on('genChips')){
   gc.addEventListener('contextmenu',e=>e.preventDefault());
 }
 if(on('maxLen'))$('maxLen').addEventListener('change',check);
-for(const id of ['words','max','tab'])if(on(id))$(id).addEventListener('input',check);
+for(const id of ['words','min','max','tab'])if(on(id))$(id).addEventListener('input',check);
 $('gear').addEventListener('click',()=>{
   if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must]};
   if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
-  if(on('max')){$('max').value=String(cfg.max);$('tab').value=cfg.tabs.join(', ');$('showAns').checked=!!cfg.showAns}
+  if(on('max')){$('min').value=String(cfg.min);$('max').value=String(cfg.max);$('tab').value=cfg.tabs.join(', ');$('showAns').checked=!!cfg.showAns}
   $('len').value=String(cfg.steps);
   drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
 });
@@ -292,7 +298,7 @@ function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
   if(GAME==='words'){c.src=d.src;c.gen=ALL.filter(l=>d.gen.includes(l));c.must=ALL.filter(l=>d.must.includes(l)&&c.gen.includes(l));c.maxLen=+$('maxLen').value}
-  if(on('max')){const mx=+$('max').value;if(Number.isInteger(mx)&&mx>=2&&mx<=1000)c.max=mx;c.showAns=$('showAns').checked}
+  if(on('max')){const mx=+$('max').value,mn=+$('min').value;if(Number.isInteger(mx)&&mx>=2&&mx<=1000){c.max=mx;c.min=Number.isInteger(mn)&&mn>=0&&mn<=mx&&$('min').value!==''?mn:Math.min(c.min,mx)}c.showAns=$('showAns').checked}
   const t=parseTabs();if(t.length)c.tabs=t;
   if(on('case'))c.case=$('case').value;
   c.steps=+$('len').value;
@@ -302,7 +308,7 @@ function apply(c=cfg){
    Only what this game (and this kind of Woorden) needs goes along: no typed word list when sharing letters or sums.
    The receiver's norm() fills in the rest with defaults. */
 function shareable(c){
-  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','max','showAns','tabs']:c.src==='list'?['src','words']:['src','gen','must','maxLen'];
+  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','min','max','showAns','tabs']:c.src==='list'?['src','words']:['src','gen','must','maxLen'];
   const o={};for(const k of ['game','case','steps',...own])if(k in c)o[k]=c[k];return o;
 }
 $('shareBtn').addEventListener('click',async()=>{

@@ -23,3 +23,5 @@
 #genChips button{position:relative;-webkit-touch-callout:none}
 #genChips button.must{box-shadow:0 0 0 3px #ffb020}
 #genChips button.must::after{content:"★";position:absolute;top:3px;right:4px;font:700 13px/1 var(--ui);color:#ffb020}
+.rng{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.row .rng input{width:84px}
