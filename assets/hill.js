@@ -54,7 +54,7 @@ ${SKY}
     ({ SKY_DEFS, SKY } = kit);
     // compact: the strip must still show the top of the hill (the flag, and the hero when he gets there),
     // so it is a bit taller than other compact scenes and, if a short screen squeezes it, it loses ground, not the top
-    host.innerHTML = SVG(opts.compact ? '0 12 400 222' : '0 -40 400 280', opts.compact ? 'xMidYMin slice' : 'xMidYMax slice') + '<span class="count"></span>';
+    host.innerHTML = SVG(opts.compact ? '0 12 400 222' : '0 -40 400 280', opts.compact ? 'xMidYMin slice' : opts.whole ? 'xMidYMid slice' : 'xMidYMax slice') + '<span class="count"></span>';
     const svg = host.querySelector('svg'), trail = svg.querySelector('#trail'), hero = svg.querySelector('#hero');
     const count = host.querySelector('.count');
     const L = trail.getTotalLength(), a0 = L * .04, a1 = L * .9;
