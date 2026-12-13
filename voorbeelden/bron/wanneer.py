@@ -1,5 +1,6 @@
 # Demir sheet "Wanneer was dat?" (derde kleuterklas, tijd: demir/doelen.md 5.1): connect a thing to the time it belongs to.
-# Right: 5 times that stay (in time order, top to bottom), left: 10 things, two per time, mixed. Our own drawings.
+# Right: 6 times that stay (in time order, top to bottom, each with how long ago), left: 12 things, two per time, mixed. Our own drawings.
+# The dinosaurs are a time of their own, never with the cave people (they never met).
 # Not part of the site (see .assetsignore). From the repo folder:
 #   python3 -I voorbeelden/bron/wanneer.py voorbeelden/bron   -> wanneer.svg and wanneer.json (boxes, keep and ans for EXAMPLES)
 # Then render with render.js (see sheets.py) to voorbeelden/wanneer.jpg and wanneer-klein.jpg (width 300).
@@ -124,35 +125,73 @@ D['t_nu']=(f'<rect x="8" y="14" width="64" height="70" rx="6" fill="#bfe1f0" {S}
   +f'<circle cx="92" cy="110" r="6" fill="#ffd23f"/><path d="M104 118 l8 -12 l8 12 Z" fill="#1fa553"/>'
   +f'<circle cx="70" cy="112" r="7" fill="{SKIN}" {S}/><circle cx="130" cy="112" r="7" fill="{SKIN}" {S}/>')
 
-TIMES=[('t_holbewoners',['Holbewoners'],'#efe3d0'),('t_egyptenaren',['Egyptenaren'],'#fff1c2'),('t_ridders',['Ridders'],'#dcecff'),
-       ('t_opa_oma',['Toen opa en oma','klein waren'],'#f1e2ff'),('t_nu',['Nu'],'#d6f4f1')]
+G='#5aa84a';GD='#3f8a35'
+D['tyrannosaurus']=(f'<path d="M92 108 L86 146 L102 146 M118 106 L122 146 L138 146" fill="none" stroke="{O}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>'
+  +f'<path d="M92 108 L86 146 L102 146 M118 106 L122 146 L138 146" fill="none" stroke="{G}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
+  +f'<path d="M4 98 C30 92 50 70 80 64 C104 59 124 62 134 72 L142 92 C138 112 112 118 90 116 C64 114 40 106 4 98 Z" fill="{G}" {S}/>'
+  +f'<path d="M120 72 C122 52 126 36 140 30 L178 28 C190 28 196 36 194 46 L194 56 C194 62 188 66 180 66 L160 66 L156 72 C152 82 146 88 138 92 Z" fill="{G}" {S}/>'
+  +f'<path d="M158 52 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6" fill="#fff" stroke="{O}" stroke-width="2.5" stroke-linejoin="round"/><path d="M152 52 L194 52" stroke="{O}" stroke-width="3"/>'
+  +f'<circle cx="166" cy="40" r="6" fill="#fff" {S}/><circle cx="167" cy="40" r="2.6" fill="{O}"/><circle cx="188" cy="36" r="2" fill="{O}"/>'
+  +f'<path d="M140 86 L152 94 M152 94 l6 -3 M152 94 l3 6" fill="none" stroke="{O}" stroke-width="5" stroke-linecap="round"/>'
+  +''.join(f'<circle cx="{x}" cy="{y}" r="5" fill="{GD}"/>' for x,y in [(70,76),(92,70),(112,72),(56,88)]))
+D['dino-ei']=(f'<ellipse cx="100" cy="134" rx="74" ry="18" fill="#c9984a" {S}/>'
+  +''.join(f'<path d="M{x} {126+(x%3)*4} l18 -6" stroke="#8a5a35" stroke-width="3" stroke-linecap="round"/>' for x in range(40,160,16))
+  +f'<path d="M100 18 C140 18 158 76 152 102 C146 126 124 134 100 134 C76 134 54 126 48 102 C42 76 60 18 100 18 Z" fill="#f3ead0" {S}/>'
+  +''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*0.8:.1f}" fill="#8fbf6a"/>' for x,y,r in [(80,90,8),(118,100,10),(98,116,6),(126,72,6),(70,112,5)])
+  +f'<path d="M66 58 L80 50 L88 62 L100 48 L110 60 L122 50 L134 58" fill="none" stroke="{O}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
+D['t_dinosaurussen']=( # wider than the 200x160 box on purpose: the time tiles are wide, the sides show too
+  f'<path d="M190 120 L224 40 L244 40 L278 120 Z" fill="#8a6b5a" {S}/><path d="M224 40 L244 40 L238 56 L232 48 L228 58 Z" fill="#f05a28" {S}/>'
+  +f'<circle cx="230" cy="22" r="10" fill="#c9c2bb" {S}/><circle cx="248" cy="12" r="8" fill="#c9c2bb" {S}/>'
+  +f'<path d="M-80 120 L280 120" stroke="#a5c96a" stroke-width="6"/>'
+  +f'<path d="M-40 118 C-40 96 -34 82 -24 72" fill="none" stroke="{GD}" stroke-width="4" stroke-linecap="round"/>'
+  +''.join(f'<path d="M{-34+k*2} {106-k*8} l-10 -4 M{-34+k*2} {106-k*8} l9 -6" stroke="{GD}" stroke-width="4" stroke-linecap="round"/>' for k in range(4))
+  +f'<path d="M120 170 C140 130 190 126 290 128 L290 170 Z" fill="#9fd3ef"/>'
+  +sub('krokodil',150,70,.55)
+  # a long neck dinosaur, big: the star of the picture
+  +'<g transform="translate(-26 -40) scale(1.36)">'
+  +f'<path d="M48 104 L46 120 M62 106 L62 120 M90 106 L90 120 M104 104 L106 120" stroke="{O}" stroke-width="13" stroke-linecap="round"/>'
+  +f'<path d="M48 104 L46 120 M62 106 L62 120 M90 106 L90 120 M104 104 L106 120" stroke="#7fbf5a" stroke-width="7" stroke-linecap="round"/>'
+  +f'<path d="M2 102 C20 100 30 82 56 78 C80 74 104 76 112 86 C120 70 122 40 128 24 C130 16 144 14 148 22 C150 28 144 30 138 30 C132 52 132 80 124 96 C116 108 96 110 76 108 C50 106 24 108 2 102 Z" fill="#7fbf5a" {S}/>'
+  +''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="#5fa040"/>' for x,y in [(50,88),(70,84),(90,86),(62,96)])
+  +f'<circle cx="141" cy="21" r="2.4" fill="{O}"/></g>')
+
+# the times, oldest first: drawing, name (one or two lines), how long ago, tile colour
+TIMES=[('t_dinosaurussen',['Dinosaurussen'],'66 miljoen jaar geleden','#e6f2d3'),
+       ('t_holbewoners',['Holbewoners'],'40.000 jaar geleden','#efe3d0'),
+       ('t_egyptenaren',['Egyptenaren'],'4500 jaar geleden','#fff1c2'),
+       ('t_ridders',['Ridders'],'700 jaar geleden','#dcecff'),
+       ('t_opa_oma',['Toen opa en oma','klein waren'],'60 jaar geleden','#f1e2ff'),
+       ('t_nu',['Nu'],'vandaag','#d6f4f1')]
 # the things row by row (left, right), never two of the same time in one row; the number is the time
-THINGS=[('mammoet',0),('tv',3),('kroon',2),('mummie',1),('smartphone',4),('grotschildering',0),('zwaard',2),('step',4),('hieroglief',1),('draaitelefoon',3)]
+THINGS=[('tyrannosaurus',0),('tv',4),('kroon',3),('mummie',2),('smartphone',5),('grotschildering',1),
+        ('dino-ei',0),('zwaard',3),('mammoet',1),('step',5),('hieroglief',2),('draaitelefoon',4)]
 
 def wanneer(svg,js):
     o=[];X0,Y0,X1,Y1,bg=panel('#fdf3e3')
     head(o,'Wanneer was dat?','Wat hoort bij welke tijd?',bg);o.append('</g>')
-    top,rowh=262,(Y1-24-262)/5
+    top,bot=250,Y1-22;n=len(THINGS)//2;rowh=(bot-top)/n
     B=[];ans={}
     # the things: two columns, all on the same paper colour, so the colour gives nothing away
-    tw,th=250,196
-    for i,(n,t) in enumerate(THINGS):
+    tw,th=250,rowh-50
+    for i,(nm,t) in enumerate(THINGS):
         r,c=divmod(i,2);x=88+c*(tw+28);y=top+r*rowh+(rowh-th)/2
-        tile(o,x,y,tw,th,n,'#fff7e8',(-1.5,1.2,1,-1.2,-.8,1.5,1.3,-1,.9,-1.4)[i]);B.append([1,x-12,y-12,tw+24,th+24]);ans[i]=10+t
+        tile(o,x,y,tw,th,nm,'#fff7e8',(-1.5,1.2,1,-1.2,-.8,1.5,1.3,-1,.9,-1.4,1.1,-.9)[i]);B.append([1,x-12,y-12,tw+24,th+24]);ans[i]=len(THINGS)+t
     # a time line between them: long ago at the top, now at the bottom
     ax=742
     o.append(f'<text x="{ax}" y="{top+14}" text-anchor="middle" {F} font-size="26" fill="#8a7a66">lang</text><text x="{ax}" y="{top+44}" text-anchor="middle" {F} font-size="26" fill="#8a7a66">geleden</text>')
     o.append(f'<path d="M{ax} {top+64} L{ax} {Y1-80}" stroke="#c9b48f" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>')
     o.append(f'<path d="M{ax-18} {Y1-92} L{ax} {Y1-66} L{ax+18} {Y1-92}" fill="none" stroke="#c9b48f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')
     o.append(f'<text x="{ax}" y="{Y1-30}" text-anchor="middle" {F} font-size="26" fill="#8a7a66">nu</text>')
-    # the times: a picture with its name under it, the box holds both
-    pw,ph=300,182
-    for i,(n,label,col) in enumerate(TIMES):
-        bh=ph+20+36*len(label);x=W-88-pw;y=top+i*rowh+(rowh-bh)/2
-        tile(o,x,y,pw,ph,n,col,(1,-1,.8,-.8,1)[i])
-        for j,l in enumerate(label):
-            o.append(f'<text x="{x+pw/2}" y="{y+ph+46+j*36}" text-anchor="middle" {F} font-size="32" font-weight="bold" fill="{O}">{l}</text>')
-        B.append([2,x-12,y-12,pw+24,bh+18])
+    # the times: a picture, its name and how long ago under it; the box holds all three. Spread evenly over the height.
+    pw,ph,LH,YH=300,138,32,28
+    hs=[ph+12+LH*len(lab)+YH for _,lab,_,_ in TIMES];gap=(bot-top-sum(hs))/len(TIMES);y=top+gap/2
+    for i,((nm,lab,ago,col),bh) in enumerate(zip(TIMES,hs)):
+        x=W-88-pw
+        tile(o,x,y,pw,ph,nm,col,(1,-1,.8,-.8,1,-1)[i])
+        for j,l in enumerate(lab):
+            o.append(f'<text x="{x+pw/2}" y="{y+ph+38+j*LH}" text-anchor="middle" {F} font-size="30" font-weight="bold" fill="{O}">{l}</text>')
+        o.append(f'<text x="{x+pw/2}" y="{y+ph+36+LH*len(lab)}" text-anchor="middle" {F} font-size="{22 if len(ago)>20 else 25}" fill="#7a5a3a">{ago}</text>')
+        B.append([2,x-12,y-12,pw+24,bh+16]);y+=bh+gap
     foot(o);open(svg,'w').write('\n'.join(o))
     json.dump({'k':'connect','p':1,'keep':2,'w':W,'h':H,'s':B,'ans':ans},open(js,'w'))
 

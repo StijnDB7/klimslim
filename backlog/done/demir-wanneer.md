@@ -23,4 +23,7 @@ draaitelefoon, zwart-wit tv; smartphone, elektrische step.
 
 ## Notes
 - 2026-12-13: built (inbox card KLIM-20). Played through in headless Chromium: wrong pairs say "Nog niet", the times never disappear, finish after 10 right.
+- 2026-12-13 (user): added a sixth time, **Dinosaurussen** (a long-neck dinosaur with a volcano and a crocodile: crocodiles lived then already), with a T-rex and a dinosaur egg as things,
+  and under every time how long ago: 66 miljoen, 40.000, 4500, 700, 60 jaar geleden, vandaag. Now 12 things and 6 times. The dinosaurs are their own time, never with the cave people;
+  the crocodile is only in the picture, not a thing to connect (crocodiles still live now, so it would have two right answers).
 - Later (not now): a harder version with Romeinen and ontdekkingsreizigers, or putting the 5 times in order.

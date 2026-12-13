@@ -104,13 +104,13 @@ window.Help = (() => {
       group: 'demir', tag: 'Wat hoort bij welke tijd?',
       href: 'verbind.html?voorbeeld=wanneer', color: 'var(--pur)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10M7 20h10"/><path d="M8 4c0 5 8 5.5 8 8s-8 3-8 8M16 4c0 5-8 5.5-8 8s8 3 8 8"/></svg>',
       name: 'Wanneer was dat?', example: 'wanneer',
-      intro: 'Wat hoort bij welke tijd: de holbewoners, de Egyptenaren, de ridders, toen opa en oma klein waren, of nu?',
+      intro: 'Wat hoort bij welke tijd: de dinosaurussen, de holbewoners, de Egyptenaren, de ridders, toen opa en oma klein waren, of nu? Bij elke tijd staat hoe lang geleden het was.',
       steps: [
         'Het werkblad is al klaar: tik **Start**.',
         'Links staat een ding, rechts een tijd. Je kind bladert met de pijltjes tot het ding bij de juiste tijd staat.',
         'Je kind tikt **Controleer**: KlimSlim zegt zelf of het klopt. Bij Juist verdwijnt het ding en legt Demir de mier een steen op haar piramide. De tijden blijven staan.'
       ],
-      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? Wil je liever zelf beslissen, tik dan **Ik kijk zelf na**.'
+      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De dinosaurussen leefden lang voor de eerste mensen: holbewoners hebben nooit een dinosaurus gezien. Krokodillen leefden toen al, en ze bestaan nog altijd. Wil je liever zelf beslissen, tik dan **Ik kijk zelf na**.'
     },
     wereldkaart: {
       group: 'demir', tag: 'Werelddelen, polen, rivieren',
