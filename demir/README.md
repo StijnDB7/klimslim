@@ -2,7 +2,7 @@
 
 Working folder for games built on the new minimumdoelen for the **derde kleuterklas** (K3).
 **Built (2026-12-12, branch `demir`):** the Demir row on home with three sheets (Egypte in Benoemen, Toen en nu in Verbinden, Wereldkaart in Verbergen).
-**Parked (2026-12-13):** Egypte and Toen en nu were too easy and are no longer live; their sources stay in `voorbeelden/bron/` (`egypte.svg`, `toen-en-nu.svg`, `demir.py`) in case they come back improved. Live now: **Wanneer was dat?** (Verbinden, 12 things to 6 times that stay, from the dinosaurs to now, each with how long ago, checks itself with Controleer; `voorbeelden/bron/wanneer.py`) and Wereldkaart
+**Parked (2026-12-13):** Egypte and Toen en nu were too easy and are no longer live; their sources stay in `voorbeelden/bron/` (`egypte.svg`, `toen-en-nu.svg`, `demir.py`) in case they come back improved. Live now: **Wanneer was dat?** (Verbinden, 12 things to 6 times that stay, from the dinosaurs to now, each with how long ago, checks itself with Controleer; `voorbeelden/bron/wanneer.py`), **Tijdlijn** (Aanwijzen: the same six times on a ribbon, 10 pictures to place, checks itself; `voorbeelden/bron/tijdlijn.py`) and Wereldkaart
 and the ant scene (`assets/demir.js`). The rest of this file is still the brainstorm. The goals themselves, with their official codes, are in [doelen.md](doelen.md).
 The 4th leerjaar is out of scope for now: too far away for our children.
 

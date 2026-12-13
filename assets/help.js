@@ -127,6 +127,18 @@ window.Help = (() => {
       ],
       tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De dinosaurussen leefden lang voor de eerste mensen: holbewoners hebben nooit een dinosaurus gezien. Krokodillen leefden toen al, en ze bestaan nog altijd. Wil je liever zelf beslissen, tik dan **Ik kijk zelf na**.'
     },
+    tijdlijn: {
+      group: 'demir', tag: 'Waar hoort dit op de tijdlijn?',
+      href: 'verbind.html?voorbeeld=tijdlijn', color: 'var(--teal)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M17 8.5l3.5 3.5-3.5 3.5"/><circle cx="6" cy="12" r="1.6" fill="#fff"/><circle cx="11" cy="12" r="1.6" fill="#fff"/><path d="M6 5v3M11 16v3"/></svg>',
+      name: 'Tijdlijn', example: 'tijdlijn',
+      intro: 'Een tijdlijn van de dinosaurussen tot nu. Waar hoort de mummie, de mammoet of de draaitelefoon?',
+      steps: [
+        'Het werkblad is al klaar: tik **Start**.',
+        'Bovenaan staat een prentje, bv. een mummie. Je kind zoekt op de tijdlijn bij welke tijd het hoort en tikt op het paarse rondje daar.',
+        'Juist: het vakje gaat open en Demir de mier legt een steen op haar piramide. Fout: het rondje schudt, probeer nog eens. Weet je kind het echt niet, tik dan **Toon**.'
+      ],
+      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De tijden en hoe lang geleden blijven altijd zichtbaar; het zijn dezelfde als bij **Wanneer was dat?**.'
+    },
     wereldkaart: {
       group: 'demir', tag: 'Werelddelen, polen, rivieren',
       href: 'verbind.html?voorbeeld=wereldkaart', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3-3.2 14 0 17M12 3.5c3.2 3 3.2 14 0 17"/></svg>',

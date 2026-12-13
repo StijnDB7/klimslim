@@ -253,7 +253,7 @@ const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
 const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
 /* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
-const DEMIR=['wereldkaart','wanneer'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const DEMIR=['wereldkaart','wanneer','tijdlijn'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
@@ -1171,7 +1171,10 @@ const EXAMPLES={
     s:[[1,.061,.150,.221,.117],[1,.285,.150,.221,.117],[1,.061,.282,.221,.117],[1,.285,.282,.221,.117],[1,.061,.414,.221,.117],[1,.285,.414,.221,.117],[1,.061,.545,.221,.117],[1,.285,.545,.221,.117],[1,.061,.677,.221,.117],[1,.285,.677,.221,.117],[1,.061,.809,.221,.117],[1,.285,.809,.221,.117],
     [2,.677,.140,.261,.129],[2,.677,.269,.261,.129],[2,.677,.398,.261,.129],[2,.677,.526,.261,.129],[2,.677,.655,.261,.147],[2,.677,.802,.261,.129]]},
   wereldkaart:{k:'hide',s:[[1,.431,.117,.139,.066],[1,.437,.835,.127,.066],[1,.147,.29,.186,.066],[1,.257,.551,.174,.066],[1,.532,.253,.103,.066],[1,.48,.441,.103,.066],[1,.72,.235,.079,.066],
-    [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]}};
+    [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]},
+  // Aanwijzen: the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
+  tijdlijn:{k:'point',s:[[1,.039,.118,.149,.166],[1,.194,.118,.149,.166],[1,.194,.627,.149,.166],[1,.348,.118,.149,.166],[1,.348,.627,.149,.166],
+    [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]]}};
 async function loadExample(id){
   const ex=EXAMPLES[id];
   app.classList.add('loading');
