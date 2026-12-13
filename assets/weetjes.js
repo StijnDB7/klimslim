@@ -81,4 +81,5 @@ window.WEETJES={
     11:F.draai // draaitelefoon
   }
 };
+window.WEETJES.planeten=window.WEETJES.zonnestelsel; // Demir's Planeten: the same sheet and boxes
 })();

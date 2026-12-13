@@ -286,7 +286,7 @@ const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
 const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
 /* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
-const DEMIR=['wereldkaart','wanneer','tijdlijn','vlaggen'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const DEMIR=['wereldkaart','wanneer','tijdlijn','vlaggen','planeten'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
 const GEN=DEMIR==='vlaggen'; // its sheet is drawn here for every round (flagSheet)
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir');if(GEN)app.classList.add('gen'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
@@ -1452,6 +1452,8 @@ const EXAMPLES={
     same:[[1,2],[3,4],[5,6],[8,9]]}, // the boxes above and below the line at the same time: either one is right
   // Verbinden: flags to their country's name. No fixed sheet: each round draws its own (flagSheet below), N flags of the 38
   vlaggen:{k:'connect',gen:1}};
+// Planeten (Demir): the zonnestelsel photo and boxes again, played with Demir; the normal Verbergen example above stays as it is
+EXAMPLES.planeten={...EXAMPLES.zonnestelsel,img:'zonnestelsel'};
 /* Vlaggen van Europa: a Verbinden sheet drawn on this phone for every round, so the flags stay big: N flags on the left (the next ones of
    the cycle, pickRound), their names on the right in another order. The flags are our own drawings (voorbeelden/vlaggen/<code>.svg,
    made by voorbeelden/bron/vlaggen.py). */
@@ -1493,7 +1495,7 @@ async function loadExample(id){
   app.classList.add('loading');
   try{
     if(ex.gen){side=null;lmode=true;app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(ex.k);startGame();return} // drawn per round (flagSheet)
-    const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
+    const ph={url:'voorbeelden/'+(ex.img||id)+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
     shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});
