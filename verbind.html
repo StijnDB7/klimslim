@@ -40,6 +40,9 @@
 .small button.hl{background:#1b6fd8;color:#fff}
 .small .all{display:none}.small .all.any{display:inline-block}
 #again{display:none}
+#keepRow{margin-top:10px}#keepRow p{margin:0 0 6px;font-weight:600}
+#check,#selfJudge{display:none}.auto.play:not(.won) #check{display:flex}.auto.play:not(.won) #selfJudge{display:block}.auto #play .btns{display:none}
+#selfJudge{margin:6px auto 0;border:0;background:none;color:var(--link);font:600 16px var(--ui);padding:10px 14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* play: no instruction line (the parent knows the game; the ? explains it), except for the end score and while fixing covers */
 .play:not(.won):not(.hedit) #pTip{display:none}
 /* play: Juist and Fout in one slim row (icon beside the word), so the photo and the scene get the room */
@@ -173,6 +176,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button class="g1 on" data-t="1"><span class="dot" style="background:var(--g1)"></span>Groep 1 · <span id="n1">0</span></button>
       <button class="g2" data-t="2"><span class="dot" style="background:var(--g2)"></span>Groep 2 · <span id="n2">0</span></button>
     </div>
+    <div id="keepRow" hidden><p id="keepLbl">Na Juist verdwijnt</p>
+      <div class="seg" id="keepSeg" role="group" aria-labelledby="keepLbl"><button data-v="0">Allebei</button><button data-v="2"><span class="dot" style="background:var(--g1)"></span>Groep 1</button><button data-v="1"><span class="dot" style="background:var(--g2)"></span>Groep 2</button></div></div>
     <div class="small">
       <button id="undo">Ongedaan</button>
       <button id="clear">Wis cirkels</button>
@@ -205,6 +210,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button class="big" id="yes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>Juist</button>
       <button class="big no" id="no" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Fout</button>
     </div>
+    <button class="big" id="check" disabled>Controleer</button>
+    <button id="selfJudge">Ik kijk zelf na</button>
     <button class="big warm" id="again">Nog eens!</button>
     <div class="small"><button id="known">Ken ik al, weglaten</button><button id="edit">Cirkels aanpassen</button><button id="restart">Opnieuw</button><button id="saveP">Bewaren</button><button id="shareP">Delen</button></div>
   </section>
@@ -495,11 +502,19 @@ function tools(){
   $('save').disabled=$('share').disabled=!shapes.length;
   if(kind==='hide'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'stukje':'stukjes'} om te verbergen. Klaar? Tik op Start.`:how+' om te verbergen.';return}
   if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
-  const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;
+  const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1,k=keepOf(n1,n2);
   $('n1').textContent=n1;$('n2').textContent=n2;
   $('start').disabled=$('share').disabled=!(n1&&n2);   // a connect exercise without both groups cannot be played, so not shared either
-  $('sTip').textContent=!n1?how+' van groep 1.':tool===1&&!n2?'Klaar met groep 1? Tik op Groep 2.':!n2?how+' van groep 2.':n1===n2?'Klaar? Tik op Start.':`Groep ${n1<n2?1:2} heeft er minder: die blijven staan en passen bij meer dan één. Klaar? Tik op Start.`;
+  $('keepRow').hidden=!(n1&&n2)||shared;
+  for(const b of $('keepSeg').children){const on=+b.dataset.v===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  $('sTip').textContent=!n1?how+' van groep 1.':tool===1&&!n2?'Klaar met groep 1? Tik op Groep 2.':!n2?how+' van groep 2.':k===0?'Klaar? Tik op Start.':`Groep ${k} blijft staan: die passen bij meer dan één. Klaar? Tik op Start.`;
 }
+/* Verbinden: which side stays after Juist (keep = the group that stays, 0 = both go). side is the exercise's own choice
+   (saved, shared, set by an example); null = the guess from the counts: the same number on both sides are pairs,
+   otherwise the smaller side may fit more than one of the other side (one word for two pictures), so it stays. */
+let side=null;
+const keepOf=(n1,n2)=>side!==null?side:n1===n2?0:n1<n2?1:2;
+$('keepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;side=+b.dataset.v;tools();quietSave()});
 function setTool(t){tool=t;for(const x of $('tool').children)x.classList.toggle('on',+x.dataset.t===t)}
 $('tool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTool(+b.dataset.t);tools()});
 $('undo').addEventListener('click',()=>{const h=here();if(h.length)shapes.splice(shapes.lastIndexOf(h[h.length-1]),1);tools();draw()});
@@ -512,7 +527,8 @@ $('clear').addEventListener('click',()=>{
 });
 function toSetup(){sel=null;app.classList.remove('play','won');app.classList.add('setup');shapes.forEach(s=>s.done=false);hill.reset();tools();requestAnimationFrame(fit)}
 /* score of the round being played: kept in the history when it is finished */
-let score={right:0,wrong:0,skip:0,t0:0},keep=0; // keep: Verbinden, the group (1 or 2) whose pictures stay in play, 0 for none
+let score={right:0,wrong:0,skip:0,t0:0},keep=0,auto=false; // keep: Verbinden, the group (1 or 2) whose pictures stay in play, 0 for none; auto: the game checks the pair itself (Controleer)
+let exAns=null,exSig=''; // the answers of the example sheet that is open, and its shapes as they were
 /* Faster pace (as in flash.js): the reward scene moves in a queue of its own, while the next picture is already shown.
    Juist/Fout wait only until the next thing can be judged, never for the scene. round: moves left over from an
    earlier round are dropped. */
@@ -532,10 +548,11 @@ function startGame(){
   }
   const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1;if(!n1||!n2)return;
   app.classList.remove('setup','won');app.classList.add('play');
-  // the same number on both sides: pairs, both are taken out. Not the same: the smaller side may fit more than one
-  // of the other side (one word for two pictures), so it stays and the round ends when the bigger side is done.
-  keep=n1===n2?0:n1<n2?1:2;
-  shapes.forEach(s=>s.done=false);hill.setSteps(Math.max(n1,n2));hill.reset();setBtns(false);build();
+  // the round ends when the side that goes is done (both go: when either side is empty)
+  keep=keepOf(n1,n2);
+  auto=!!exAns&&sig()===exSig; // a ready-made sheet with its answers, unchanged: it checks itself
+  app.classList.toggle('auto',auto);
+  shapes.forEach(s=>s.done=false);hill.setSteps(keep===1?n2:keep===2?n1:Math.min(n1,n2));hill.reset();setBtns(false);build();
   $('pTip').textContent=TIP;requestAnimationFrame(()=>{fit();mark()});
 }
 $('start').addEventListener('click',startGame);$('restart').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
@@ -560,7 +577,7 @@ function showNext(first){
   else{im.classList.add('turn');Promise.all([ready,new Promise(r=>setTimeout(r,220))]).then(swap)}
 }
 
-function setBtns(on){$('yes').disabled=$('no').disabled=!on}
+function setBtns(on){$('yes').disabled=$('no').disabled=$('check').disabled=!on}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function crop(s){return cropCanvas(s,520).toDataURL('image/png')}
 function cropCanvas(s,max){
@@ -641,20 +658,32 @@ addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connec
 $('yes').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(true);
   if(kind==='name'){if(!queue.length||$('yes').disabled)return;setBtns(false);queue.shift();score.right++;move(()=>hill.up());if(!queue.length)move(finish);else{$('pTip').textContent='Goed zo! Hoe heet dit?';showNext()}return}
+  pairRight();
+});
+function pairRight(){
   const a=G1.cur(),b=G2.cur();if(!a||!b||$('yes').disabled)return;
   setBtns(false);score.right++;
   if(keep!==1){a.done=true;G1.take(a)}  // take() calls mark() when the pair is gone: then Juist/Fout work again
   if(keep!==2){b.done=true;G2.take(b)}
   move(()=>hill.up());
-  if((keep!==1&&!G1.items.some(s=>!s.done))||(keep!==2&&!G2.items.some(s=>!s.done)))move(finish);
+  if(keep===0?!G1.items.some(s=>!s.done)||!G2.items.some(s=>!s.done):!(keep===1?G2:G1).items.some(s=>!s.done))move(finish);
   else $('pTip').textContent='Goed zo! Zoek het volgende paar.';
+}
+async function pairWrong(msg){
+  const a=G1.cur(),b=G2.cur();if(!a||!b||$('no').disabled)return;
+  setBtns(false);score.wrong++;shake(a);shake(b);$('pTip').textContent=msg;
+  move(()=>hill.down());await pause(350);mark();
+}
+/* Controleer: a ready-made sheet knows its answers (EXAMPLES[id].ans), so the game says right or wrong itself */
+$('check').addEventListener('click',()=>{
+  const a=G1.cur(),b=G2.cur();if(!auto||!a||!b||$('check').disabled)return;
+  if(exAns[a.ix]===b.ix||exAns[b.ix]===a.ix)pairRight();else pairWrong('Nog niet. Probeer het nog eens!');
 });
+$('selfJudge').addEventListener('click',()=>{auto=false;app.classList.remove('auto');mark()}); // the parent judges this round
 $('no').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(false);
   if(kind==='name'){if(!queue.length||$('no').disabled)return;setBtns(false);score.wrong++;queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens. Hoe heet dit?';move(()=>hill.down());showNext();return}
-  const a=G1.cur(),b=G2.cur();if(!a||!b||$('no').disabled)return;
-  setBtns(false);score.wrong++;shake(a);shake(b);$('pTip').textContent='Die horen niet bij elkaar. Probeer nog eens.';
-  move(()=>hill.down());await pause(350);mark();
+  pairWrong('Die horen niet bij elkaar. Probeer nog eens.');
 });
 
 /* verbergen: the photo with the chosen parts covered. The child says what is under a cover, taps it to look,
@@ -878,7 +907,8 @@ async function packIt(){
   }
   const list=byPlace(shapes.filter(x=>x.p||x.src));if(!list.length)throw 0; // in the order of the sheet: the receiver has no photo to sort by
   const pics=[];for(const x of list)pics.push(await Share.picture(await piece(x,480),.8));
-  return Share.pack({a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)},pics);
+  const meta={a:'verbind',k:kind,g:list.map(x=>kind==='name'?1:x.g)};if(kind==='connect'&&side!==null)meta.kp=side; // kp: the side that stays
+  return Share.pack(meta,pics);
 }
 async function shareIt(b){
   if(DEMIR){Share.dialog(new URL('verbind.html?voorbeeld='+DEMIR,location.href).href);return} // just the sheet's page: nothing to pack or upload
@@ -905,7 +935,7 @@ async function receive(bytes){
     if(!Array.isArray(g)||g.length!==pics.length||!pics.length||g.some(x=>x!==1&&x!==2))throw 0;
     if(k==='connect'&&!(g.includes(1)&&g.includes(2)))throw 0;
     await Promise.all(pics.map(p=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=p.url})));
-    shared=true;setKind(k);
+    shared=true;side=k==='connect'&&[0,1,2].includes(meta.kp)?meta.kp:null;setKind(k);
     shapes=pics.map((p,i)=>({g:g[i],src:p.url,pts:[],p:null,done:false}));
     app.classList.remove('loading');app.classList.add('has','shared');startGame();
   }catch(e){
@@ -951,7 +981,7 @@ async function record(id,name){
     if(!s.p)o.pic=s.blob||(s.blob=await (await fetch(s.src)).blob());
     return o;
   }));
-  return {id,name,kind,photos:pics,shapes:list,thumb:await thumbBlob()};
+  return {id,name,kind,keep:side,photos:pics,shapes:list,thumb:await thumbBlob()};
 }
 const tip=t=>{$(app.classList.contains('play')?'pTip':'sTip').textContent=t};
 async function saveGame(){
@@ -989,6 +1019,7 @@ async function loadSaved(id){
       return o;
     }).filter(s=>s.p||s.src);
     if(!shapes.length)throw 0;
+    side=[0,1,2].includes(g.keep)?g.keep:null; // older saves: the guess from the counts
     saveId=g.id;saveName=g.name;savedSig=sig();shared=!photos.length; // cut-outs only (saved from a shared link): nothing to edit
     app.classList.remove('loading');app.classList.add('has','saved');app.classList.toggle('shared',shared);
     setKind(['connect','name','hide'].includes(g.kind)?g.kind:'connect');
@@ -999,7 +1030,9 @@ async function loadSaved(id){
   }
 }
 /* examples (voorbeelden/): our own sheets, opened with everything already marked so a new visitor sees the game at once.
-   Boxes as [group, x, y, w, h], from 0 to 1 on the sheet; made with the sheets (voorbeelden/bron). Nothing is saved unless the parent saves it. */
+   Boxes as [group, x, y, w, h], from 0 to 1 on the sheet; made with the sheets (voorbeelden/bron). Nothing is saved unless the parent saves it.
+   Verbinden may add keep (the group that stays after Juist, 0 = both go; else guessed from the counts) and ans: {index in s: index in s of
+   the right partner}. With ans, and the circles unchanged, the child taps Controleer and the game says right or wrong itself. */
 const EXAMPLES={
   verbind:{k:'connect',s:[[1,.103,.147,.261,.128],[1,.103,.279,.261,.128],[1,.103,.41,.261,.128],[1,.103,.542,.261,.128],[1,.103,.673,.261,.128],[1,.103,.805,.261,.128],
     [2,.635,.173,.261,.076],[2,.635,.304,.261,.076],[2,.635,.436,.261,.076],[2,.635,.567,.261,.076],[2,.635,.699,.261,.076],[2,.635,.83,.261,.076]]},
@@ -1017,8 +1050,9 @@ async function loadExample(id){
     const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
-    shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g,pts:rect(r),done:false,p:ph,cand:r}});
-    savedSig=sig(); // an untouched example is not work to lose
+    shapes=ex.s.map(([g,x,y,w,h],ix)=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g,pts:rect(r),done:false,p:ph,cand:r,ix}});
+    side=[0,1,2].includes(ex.keep)?ex.keep:null;exAns=ex.ans||null;
+    savedSig=exSig=sig(); // an untouched example is not work to lose
     app.classList.remove('loading');app.classList.add('has');setKind(ex.k);toSetup();show(0);
   }catch(e){
     app.classList.remove('loading');$('emptyMsg').textContent='Het voorbeeld kon niet geladen worden. Ben je online?';

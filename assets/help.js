@@ -68,9 +68,9 @@ window.Help = (() => {
         'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden). Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan. Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Links staan de plaatjes in de volgorde van het werkblad, rechts door elkaar. Je kind bladert met de pijltjes tot de twee plaatjes in beeld bij elkaar horen.',
         'Tik **Juist** of **Fout**. Bij Juist verdwijnt het paar.',
-        'Heeft een groep er minder (bv. 2 woorden voor 6 plaatjes)? Dan blijft die groep staan, want één ding past bij meer dan één. Je bent klaar als de grootste groep op is.'
+        'Past één ding bij meer dan één (bv. 2 woorden voor 6 plaatjes)? Kies bij **Na Juist verdwijnt** welke groep verdwijnt; de andere blijft staan. KlimSlim kiest zelf al de grootste groep. Je bent klaar als de groep die verdwijnt op is.'
       ],
-      tip: 'KlimSlim weet zelf niet wat juist is: jij beslist. Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
+      tip: 'Bij je eigen foto weet KlimSlim niet wat juist is: jij beslist. Een kant-en-klaar werkblad kijkt zelf na: je kind tikt **Controleer** (met **Ik kijk zelf na** beslis je weer zelf). Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     benoemen: {
       group: 'foto', tag: 'Hoe heet dit?',
