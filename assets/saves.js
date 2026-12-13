@@ -1,8 +1,10 @@
 /* Saved exercises and score history. Everything stays on this device (IndexedDB 'klimslim'); nothing is uploaded.
-   games: {id, name, kind, created, updated, played, photos:[Blob], shapes:[{ph, g, pts, known, cand?, pic?:Blob}], thumb:Blob}
-          ph is the index in photos, or -1 for a cut-out only exercise (opened from a shared link) that keeps its picture in pic.
+   games: {id, name, kind, created, updated, played, ...} and then one of
+          a photo exercise (kind connect | name | hide, verbind.html): keep?:0|1|2|null, photos:[Blob], shapes:[{ph, g, pts, known, cand?, pic?:Blob}], thumb:Blob
+            ph is the index in photos, or -1 for a cut-out only exercise (opened from a shared link) that keeps its picture in pic;
+          a flash-card exercise (kind letters | words | math, assets/flash.js): cfg (that game's settings, as Delen sends them; no photos, no thumb).
    plays: {id, game, name, kind, at, ms, right, wrong, skip, info}
-          game is a saved exercise id, 'verbind' for one that was not saved, or 'letters' | 'woorden' | 'rekenen'. */
+          game is a saved exercise id, 'verbind' for one that was not saved, or 'letters' | 'woorden' | 'rekenen' (a flash round not played from a saved exercise). */
 window.Saves=(()=>{
 let dbp=null;
 function db(){

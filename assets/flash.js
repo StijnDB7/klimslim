@@ -54,14 +54,14 @@ math:`<h3>Rekenen</h3>
   <label class="check"><input type="checkbox" id="showAns"> Toon het antwoord klein (voor de ouder)</label>`};
 $('sheet').innerHTML=`<div class="panel">
   <h2 id="st">Instellingen</h2>
-  <div id="keepRow" hidden><p>Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p>
+  <div id="keepRow" hidden><p id="keepTxt">Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p>
     <div class="pills" style="margin-top:0"><button id="keepBtn">Bewaar als mijn instellingen</button></div></div>
   ${SEC[GAME]}
   ${GAME==='math'?'':`<div class="row"><label for="case">Toon als</label><select id="case"><option value="lower">klein (b)</option><option value="upper">hoofdletter (B)</option><option value="mix">allebei</option></select></div>`}
   <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
   <div class="warn" id="warn"></div>
   <button class="done" id="done">Klaar</button>
-  <div class="pills" style="justify-content:center;margin-top:14px"><button id="shareBtn">Delen</button></div>
+  <div class="pills" style="justify-content:center;margin-top:14px"><button id="saveBtn">Bewaren</button><button id="shareBtn">Delen</button></div>
   <p id="shareMsg" style="text-align:center;margin:0"></p>
 </div>`;
 
@@ -91,8 +91,9 @@ function norm(s){
 let cfg;
 // older versions kept all three games under one key ('klimslim-letters', before that 'bdhill')
 try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('klimslim-letters')||localStorage.getItem('bdhill')||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
-/* a shared exercise is played without touching this device's own settings, until the parent keeps it (#keepBtn) */
-let shared=false;
+/* a shared or saved exercise is played without touching this device's own settings, until the parent keeps it (#keepBtn).
+   savedEx: the saved exercise being played ({id, name}, from ?bewaard=<id> or after Bewaren); its rounds are logged under its id */
+let shared=false,savedEx=null;
 const save=()=>{if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(cfg));
   if(GAME==='letters'||(GAME==='words'&&cfg.src==='gen'))localStorage.setItem(LSET,JSON.stringify(GAME==='letters'?cfg.letters:cfg.gen))}catch(e){}};
 
@@ -254,10 +255,12 @@ let goal=0,moves=0,chain=Promise.resolve();
 function move(fn){moves++;const p=chain.then(fn).catch(()=>{}).then(()=>{moves--});chain=p;return p}
 /* score of this round, kept in the history (assets/saves.js) when the finish is reached */
 let score={right:0,wrong:0,t0:0};
-function info(){
-  if(GAME==='math')return cfg.ops.join(' ')+(pmOps().length?` · ${cfg.mix==='tot'?'tot':'met'} ${cfg.getal}${cfg.mix==='split'?' · splitsen':cfg.mix==='mix'?' · gemengd':''}`:'')+(cfg.ops.some(o=>o==='×'||o==='÷')?` · tafel ${cfg.tabs.join(', ')}`:'');
-  if(GAME==='letters')return cfg.letters.join(' ');
-  const w=words();return (cfg.src==='gen'?'met '+cfg.gen.join(' ')+(cfg.must.length?' (met '+cfg.must.join(' of ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
+function info(c=cfg){
+  if(GAME==='math'){const pm=c.ops.some(o=>o==='+'||o==='−');
+    return c.ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='split'?' · splitsen':c.mix==='mix'?' · gemengd':''}`:'')+(c.ops.some(o=>o==='×'||o==='÷')?` · tafel ${c.tabs.join(', ')}`:'')}
+  if(GAME==='letters')return c.letters.join(' ');
+  const w=c===cfg?words():c.src==='gen'?genWords(c.gen,c.maxLen,c.must):c.words;
+  return (c.src==='gen'?'met '+c.gen.join(' ')+(c.must.length?' (met '+c.must.join(' of ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
 }
 /* missed: the last answer was Fout. A Fout right after a Fout costs no step, so a child who gets
    half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
@@ -275,7 +278,7 @@ async function fall(){
   next();
 }
 function win(){
-  if(window.Saves&&score.t0)Saves.addPlay({game:SLUG[GAME],name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
+  if(window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
 function reset(){goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
 
@@ -317,7 +320,7 @@ function check(){
     if(!d.ops.length)msg='Kies minstens 1 bewerking';
     else if((d.ops.includes('×')||d.ops.includes('÷'))&&!parseTabs().length)msg='Typ een tafel, bv. 6';
   }
-  $('warn').textContent=msg;$('done').disabled=$('shareBtn').disabled=!!msg;
+  $('warn').textContent=msg;$('done').disabled=$('shareBtn').disabled=$('saveBtn').disabled=!!msg;
 }
 const clickOn=(id,fn)=>{if(on(id))$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b)})};
 clickOn('chips',b=>{const l=b.dataset.l;d.letters=d.letters.includes(l)?d.letters.filter(x=>x!==l):[...d.letters,l];drawSheet()});
@@ -380,10 +383,32 @@ $('shareBtn').addEventListener('click',async()=>{
   }catch(e){$('shareMsg').textContent=Share.message(e)}
   finally{b.textContent='Delen';check()}
 });
-$('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset()});
+/* Bewaren: the settings as they are in the sheet, kept on this device under a name (Saves, store games: {kind, cfg}).
+   Only this game's settings, as with Delen. Then that exercise is played, without touching the own settings. */
+const NAME={letters:'Letters',words:'Woorden',math:'Rekenen'};
+function playing(g){ // play a saved exercise from now on
+  savedEx={id:g.id,name:g.name};shared=true;
+  $('keepTxt').textContent=`Dit is de bewaarde oefening „${g.name}”. Wat je hier verandert, geldt alleen nu (of tik Bewaren): je eigen instellingen blijven zoals ze waren.`;
+  $('keepRow').hidden=false;document.title=`${g.name} · ${NAME[GAME]} · KlimSlim`;
+}
+$('saveBtn').addEventListener('click',async()=>{
+  if($('saveBtn').disabled||!window.Saves)return;
+  const c=norm(JSON.parse(JSON.stringify(cfg)));apply(c);const keep=shareable(norm(c));
+  const r=await Saves.ask({title:'Oefening bewaren',
+    text:'Geef ze een naam. Ze blijft op dit toestel; je vindt ze terug bij Bewaard op de startpagina, met de scores van elke keer.',
+    value:savedEx?savedEx.name:(GAME==='words'?(c.src==='list'?'Eigen woorden':'Woorden met '+c.gen.join(' ')):`${NAME[GAME]} ${info(norm(c))}`).slice(0,60),ok:'Bewaren',alt:savedEx?'Als nieuwe bewaren':null});
+  if(!r)return;
+  try{
+    const id=await Saves.put({id:r.alt||!savedEx?undefined:savedEx.id,name:r.name,kind:GAME,cfg:keep});
+    cfg=norm(Object.assign({},cfg,keep));playing({id,name:r.name});
+    history.replaceState(null,'',location.pathname+'?bewaard='+encodeURIComponent(id));
+    closeSheet();last='';deck=[];reset();hint.textContent=`Bewaard als „${r.name}”. Tik om te draaien`;
+  }catch(e){$('shareMsg').textContent='Bewaren lukte niet. Is het toestel vol?'}
+});
+$('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset();if(savedEx)hint.textContent=`Bewaarde oefening: ${savedEx.name}. Tik om te draaien`});
 $('keepBtn').addEventListener('click',()=>{
-  if($('done').disabled)return;shared=false;$('keepRow').hidden=true;apply();save();
-  history.replaceState(null,'',location.pathname+location.search); // the link is no longer needed
+  if($('done').disabled)return;shared=false;savedEx=null;$('keepRow').hidden=true;document.title=`${NAME[GAME]} · KlimSlim`;apply();save();
+  history.replaceState(null,'',location.pathname); // the link (or ?bewaard=) is no longer needed
   closeSheet();last='';deck=[];reset();
 });
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -403,7 +428,16 @@ if(fromLink)(fromLink.bytes?Promise.resolve(fromLink.bytes):Share.download(fromL
   const g=meta.c&&meta.c.game;
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
   shared=true;$('keepRow').hidden=false;
-  cfg=norm(Object.assign({},cfg,meta.c&&typeof meta.c==='object'?oldMax(Object.assign({},meta.c)):{}));last='';deck=[];reset(); // a link carries only its own game's settings; the rest stays this device'shint.textContent='Gedeelde oefening. Tik om te draaien';
+  cfg=norm(Object.assign({},cfg,meta.c&&typeof meta.c==='object'?oldMax(Object.assign({},meta.c)):{}));last='';deck=[];reset(); // a link carries only its own game's settings; the rest stays this device's
+  hint.textContent='Gedeelde oefening. Tik om te draaien';
 }).catch(e=>{hint.textContent=LINK_ERR[e&&e.message]||'Gedeelde link kapot. Tik om te draaien'});
+/* opened from Bewaard (?bewaard=<id>): play that saved exercise, the same way as a shared link */
+const savedId=!fromLink&&new URLSearchParams(location.search).get('bewaard');
+if(savedId&&window.Saves)Saves.get(savedId).then(g=>{
+  if(!g||!g.cfg||typeof g.cfg!=='object'||!PAGE[g.kind])throw 0;
+  if(g.kind!==GAME){location.replace(PAGE[g.kind]+location.search);return}
+  cfg=norm(Object.assign({},cfg,oldMax(Object.assign({},g.cfg))));playing(g);last='';deck=[];reset();
+  hint.textContent=`Bewaarde oefening: ${g.name}. Tik om te draaien`;
+}).catch(()=>{hint.textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.'});
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(shown())});
 }

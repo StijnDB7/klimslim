@@ -28,7 +28,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `index.html` | Home: the page is a landscape (sky, reward scene, meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
 | `letters.html`, `woorden.html`, `rekenen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math">` |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`) |
-| `bewaard.html` | Saved exercises and score history |
+| `bewaard.html` | Saved exercises (photo games and flash-card settings) and score history |
 | `hulp.html` | Help page: every game in one line, then the full explanation |
 | `over.html` | About page to send to other parents and teachers: what KlimSlim is, real screenshots in phone frames (`assets/over/*.webp`), a link preview image (`assets/over/delen.jpg`, its `og:image` URL is absolute, so it follows the site address). No scripts. Retake the screenshots when a game changes a lot |
 | `assets/base.css` | Design tokens, layout, buttons, sheet, reward scene styles. Shared by every page |

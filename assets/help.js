@@ -32,7 +32,7 @@ window.Help = (() => {
         'Je kind zegt de klank.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**. Met **Delen** onderaan stuur je dezelfde oefening naar iemand anders.'
+      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     woorden: {
       group: 'lezen', tag: 'Woorden lezen',
@@ -44,7 +44,7 @@ window.Help = (() => {
         'Je kind leest het woord voor.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Delen** onderaan stuur je dezelfde oefening naar iemand anders.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -56,7 +56,7 @@ window.Help = (() => {
         'Je kind zegt de uitkomst.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (alles met 7: 3 + 4 = 7, 7 − 2 = 5, vaak met een gat: 3 + □ = 7), **Tot 7** (alle sommen tot 7: 2 + 3, 6 − 4) of **Gemengd** (allebei door elkaar). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Delen** onderaan stuur je dezelfde sommen naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (alles met 7: 3 + 4 = 7, 7 − 2 = 5, vaak met een gat: 3 + □ = 7), **Tot 7** (alle sommen tot 7: 2 + 3, 6 − 4) of **Gemengd** (allebei door elkaar). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',

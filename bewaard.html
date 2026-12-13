@@ -21,6 +21,7 @@ h2.sec{margin:8px 4px -2px;font:600 19px var(--ui)}
 #games{display:grid;gap:12px}
 .gm{padding:12px;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .gm .th{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--soft);grid-row:1/3}
+.gm .ic{display:grid;place-items:center;color:#fff;font:700 24px var(--read)}.gm .ic svg{width:40px;height:40px}
 .gm b{display:block;font:600 19px/1.2 var(--ui);overflow-wrap:anywhere}
 .gm .d{display:block;color:var(--muted);font-size:14px;line-height:1.3}
 .gm .play{grid-row:1/3;grid-column:3;text-decoration:none;background:var(--yes);color:#fff;font:600 18px var(--ui);padding:12px 16px;border-radius:16px;box-shadow:0 4px 0 var(--yesD)}
@@ -67,10 +68,21 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;paddi
   <footer>Alles blijft op je toestel, tenzij je deelt.</footer>
 </main>
 <script src="assets/saves.js"></script>
+<script src="assets/help.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const KIND={connect:'Verbinden',name:'Benoemen',hide:'Verbergen',letters:'Letters',words:'Woorden',math:'Rekenen'};
+/* a flash-card exercise (assets/flash.js, Bewaren in its settings): no photo, the game's own sign from Help.GAMES */
+const FLASH={letters:['letters','letters.html'],words:['woorden','woorden.html'],math:['rekenen','rekenen.html']};
+const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'||Number.isInteger(x)):[];
+function flashWhat(g){
+  const c=g.cfg||{};
+  if(g.kind==='letters')return arr(c.letters).join(' ');
+  if(g.kind==='words')return c.src==='list'?`${arr(c.words).length} eigen woorden`:`Woorden maken · ${arr(c.gen).length} letters${arr(c.must).length?' · ★ '+arr(c.must).join(' '):''}`;
+  const ops=arr(c.ops),pm=ops.includes('+')||ops.includes('−'),tb=ops.includes('×')||ops.includes('÷');
+  return ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='split'?' · splitsen':c.mix==='tot'?'':' · gemengd'}`:'')+(tb?` · tafel ${arr(c.tabs).join(', ')}`:'');
+}
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ratio=p=>{const n=p.right+p.wrong;return n?p.right/n:1};
 /* best round: most right compared to wrong, then the quickest */
@@ -95,17 +107,19 @@ async function load(){
   const by={};for(const p of plays)(by[p.game]=by[p.game]||[]).push(p);
 
   $('games').innerHTML=list.length?list.map(g=>{
-    const ps=by[g.id]||[],b=best(ps),n=(g.shapes||[]).length,th=g.thumb?URL.createObjectURL(g.thumb):'';if(th)urls.push(th);
-    const what=g.kind==='connect'?`${n} plaatjes`:g.kind==='hide'?`${n} ${n===1?'stukje':'stukjes'}`:`${n} ${n===1?'ding':'dingen'}`;
+    const ps=by[g.id]||[],b=best(ps),n=(g.shapes||[]).length,fl=FLASH[g.kind]&&g.cfg?FLASH[g.kind]:null;
+    const th=!fl&&g.thumb?URL.createObjectURL(g.thumb):'';if(th)urls.push(th);
+    const what=fl?esc(flashWhat(g)):g.kind==='connect'?`${n} plaatjes`:g.kind==='hide'?`${n} ${n===1?'stukje':'stukjes'}`:`${n} ${n===1?'ding':'dingen'}`;
+    const tile=fl&&window.Help&&Help.GAMES[fl[0]];
     return `<div class="card gm" data-id="${esc(g.id)}">
-      ${th?`<img class="th" src="${th}" alt="">`:'<span class="th"></span>'}
+      ${th?`<img class="th" src="${th}" alt="">`:tile?`<span class="th ic" style="background:${tile.color}" aria-hidden="true">${tile.icon}</span>`:'<span class="th"></span>'}
       <span><b>${esc(g.name)}</b><span class="d"><span class="kind">${KIND[g.kind]||''}</span>${what}${(g.photos||[]).length>1?` · ${g.photos.length} foto's`:''}</span></span>
-      <a class="play" href="verbind.html?bewaard=${encodeURIComponent(g.id)}">Spelen</a>
+      <a class="play" href="${fl?fl[1]:'verbind.html'}?bewaard=${encodeURIComponent(g.id)}">Spelen</a>
       <span class="d">${ps.length?`${ps.length}× gespeeld · laatst ${esc(Saves.when(ps[0].at))}${b?` · <span class="best">beste ${b.right}/${b.right+b.wrong}</span>`:''}`:'Nog niet gespeeld'}</span>
       <div class="acts"><button data-a="scores"${ps.length?'':' disabled'}>Scores</button><button data-a="name">Naam</button><button data-a="del" class="del">Weg</button></div>
       <div class="plays" hidden>${ps.map(p=>row(p,games,false)).join('')}</div>
     </div>`}).join('')
-    :'<div class="card empty">Nog niets bewaard. Maak een oefening met een foto in <a href="verbind.html">Verbinden</a>, <a href="verbind.html?m=name">Benoemen</a> of <a href="verbind.html?m=hide">Verbergen</a> en tik op Bewaren.</div>';
+    :'<div class="card empty">Nog niets bewaard. In elk spel kun je een oefening bewaren: bij <a href="letters.html">Letters</a>, <a href="woorden.html">Woorden</a> en <a href="rekenen.html">Rekenen</a> via het tandwiel, bij <a href="verbind.html">Verbinden</a>, <a href="verbind.html?m=name">Benoemen</a> en <a href="verbind.html?m=hide">Verbergen</a> met de knop Bewaren.</div>';
   hist();
 }
 function hist(){
@@ -124,7 +138,7 @@ $('games').addEventListener('click',async e=>{
   const card=b.closest('.gm'),id=card.dataset.id,g=games[id];if(!g)return;
   if(b.dataset.a==='scores'){const box=card.querySelector('.plays');box.hidden=!box.hidden;b.classList.toggle('on',!box.hidden)}
   if(b.dataset.a==='name'){const r=await Saves.ask({title:'Andere naam',value:g.name,ok:'Klaar'});if(r){await Saves.rename(id,r.name);load()}}
-  if(b.dataset.a==='del'&&confirm(`„${g.name}” weggooien? De foto's en de scores van deze oefening gaan weg.`)){await Saves.remove(id);load()}
+  if(b.dataset.a==='del'&&confirm(`„${g.name}” weggooien? ${g.cfg?'De':'De foto\'s en de'} scores van deze oefening gaan weg.`)){await Saves.remove(id);load()}
 });
 $('wipe').addEventListener('click',async()=>{if(confirm('Alle scores wissen? De bewaarde oefeningen blijven.')){await Saves.clearPlays();load()}});
 load();
