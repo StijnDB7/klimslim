@@ -121,7 +121,7 @@ window.Help = (() => {
       name: 'Wanneer was dat?', example: 'wanneer',
       intro: 'Wat hoort bij welke tijd: de dinosaurussen, de holbewoners, de Egyptenaren, de ridders, toen opa en oma klein waren, of nu? Bij elke tijd staat hoe lang geleden het was.',
       steps: [
-        'Het werkblad is al klaar: tik **Start**.',
+        'Het werkblad is al klaar: het spel begint meteen.',
         'Links staan de dingen, rechts de tijden. Je kind tikt op een ding en dan op de tijd waar het bij hoort.',
         'KlimSlim zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Bij elke tijd horen twee dingen.'
       ],
@@ -133,7 +133,7 @@ window.Help = (() => {
       name: 'Tijdlijn', example: 'tijdlijn',
       intro: 'Een tijdlijn van de dinosaurussen tot nu. Waar hoort de mummie, de mammoet of de draaitelefoon?',
       steps: [
-        'Het werkblad is al klaar: tik **Start**.',
+        'Het werkblad is al klaar: het spel begint meteen.',
         'Bovenaan staat een prentje, bv. een mummie. Je kind zoekt op de tijdlijn bij welke tijd het hoort en tikt op het paarse rondje daar.',
         'Juist: het vakje gaat open en Demir de mier legt een steen op haar piramide. Fout: het rondje schudt, probeer nog eens. Weet je kind het echt niet, tik dan **Toon**.'
       ],
@@ -145,11 +145,24 @@ window.Help = (() => {
       name: 'Wereldkaart', example: 'wereldkaart',
       intro: 'De echte wereldkaart: de werelddelen, de Noordpool en de Zuidpool, België, de Nijl, de Amazone en de Mount Everest.',
       steps: [
-        'Het werkblad is al klaar: tik **Start**.',
+        'Het werkblad is al klaar: het spel begint meteen.',
         'KlimSlim zoomt in op een verstopt woord. Je kind zegt wat eronder zit. Tik erop om te kijken.',
         'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
       ],
       tip: 'Elk werelddeel heeft zijn eigen kleur. België is heel klein: zoek samen het rode rondje. Waar is het koud (de polen), waar is het warm? Heb je thuis een wereldbol? Zoek er dezelfde dingen op.'
+    },
+    vlaggen: {
+      group: 'demir', tag: 'Welk land hoort bij deze vlag?',
+      href: 'verbind.html?voorbeeld=vlaggen', color: 'var(--no)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg>',
+      name: 'Vlaggen van Europa', example: 'vlaggen',
+      intro: 'Een kaart van Europa. Bovenaan komt een vlag; je kind zoekt het land op de kaart. Lezen hoeft niet.',
+      steps: [
+        'Het werkblad is al klaar: het spel begint meteen.',
+        'Bovenaan staat een vlag. Je kind tikt op het land waar die vlag bij hoort. Alleen de landen van deze ronde zijn helder.',
+        'Juist: het land krijgt zijn vlag en Demir de mier legt een steen op haar piramide. Fout: het land schudt even, probeer nog eens. Weet je kind het echt niet, tik dan **Toon**.',
+        'Een ronde is 5 vlaggen (kies onder de piramide 5, 8, 10 of 15). **Nog eens!** geeft andere vlaggen, tot ze allemaal aan de beurt waren.'
+      ],
+      tip: 'Begin bij België (met de donkere rand) en de buren: Nederland, Frankrijk, Duitsland. Welke kleuren zie je? Ken je de vlag van een land waar je op vakantie was? Kleine landen zijn klein op de kaart: zoom in met twee vingers of met +.'
     }
   };
 

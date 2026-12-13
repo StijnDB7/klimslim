@@ -275,7 +275,7 @@ const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
 const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
 /* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
-const DEMIR=['wereldkaart','wanneer','tijdlijn'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const DEMIR=['wereldkaart','wanneer','tijdlijn','vlaggen'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
@@ -892,12 +892,13 @@ function hGo(jump){
 function hFit(){const r=hCv.getBoundingClientRect();if(!r.width)return;const k=Math.min(3,devicePixelRatio||1);hCv.width=Math.round(r.width*k);hCv.height=Math.round(r.height*k);hView=hTarget();hDraw()}
 new ResizeObserver(()=>{if(onPhoto()&&app.classList.contains('play'))hFit()}).observe(hCv);
 const hXY=(u,v)=>[(u*hImg.naturalWidth-hView.cx)*hView.z+hCv.width/2,(v*hImg.naturalHeight-hView.cy)*hView.z+hCv.height/2];
-const hPath=s=>{const p=new Path2D();s.pts.forEach(([x,y],i)=>{const [X,Y]=hXY(x,y);i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();return p};
+const hPath=s=>{const p=new Path2D();for(const r of s.more?[s.pts,...s.more]:[s.pts]){r.forEach(([x,y],i)=>{const [X,Y]=hXY(x,y);i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath()}return p}; // more: extra rings (a country's islands)
 function hDraw(){
   const W=hCv.width,H=hCv.height,k=W/Math.max(1,hCv.getBoundingClientRect().width);hx.clearRect(0,0,W,H);hx.lineJoin='round';
   if(!hPhotos[hp]||!hView||!hImg.naturalWidth)return;
   const [ix,iy]=hXY(0,0);hx.imageSmoothingQuality='high';hx.drawImage(hImg,ix,iy,hImg.naturalWidth*hView.z,hImg.naturalHeight*hView.z);
   if(lines())return lDraw(k);
+  if(kind==='point'&&hHere().some(s=>s.clue))return fDraw(k);
   for(const s of hHere()){
     const p=hPath(s),cur=s===hCur&&!hWhole;
     if(s.out){if(ready){hx.fillStyle=DIM;hx.fill(rRect(s,k).p)}continue} // not in this round: as it is, dimmed on a ready-made sheet
@@ -1053,14 +1054,43 @@ async function hideAnswer(ok){
    The covers must not give the answer away (a long word makes a long box): each one is a patch in the colour around
    the box, with the same round marker on it. A wrong tap shakes the marker and counts once as Fout; Toon shows the
    right box to the parent and the child, and that clue comes back later. */
-const P_TIP='Waar hoort dit? Tik op het juiste vakje.',clueImg=$('clueImg'),M_R=17,M_HIT=24; // marker radius and tap radius, CSS px
+const P_TIP='Waar hoort dit? Tik op het juiste vakje.',F_TIP='Welk land is dit? Tik erop op de kaart.',clueImg=$('clueImg'),M_R=17,M_HIT=24; // marker radius and tap radius, CSS px
+/* a ready-made map where the targets are the shapes themselves (the flags: countries), with a clue of their own and no covers.
+   The map stays visible; what is not in this round is veiled. Found: the country shows its flag. Toon: it lights up for a moment. */
+function fFlag(s){if(!s.flag){s.flag=new Image();s.flag.onload=()=>hDraw();s.flag.src=s.clue}return s.flag.complete&&s.flag.naturalWidth?s.flag:null}
+function fDraw(k){
+  const [ix,iy]=hXY(0,0),iw=hImg.naturalWidth*hView.z,ih=hImg.naturalHeight*hView.z,on=hHere().filter(s=>!s.out);
+  if(on.length<hHere().length){ // veil all, then the countries of this round bright again
+    hx.fillStyle=DIM;hx.fillRect(ix,iy,iw,ih);
+    for(const s of on){hx.save();hx.clip(hPath(s));hx.drawImage(hImg,ix,iy,iw,ih);hx.restore()}
+  }
+  for(const s of on){
+    const a=1-s.fade;if(!(a>0)&&!s.bad)continue;
+    hx.save();hx.translate((s.shk||0)*k,0);const p=hPath(s);
+    if(s.bad){hx.fillStyle=rgba(COL.bad,.45);hx.fill(p)}
+    else if(s.done){const f=fFlag(s),b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1);
+      hx.globalAlpha=a;hx.clip(p);
+      if(f){const z=Math.max((x1-x0)/f.naturalWidth,(y1-y0)/f.naturalHeight),w=f.naturalWidth*z,h=f.naturalHeight*z;hx.drawImage(f,(x0+x1-w)/2,(y0+y1-h)/2,w,h)} // the flag covers the country
+      else{hx.fillStyle=rgba(COL.ok,.5);hx.fill(p)}}
+    else{hx.globalAlpha=a;hx.fillStyle='rgba(255,216,77,.75)';hx.fill(p);hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke(p)} // Toon
+    hx.restore();
+  }
+}
+function fPick(list,x,y,k){
+  const area=s=>{const b=box(s);return (b.x1-b.x0)*(b.y1-b.y0)};
+  const t=list.filter(s=>hx.isPointInPath(hPath(s),x,y)).sort((a,b)=>area(a)-area(b))[0];if(t)return t;
+  let best=30*k,near=null;
+  for(const s of list)for(const r of s.more?[s.pts,...s.more]:[s.pts])for(let i=0;i<r.length;i++){
+    const d=segDist([x,y],hXY(...r[i]),hXY(...r[(i+1)%r.length]));if(d<best){best=d;near=s}}
+  return near;
+}
 function pNext(){
   const left=hHere().filter(x=>!x.done).sort((a,b)=>a.later-b.later||(a.rnd??0)-(b.rnd??0));
   hCur=left[0]||null;hWhole=false;
   setBtns(false);hDraw();
   if(!hCur)return;
-  if(!hCur.src)hCur.src=crop(hCur);
-  clueImg.classList.remove('go');clueImg.src=hCur.src;$('clueTip').textContent=P_TIP;
+  if(!hCur.src)hCur.src=hCur.clue||crop(hCur); // clue: a picture of its own (a flag), else the box's own content
+  clueImg.classList.remove('go');clueImg.src=hCur.src;$('clueTip').textContent=hCur.clue?F_TIP:P_TIP;
 }
 /* the colour around a box (the median of a ring just outside it), so its cover blends in instead of showing its shape */
 function bgOf(s){
@@ -1104,6 +1134,7 @@ function pPrint(s){
 }
 function twins(a,b){
   if(!a||!b||a===b)return a===b;
+  if(a.clue||b.clue)return false; // a clue of its own (a flag) has no twin
   const p=pPrint(a),q=pPrint(b);if(!p.grey.length||!q.grey.length)return false;
   if(Math.abs(p.ar-q.ar)/Math.max(p.ar,q.ar)>.08)return false;
   let sum=0;for(let i=0;i<p.grey.length;i++)sum+=Math.abs(p.grey[i]-q.grey[i]);
@@ -1119,7 +1150,8 @@ function pTap(x,y,k){
   const left=hHere().filter(s=>!s.done);
   // the marker first (the nearest one), then the box itself (the smallest one)
   let t=null,best=Infinity;
-  for(const s of left){const [X,Y]=pMark(s,k),d=Math.hypot(x-X,y-Y);if(d<=M_HIT*k&&d<best){best=d;t=s}}
+  if(hCur.clue)t=fPick(left,x,y,k); // a map without covers: the country under the finger, else the nearest one of this round
+  else for(const s of left){const [X,Y]=pMark(s,k),d=Math.hypot(x-X,y-Y);if(d<=M_HIT*k&&d<best){best=d;t=s}}
   if(!t){const area=s=>{const b=box(s);return (b.x1-b.x0)*(b.y1-b.y0)};t=left.filter(s=>hx.isPointInPath(hPath(s),x,y)).sort((a,b)=>area(a)-area(b))[0]||null}
   if(!t)return;
   if(t===hCur||twins(t,hCur))return pRight(t);
@@ -1413,7 +1445,9 @@ const EXAMPLES={
     [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]},
   // Aanwijzen: the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
   tijdlijn:{k:'point',s:[[1,.039,.118,.149,.166],[1,.194,.118,.149,.166],[1,.194,.627,.149,.166],[1,.348,.118,.149,.166],[1,.348,.627,.149,.166],
-    [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]]}};
+    [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]]},
+  // Aanwijzen on a map of Europe: a flag is the clue, the child taps the country (voorbeelden/bron/vlaggen.py). No covers: the targets are the countries
+  vlaggen:{k:'point',json:'voorbeelden/vlaggen.json'}};
 async function loadExample(id){
   const ex=EXAMPLES[id];
   app.classList.add('loading');
@@ -1421,10 +1455,15 @@ async function loadExample(id){
     const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
-    shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});
+    if(ex.json){ // a sheet whose targets are shapes with a clue of their own (vlaggen.json: per country its rings, 0..1 on the page)
+      const d=await (await fetch(ex.json)).json(),ok=v=>Number.isFinite(v)&&v>=0&&v<=1,ring=a=>{const r=[];for(let i=0;i+1<a.length;i+=2)r.push([a[i],a[i+1]]);return r};
+      shapes=d.s.filter(c=>/^[a-z]{2}$/.test(c.c)&&Array.isArray(c.r)&&c.r.length&&c.r.every(a=>Array.isArray(a)&&a.length>=6&&a.every(ok)))
+        .map(c=>({g:1,pts:ring(c.r[0]),more:c.r.length>1?c.r.slice(1).map(ring):null,done:false,p:ph,clue:ex.json.replace(/\.json$/,'/')+c.c+'.svg'}));
+      if(!shapes.length)throw 0;
+    }else shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});
     side=null;lmode=true;links=(ex.l||[]).map(([i,j])=>({a:shapes[i],b:shapes[j]}));
     savedSig=sig(); // an untouched example is not work to lose
-    const m=new URLSearchParams(location.search).get('m'),k=ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide'?m:ex.k; // the same boxes play both ways
+    const m=new URLSearchParams(location.search).get('m'),k=!ex.json&&(ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide')?m:ex.k; // the same boxes play both ways
     app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(k);show(0);startGame(); // straight into play: "Bekijk het blad" shows the marked sheet
   }catch(e){
     app.classList.remove('loading');$('emptyMsg').textContent='Het voorbeeld kon niet geladen worden. Ben je online?';
