@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;paddi
 <script>
 {
 const $=id=>document.getElementById(id);
-const KIND={connect:'Verbinden',name:'Benoemen',hide:'Verbergen',letters:'Letters',words:'Woorden',math:'Rekenen'};
+const KIND={connect:'Verbinden',name:'Benoemen',hide:'Verbergen',point:'Aanwijzen',letters:'Letters',words:'Woorden',math:'Rekenen'};
 /* a flash-card exercise (assets/flash.js, Bewaren in its settings): no photo, the game's own sign from Help.GAMES */
 const FLASH={letters:['letters','letters.html'],words:['woorden','woorden.html'],math:['rekenen','rekenen.html']};
 const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'||Number.isInteger(x)):[];
@@ -109,7 +109,7 @@ async function load(){
   $('games').innerHTML=list.length?list.map(g=>{
     const ps=by[g.id]||[],b=best(ps),n=(g.shapes||[]).length,fl=FLASH[g.kind]&&g.cfg?FLASH[g.kind]:null;
     const th=!fl&&g.thumb?URL.createObjectURL(g.thumb):'';if(th)urls.push(th);
-    const what=fl?esc(flashWhat(g)):g.kind==='connect'?`${n} plaatjes`:g.kind==='hide'?`${n} ${n===1?'stukje':'stukjes'}`:`${n} ${n===1?'ding':'dingen'}`;
+    const what=fl?esc(flashWhat(g)):g.kind==='connect'?`${n} plaatjes`:g.kind==='hide'?`${n} ${n===1?'stukje':'stukjes'}`:g.kind==='point'?`${n} ${n===1?'vakje':'vakjes'}`:`${n} ${n===1?'ding':'dingen'}`;
     const tile=fl&&window.Help&&Help.GAMES[fl[0]];
     return `<div class="card gm" data-id="${esc(g.id)}">
       ${th?`<img class="th" src="${th}" alt="">`:tile?`<span class="th ic" style="background:${tile.color}" aria-hidden="true">${tile.icon}</span>`:'<span class="th"></span>'}
@@ -119,7 +119,7 @@ async function load(){
       <div class="acts"><button data-a="scores"${ps.length?'':' disabled'}>Scores</button><button data-a="name">Naam</button><button data-a="del" class="del">Weg</button></div>
       <div class="plays" hidden>${ps.map(p=>row(p,games,false)).join('')}</div>
     </div>`}).join('')
-    :'<div class="card empty">Nog niets bewaard. In elk spel kun je een oefening bewaren: bij <a href="letters.html">Letters</a>, <a href="woorden.html">Woorden</a> en <a href="rekenen.html">Rekenen</a> via het tandwiel, bij <a href="verbind.html">Verbinden</a>, <a href="verbind.html?m=name">Benoemen</a> en <a href="verbind.html?m=hide">Verbergen</a> met de knop Bewaren.</div>';
+    :'<div class="card empty">Nog niets bewaard. In elk spel kun je een oefening bewaren: bij <a href="letters.html">Letters</a>, <a href="woorden.html">Woorden</a> en <a href="rekenen.html">Rekenen</a> via het tandwiel, bij <a href="verbind.html">Verbinden</a>, <a href="verbind.html?m=name">Benoemen</a>, <a href="verbind.html?m=hide">Verbergen</a> en <a href="verbind.html?m=point">Aanwijzen</a> met de knop Bewaren.</div>';
   hist();
 }
 function hist(){

@@ -7,6 +7,7 @@
      intro  one sentence: what is it
      steps  what you do, in order (short sentences)
      tip    for the parent (optional)
+     example, exampleMode   an example sheet in voorbeelden/, and the kind to open it as (?m=, optional)
    Write **word** for bold. The same text is used by the "?" pop-up (Help.open('letters'))
    and by the help page (hulp.html, Help.page(element)). */
 window.Help = (() => {
@@ -97,7 +98,21 @@ window.Help = (() => {
         'Tik **Juist**: het stukje gaat open (als het nog dicht was) en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
         'Sleep met je vinger om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen. Klopt een vakje niet? Tik **Aanpassen**: sleep om een nieuw vakje te tekenen, of tik op een vakje en dan op het rode kruisje.'
       ],
-      tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
+      tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord. Dezelfde vakjes kun je ook spelen als **Aanwijzen**: kies het onder de foto. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
+    },
+    aanwijzen: {
+      group: 'foto', tag: 'Waar hoort dit?',
+      href: 'verbind.html?m=point', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+      name: 'Aanwijzen', example: 'wereldkaart', exampleMode: 'point',
+      intro: 'Een stukje van het werkblad zoeken: waar hoort dit woord of plaatje?',
+      steps: [
+        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Duid de vakjes aan, net als bij Verbergen: bv. met **Raad** en dan **Alle vakjes**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        'Tik **Start**. Alle vakjes gaan dicht, allemaal met hetzelfde paarse rondje. Bovenaan staat wat in één vakje hoort.',
+        'Je kind tikt op het vakje waar het hoort. Juist: het gaat open en het volgende komt. Fout: het rondje schudt en je kind probeert nog eens.',
+        'Weet je kind het echt niet? Tik **Toon**: KlimSlim wijst het juiste vakje aan, en dat stukje komt later nog eens terug.'
+      ],
+      tip: 'KlimSlim kijkt zelf na: je hoeft niet op Juist of Fout te tikken. Een vakje telt één keer als fout, ook als je kind meer keer mis tikt. Dezelfde vakjes kun je ook spelen als **Verbergen**: kies het onder de foto. Sleep om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen.'
     },
     /* Demir de mier: our own sheets for the derde kleuterklas (demir/doelen.md), already marked; they play with the ant */
     wanneer: {
@@ -130,7 +145,7 @@ window.Help = (() => {
   const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const body = g => `<p class="hIntro">${rich(g.intro)}</p>
     <ol class="hSteps">${g.steps.map(s => `<li><span>${rich(s)}</span></li>`).join('')}</ol>
-    ${g.example ? `<a class="hEx" href="verbind.html?voorbeeld=${g.example}"><img src="voorbeelden/${g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
+    ${g.example ? `<a class="hEx" href="verbind.html?voorbeeld=${g.example}${g.exampleMode ? '&amp;m=' + g.exampleMode : ''}"><img src="voorbeelden/${g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
     ${g.tip ? `<p class="hTip"><b>Tip voor de ouder</b>${rich(g.tip)}</p>` : ''}`;
 
   /* The pop-up never leaves the page: a game page may hold work that only lives in memory

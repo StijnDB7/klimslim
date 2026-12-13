@@ -112,8 +112,20 @@
 .zoom #zAll{display:none;font-size:15px}.zoomed .zoom #zAll{display:block}
 .zoom #zOut{display:none}.zoomed .zoom #zOut{display:block}
 #known,#unknown{display:none}.name.play:not(.won) #known{display:inline-block}.name.setup #unknown.any{display:inline-block}
-/* each game has its own tile on the home page (verbind.html, ?m=name, ?m=hide): no switching here */
-#kind{display:none}
+/* each game has its own tile on the home page (verbind.html, ?m=name, ?m=hide, ?m=point): no switching here,
+   except between Verbergen and Aanwijzen, which use the same boxes */
+#kind{display:none}.hide #kind{display:grid}.hide #kind [data-k=connect],.hide #kind [data-k=name]{display:none}
+/* Aanwijzen: the hider's photo with every box covered by the same round marker; the clue (one box's content) on top.
+   The game checks itself: no Juist and Fout, a small Toon for the parent */
+.point #play .btns{display:none}
+#clue{display:none;flex-direction:column;align-items:center;gap:4px;width:100%}
+.point.play:not(.won) #clue{display:flex}
+#clueImg{display:block;max-width:100%;height:clamp(46px,9svh,86px);object-fit:contain;border-radius:12px;background:#fff;padding:4px 10px;box-shadow:0 3px 0 rgba(0,0,0,.1);transition:opacity .35s,transform .35s}
+#clueImg.go{opacity:0;transform:translateY(24px) scale(.6)}
+#clueTip{font:600 16px var(--ui);color:var(--ink);text-align:center;min-height:1.3em}
+.point .hView{height:clamp(190px,min(calc(100svh - 540px),44svh),560px)}
+#pShow{display:none;margin:0 auto;border:0;background:none;color:var(--link);font:600 16px var(--ui);padding:10px 14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.point.play:not(.won):not(.hedit) #pShow{display:block}
 .small label{border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);font:600 16px var(--ui);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);display:inline-flex;align-items:center}
 .shared #edit{display:none}
 /* cropping a photo: full screen, the photo with a frame that has a handle on each corner; outside the frame is dimmed */
@@ -170,7 +182,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas><div class="zoom"><button id="zAll">Hele foto</button><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button></div></div></div>
 
   <section id="setup">
-    <div class="seg" id="kind"><button data-k="connect" class="on">Verbinden</button><button data-k="name">Benoemen</button><button data-k="hide">Verbergen</button></div>
+    <div class="seg" id="kind"><button data-k="connect" class="on">Verbinden</button><button data-k="name">Benoemen</button><button data-k="hide">Verbergen</button><button data-k="point">Aanwijzen</button></div>
     <p class="tip" id="sTip">Teken met je vinger een cirkel rond elk ding.</p>
     <div class="seg" id="tool">
       <button class="g1 on" data-t="1"><span class="dot" style="background:var(--g1)"></span>Groep 1 · <span id="n1">0</span></button>
@@ -192,7 +204,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 
   <section id="play">
     <p class="tip" id="pTip">Kies links een plaatje en zoek rechts wat erbij hoort.</p>
-    <div class="card" id="hider"><div class="hView"><img id="hImg" alt=""><canvas id="hCv" role="img" aria-label="Werkblad met verstopte stukjes"></canvas><div class="zoom"><button id="hOut" aria-label="Uitzoomen">−</button><button id="hIn" aria-label="Inzoomen">+</button></div></div><div class="hBar"><button id="hAll">Hele foto</button><span id="hideLeft"></span><button id="hEd" aria-pressed="false">Aanpassen</button></div></div>
+    <div class="card" id="hider"><div id="clue"><img id="clueImg" alt="Waar hoort dit?"><span id="clueTip" role="status"></span></div><div class="hView"><img id="hImg" alt=""><canvas id="hCv" role="img" aria-label="Werkblad met verstopte stukjes"></canvas><div class="zoom"><button id="hOut" aria-label="Uitzoomen">−</button><button id="hIn" aria-label="Inzoomen">+</button></div></div><div class="hBar"><button id="hAll">Hele foto</button><span id="hideLeft"></span><button id="hEd" aria-pressed="false">Aanpassen</button></div></div>
     <div class="card" id="namer"><img id="nameImg" alt="Wat is dit?"><span id="nameLeft"></span></div>
     <div class="card" id="board">
       <div class="gal" id="gal1">
@@ -210,6 +222,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       <button class="big" id="yes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>Juist</button>
       <button class="big no" id="no" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Fout</button>
     </div>
+    <button id="pShow">Toon</button>
     <button class="big" id="check" disabled>Controleer</button>
     <button id="selfJudge">Ik kijk zelf na</button>
     <button class="big warm" id="again">Nog eens!</button>
@@ -484,12 +497,16 @@ for(const b of document.querySelectorAll('.small .all'))b.addEventListener('clic
 
 /* setup tools */
 let kind='connect',queue=[],shared=false;
-const TITLE={connect:'Verbinden',name:'Benoemen',hide:'Verbergen'};
-const single=()=>kind!=='connect'; // Benoemen and Verbergen use one group
+const TITLE={connect:'Verbinden',name:'Benoemen',hide:'Verbergen',point:'Aanwijzen'};
+const KINDS=Object.keys(TITLE);
+const single=()=>kind!=='connect'; // Benoemen, Verbergen and Aanwijzen use one group
+const hidey=()=>kind==='hide'||kind==='point'; // Verbergen and Aanwijzen: the same boxes on the whole photo
 let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
 const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · KlimSlim'};
-const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel'};
-function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=DEMIR||HELP[k];for(const x of $('kind').children)x.classList.toggle('on',x.dataset.k===k);app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide');title();if(single())setTool(1);tools();draw()}
+const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen',point:'aanwijzen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel',point:'wereldkaart&m=point'};
+function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=DEMIR&&EXAMPLES[DEMIR].k===k?DEMIR:HELP[k];
+  for(const x of $('kind').children){const on=x.dataset.k===k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
+  app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide'||k==='point');app.classList.toggle('point',k==='point');title();if(single())setTool(1);tools();draw()}
 $('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
 function tools(){
   if(photos.length)thumbs();$('undo').disabled=$('clear').disabled=!here().length;
@@ -501,6 +518,7 @@ function tools(){
   const kn=shapes.filter(x=>x.known).length;$('unknown').classList.toggle('any',kn>0);
   $('save').disabled=$('share').disabled=!shapes.length;
   if(kind==='hide'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'stukje':'stukjes'} om te verbergen. Klaar? Tik op Start.`:how+' om te verbergen.';return}
+  if(kind==='point'){const n=shapes.length;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'vakje':'vakjes'} om aan te wijzen. Klaar? Tik op Start.`:how+' om aan te wijzen.';return}
   if(kind==='name'){const n=shapes.length-kn;$('start').disabled=!n;$('sTip').textContent=n?`${n} ${n===1?'ding':'dingen'} te oefenen${kn?` (${kn} gekend, grijs)`:''}. Klaar? Tik op Start.`:kn?'Alles is gekend! Teken nieuwe cirkels of zet de gekende terug.':how+' om te benoemen.';return}
   const n1=shapes.filter(s=>s.g===1).length,n2=shapes.length-n1,k=keepOf(n1,n2);
   $('n1').textContent=n1;$('n2').textContent=n2;
@@ -538,7 +556,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,still()?0:ms));
 function startGame(){
   round++;
   score={right:0,wrong:0,skip:0,t0:Date.now()};
-  if(kind==='hide')return startHide();
+  if(hidey())return startHide();
   if(kind==='name'){
     if(shared&&!shapes.some(x=>!x.known))shapes.forEach(x=>x.known=false);
     const pool=shapes.filter(x=>!x.known);if(!pool.length)return toSetup();
@@ -644,7 +662,7 @@ function shake(s){if(s&&s.el){s.el.classList.remove('bad');void s.el.offsetWidth
 async function finish(){
   $('nameLeft').textContent='';$('hideLeft').textContent='';
   const {right,wrong,skip}=score;
-  $('pTip').textContent=(kind==='name'?'Alles benoemd!':kind==='hide'?'Alles gevonden!':'Alles verbonden!')+` ${right} juist, ${wrong} fout${skip?`, ${skip} gekend`:''}.`;
+  $('pTip').textContent=(kind==='name'?'Alles benoemd!':hidey()?'Alles gevonden!':'Alles verbonden!')+` ${right} juist, ${wrong} fout${skip?`, ${skip} gekend`:''}.`;
   logPlay();
   while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!');
 }
@@ -657,6 +675,7 @@ addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connec
 
 $('yes').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(true);
+  if(kind==='point')return;
   if(kind==='name'){if(!queue.length||$('yes').disabled)return;setBtns(false);queue.shift();score.right++;move(()=>hill.up());if(!queue.length)move(finish);else{$('pTip').textContent='Goed zo! Hoe heet dit?';showNext()}return}
   pairRight();
 });
@@ -682,6 +701,7 @@ $('check').addEventListener('click',()=>{
 $('selfJudge').addEventListener('click',()=>{auto=false;app.classList.remove('auto');mark()}); // the parent judges this round
 $('no').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(false);
+  if(kind==='point')return;
   if(kind==='name'){if(!queue.length||$('no').disabled)return;setBtns(false);score.wrong++;queue.push(queue.shift());$('pTip').textContent='Die komt straks nog eens. Hoe heet dit?';move(()=>hill.down());showNext();return}
   pairWrong('Die horen niet bij elkaar. Probeer nog eens.');
 });
@@ -696,7 +716,7 @@ const box=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x
 function startHide(){
   if(!shapes.length)return toSetup();
   hPhotos=photos.filter(ph=>shapes.some(x=>x.p===ph));hp=0;hPend=null;
-  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0;x.rnd=Math.random()}); // rnd: a new random order each round
+  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0;x.rnd=Math.random();x.miss=false;x.shk=0;x.bad=false}); // rnd: a new random order each round
   app.classList.remove('setup','won');app.classList.add('play');
   hill.setSteps(shapes.length);hill.reset();setBtns(false);showHide();
 }
@@ -709,6 +729,7 @@ function showHide(){
 function hLeft(){const n=shapes.filter(x=>!x.done).length;$('hideLeft').textContent=hPhotos.length>1?`foto ${hp+1} van ${hPhotos.length} · nog ${n}`:`nog ${n}`}
 /* the part to look at next on this photo: not done, in random order (so the place gives nothing away), the ones that were wrong come last */
 function hNext(jump){
+  if(kind==='point')return pNext();
   const left=hHere().filter(x=>!x.done).sort((a,b)=>a.later-b.later||(a.rnd??0)-(b.rnd??0));
   hCur=left[0]||null;hWhole=false;$('hAll').classList.remove('on');
   $('pTip').textContent=hCur?H_TIP:'';
@@ -720,7 +741,7 @@ function hTarget(){
   const iw=hImg.naturalWidth,ih=hImg.naturalHeight,W=hCv.width,H=hCv.height;
   if(!iw||!W)return null;
   const whole={cx:iw/2,cy:ih/2,z:Math.min(W/iw,H/ih)};
-  if(hWhole||!hCur)return whole;
+  if(hWhole||!hCur||kind==='point')return whole; // Aanwijzen: the child searches the whole sheet
   const b=box(hCur),bw=(b.x1-b.x0)*iw,bh=(b.y1-b.y0)*ih;
   // room around the part: wide enough for the part and its neighbour picture, never more than the whole photo
   let w=Math.max(bw*1.6,bh*5,iw*.2),h=Math.max(bh*3,w*H/W);w=Math.max(w,h*W/H);
@@ -760,7 +781,8 @@ function hDraw(){
   const [ix,iy]=hXY(0,0);hx.imageSmoothingQuality='high';hx.drawImage(hImg,ix,iy,hImg.naturalWidth*hView.z,hImg.naturalHeight*hView.z);
   for(const s of hHere()){
     const p=hPath(s),cur=s===hCur&&!hWhole;
-    if(s.fade>0){
+    if(s.fade>0&&kind==='point')pCover(s,p,k);
+    else if(s.fade>0){
       hx.globalAlpha=s.fade;hx.fillStyle=cur||hWhole?'#8b5cf6':'#b9a3f5';hx.fill(p);
       hx.save();hx.clip(p);hx.strokeStyle='rgba(255,255,255,.18)';hx.lineWidth=8*k;
       for(let x=-H;x<W;x+=22*k){hx.beginPath();hx.moveTo(x,0);hx.lineTo(x+H,H);hx.stroke()}
@@ -794,7 +816,8 @@ function hTween(s,to,ms){
   });
 }
 /* "Hele foto": look at the whole sheet; tap a cover there to zoom in on it */
-$('hAll').addEventListener('click',()=>{if(hPend)return;hNew=null;hWhole=!hWhole;$('hAll').classList.toggle('on',hWhole);
+$('hAll').addEventListener('click',()=>{if(hPend)return;hNew=null;
+  if(kind==='point'){cancelAnimationFrame(hAnim);hView=hTarget();hDraw();return} // back to the whole sheet after zooming by handhWhole=!hWhole;$('hAll').classList.toggle('on',hWhole);
   $('pTip').textContent=hEdit?H_EDIT:hWhole?'Tik op een paars vakje om erheen te gaan.':H_TIP;hGo()});
 $('hIn').addEventListener('click',()=>hZoomAt(1.6,hCv.width/2,hCv.height/2));
 $('hOut').addEventListener('click',()=>hZoomAt(1/1.6,hCv.width/2,hCv.height/2));
@@ -805,7 +828,7 @@ hCv.addEventListener('wheel',e=>{if(!hView)return;e.preventDefault();const [X,Y]
 const hF=new Map();let hG=null,hMoved=false;
 const hMid=()=>{const [a,b]=[...hF.values()],[X,Y]=hCanvasXY({clientX:(a[0]+b[0])/2,clientY:(a[1]+b[1])/2});return {d:Math.hypot(a[0]-b[0],a[1]-b[1]),X,Y}};
 hCv.addEventListener('pointerdown',e=>{
-  if(kind!=='hide'||!hView)return;
+  if(!hidey()||!hView)return;
   hCv.setPointerCapture(e.pointerId);hF.set(e.pointerId,[e.clientX,e.clientY]);cancelAnimationFrame(hAnim);
   if(hF.size===1){hMoved=false;hG={x:e.clientX,y:e.clientY,cx:hView.cx,cy:hView.cy,p:hPhoto(hCanvasXY(e)),two:false}}
   else if(hF.size===2&&hG){hG.two=true;hMoved=true;hNew=null;const m=hMid();
@@ -825,7 +848,7 @@ function hUp(e){
   const n=hNew;hNew=null;if(!n||!hEdit)return;
   const [x0,y0]=hXY(n.x0,n.y0),[x1,y1]=hXY(n.x1,n.y1),k=hCv.width/hCv.getBoundingClientRect().width;
   if(x1-x0<16*k||y1-y0<16*k){hDraw();return} // too small to be meant
-  hAdd({g:1,pts:[[n.x0,n.y0],[n.x1,n.y0],[n.x1,n.y1],[n.x0,n.y1]],done:false,p:hPhotos[hp],open:false,fade:1,later:0,rnd:Math.random()});
+  hAdd({g:1,pts:[[n.x0,n.y0],[n.x1,n.y0],[n.x1,n.y1],[n.x0,n.y1]],done:false,p:hPhotos[hp],open:false,fade:1,later:0,rnd:Math.random(),miss:false,shk:0});
 }
 hCv.addEventListener('pointerup',hUp);hCv.addEventListener('pointercancel',hUp);
 /* "Aanpassen": the covers were not quite right? Fix them during play. Drag to add a cover, tap one and its cross to remove it. */
@@ -833,7 +856,7 @@ const H_EDIT='Sleep om een vakje te tekenen. Tik op een vakje en dan op het krui
 function hEditOff(){if(!hEdit)return;hEdit=false;hSel=null;hNew=null;$('hEd').classList.remove('on');$('hEd').setAttribute('aria-pressed','false');app.classList.remove('hedit')}
 $('hEd').addEventListener('click',()=>{
   if(hPend||locked())return;
-  if(hEdit){hEditOff();if(!hCur||hCur.done||!shapes.includes(hCur))hNext();else{$('pTip').textContent=H_TIP;setBtns(true);hDraw()}return}
+  if(hEdit){hEditOff();if(!hCur||hCur.done||!shapes.includes(hCur))hNext();else if(kind==='point'){$('clueTip').textContent=P_TIP;hDraw()}else{$('pTip').textContent=H_TIP;setBtns(true);hDraw()}return}
   hEdit=true;hSel=null;setBtns(false);$('hEd').classList.add('on');$('hEd').setAttribute('aria-pressed','true');app.classList.add('hedit');$('pTip').textContent=H_EDIT;hDraw();
 });
 function hChanged(){hill.setSteps(shapes.length);hLeft();quietSave()}
@@ -845,7 +868,7 @@ function hRemove(s){
   hDraw();
 }
 hCv.addEventListener('click',e=>{
-  if(kind!=='hide'||locked()||!hView)return;
+  if(!hidey()||locked()||!hView)return;
   if(hMoved){hMoved=false;return} // a drag or a pinch is never a tap
   const [x,y]=hCanvasXY(e),k=hCv.width/hCv.getBoundingClientRect().width;
   if(hPend){ // the open cover works as a toggle: tap it again to hide the part again (a tap elsewhere does nothing)
@@ -856,6 +879,7 @@ hCv.addEventListener('click',e=>{
     if(hSel){const [cx,cy]=hCross(hSel);if(Math.hypot(x-cx,y-cy)<=24*k)return hRemove(hSel)}
     const t=hHere().find(s=>!s.done&&hx.isPointInPath(hPath(s),x,y));hSel=t&&t!==hSel?t:null;hDraw();return;
   }
+  if(kind==='point')return pTap(x,y,k);
   const s=hHere().find(s=>!s.open&&!s.done&&hx.isPointInPath(hPath(s),x,y));if(!s)return;
   if(hWhole||s!==hCur){hCur=s;hWhole=false;$('hAll').classList.remove('on');$('pTip').textContent=H_TIP;hGo();return}
   hPend=s;s.open=true;$('pTip').textContent='Klopt het?';hTween(s,0,350).then(()=>{if(hPend===s)setBtns(true)});
@@ -881,6 +905,107 @@ async function hideAnswer(ok){
   hBusy=false;
 }
 
+/* aanwijzen: Verbergen the other way round. Every box is covered, the clue on top is the content of one box
+   (its crop), and the child taps the cover where it belongs. The game knows the box, so it checks itself.
+   The covers must not give the answer away (a long word makes a long box): each one is a patch in the colour around
+   the box, with the same round marker on it. A wrong tap shakes the marker and counts once as Fout; Toon shows the
+   right box to the parent and the child, and that clue comes back later. */
+const P_TIP='Waar hoort dit? Tik op het juiste vakje.',clueImg=$('clueImg'),M_R=17,M_HIT=24; // marker radius and tap radius, CSS px
+function pNext(){
+  const left=hHere().filter(x=>!x.done).sort((a,b)=>a.later-b.later||(a.rnd??0)-(b.rnd??0));
+  hCur=left[0]||null;hWhole=false;
+  setBtns(false);hDraw();
+  if(!hCur)return;
+  if(!hCur.src)hCur.src=crop(hCur);
+  clueImg.classList.remove('go');clueImg.src=hCur.src;$('clueTip').textContent=P_TIP;
+}
+/* the colour around a box (the median of a ring just outside it), so its cover blends in instead of showing its shape */
+function bgOf(s){
+  if(s.bg&&s.bgFor===s.pts)return s.bg;
+  s.bgFor=s.pts;s.bg='#d9d4c7';
+  const im=s.p&&s.p.img;if(!im||!im.naturalWidth)return s.bg;
+  const nw=im.naturalWidth,nh=im.naturalHeight,b=box(s),m=Math.max(3,Math.min(nw,nh)*.012);
+  const x0=Math.max(0,b.x0*nw-m),y0=Math.max(0,b.y0*nh-m),x1=Math.min(nw,b.x1*nw+m),y1=Math.min(nh,b.y1*nh+m),w=x1-x0,h=y1-y0;
+  if(w<1||h<1)return s.bg;
+  const k=Math.min(1,140/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x0,y0,w,h,0,0,c.width,c.height);
+  let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){return s.bg}
+  const bx0=(b.x0*nw-x0)*k,by0=(b.y0*nh-y0)*k,bx1=(b.x1*nw-x0)*k,by1=(b.y1*nh-y0)*k,ch=[[],[],[]];
+  for(let pass=0;pass<2&&!ch[0].length;pass++)
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+      if(!pass&&x>=bx0-.5&&x<bx1+.5&&y>=by0-.5&&y<by1+.5)continue; // the second pass (no ring: the box fills the photo) takes every pixel
+      const i=(y*c.width+x)*4;ch[0].push(d[i]);ch[1].push(d[i+1]);ch[2].push(d[i+2]);
+    }
+  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
+  return s.bg=`rgb(${med(ch[0])},${med(ch[1])},${med(ch[2])})`;
+}
+/* where the marker of a box sits on the canvas: the middle of its box, plus the shake */
+function pMark(s,k){const b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1);return [(x0+x1)/2+(s.shk||0)*k,(y0+y1)/2]}
+function pCover(s,p,k){
+  hx.globalAlpha=s.fade;hx.fillStyle=bgOf(s);hx.fill(p);hx.strokeStyle=hx.fillStyle;hx.lineWidth=3*k;hx.stroke(p);
+  const [X,Y]=pMark(s,k),r=M_R*k;
+  hx.beginPath();hx.arc(X,Y,r,0,7);hx.fillStyle=s.bad?COL.bad:'#8b5cf6';hx.fill();hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke();
+  hx.fillStyle='#fff';hx.font=`700 ${r*1.25}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';hx.fillText('?',X,Y+r*.05);
+  hx.globalAlpha=1;
+}
+/* two boxes with the same content (two "Afrika" labels): a tap on either is right. Same shape of crop and nearly the same small grey picture */
+function pPrint(s){
+  if(s.print)return s.print;
+  const c=cropCanvas(s,200),W=24,H=8,t=document.createElement('canvas');t.width=W;t.height=H;
+  const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,W,H);
+  let d;try{d=g.getImageData(0,0,W,H).data}catch(e){d=null}
+  const grey=[];if(d)for(let i=0;i<d.length;i+=4)grey.push((d[i]*3+d[i+1]*6+d[i+2])/10);
+  return s.print={ar:c.width/c.height,grey};
+}
+function twins(a,b){
+  if(!a||!b||a===b)return a===b;
+  const p=pPrint(a),q=pPrint(b);if(!p.grey.length||!q.grey.length)return false;
+  if(Math.abs(p.ar-q.ar)/Math.max(p.ar,q.ar)>.08)return false;
+  let sum=0;for(let i=0;i<p.grey.length;i++)sum+=Math.abs(p.grey[i]-q.grey[i]);
+  return sum/p.grey.length<12;
+}
+function pShake(s){
+  s.bad=true;const t0=performance.now(),ms=still()?450:400;
+  const f=t=>{const q=Math.min(1,(t-t0)/ms);s.shk=still()?0:Math.sin(q*Math.PI*4)*7*(1-q);hDraw();if(q<1)requestAnimationFrame(f);else{s.shk=0;s.bad=false;hDraw()}};
+  requestAnimationFrame(f);
+}
+function pTap(x,y,k){
+  if(hBusy||!hCur)return;
+  const left=hHere().filter(s=>!s.done);
+  // the marker first (the nearest one), then the box itself (the smallest one)
+  let t=null,best=Infinity;
+  for(const s of left){const [X,Y]=pMark(s,k),d=Math.hypot(x-X,y-Y);if(d<=M_HIT*k&&d<best){best=d;t=s}}
+  if(!t){const area=s=>{const b=box(s);return (b.x1-b.x0)*(b.y1-b.y0)};t=left.filter(s=>hx.isPointInPath(hPath(s),x,y)).sort((a,b)=>area(a)-area(b))[0]||null}
+  if(!t)return;
+  if(t===hCur||twins(t,hCur))return pRight(t);
+  pShake(t);$('clueTip').textContent='Nog niet. Probeer nog eens!';
+  if(!hCur.miss){hCur.miss=true;score.wrong++;move(()=>hill.down())} // once per clue
+}
+async function pRight(t){
+  hBusy=true;const c=hCur;if(!c.miss)score.right++;
+  t.done=true;t.open=true;hTween(t,0,350);clueImg.classList.add('go');
+  if(t!==c){c.miss=false} // a twin was found: the clue's own box stays and comes again with the same picture
+  hLeft();move(()=>hill.up());
+  const photoDone=!hHere().some(x=>!x.done),all=!shapes.some(x=>!x.done);
+  $('clueTip').textContent=photoDone&&!all?'Goed zo! Volgende foto.':'Goed zo!';
+  if(all){hBusy=false;$('clueTip').textContent='Goed zo!';move(finish);return}
+  await new Promise(r=>setTimeout(r,650)); // time to see "Goed zo!" and the open box (also with reduced motion)
+  hBusy=false;
+  if(locked())return;
+  if(photoDone){hp++;showHide()}else pNext();
+}
+$('pShow').addEventListener('click',async()=>{
+  const s=hCur;if(kind!=='point'||!s||hBusy||hEdit||locked())return;
+  hBusy=true;
+  if(!s.miss){s.miss=true;score.wrong++;move(()=>hill.down())}
+  $('clueTip').textContent='Hier hoort het. Het komt straks nog eens terug.';
+  s.open=true;await hTween(s,0,350);
+  await new Promise(r=>setTimeout(r,1500)); // also with reduced motion: long enough to see it
+  s.open=false;await hTween(s,1,250);
+  s.later=Math.max(0,...shapes.map(x=>x.later||0))+1;
+  hBusy=false;pNext();
+});
+
 /* Delen: the exercise is packed (Share.pack), locked on this phone and uploaded (Share.upload); the sheet offers the short link.
    Verbinden and Benoemen send only the circled cut-outs, Verbergen the photos with something hidden plus the outlines. */
 function soften(c){ // printed worksheets are halftone dots, which compress badly: a few shifted copies smooth them away
@@ -899,9 +1024,9 @@ async function piece(s,max){
   const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=s.src});return scaled(im,max);
 }
 async function packIt(){
-  if(kind==='hide'){
+  if(hidey()){
     const list=shapes.filter(x=>x.p),used=photos.filter(ph=>list.some(x=>x.p===ph));if(!list.length)throw 0;
-    const meta={a:'verbind',k:'hide',s:list.map(x=>[used.indexOf(x.p),thin(x.pts).flatMap(q=>[Math.round(q[0]*1000),Math.round(q[1]*1000)])])};
+    const meta={a:'verbind',k:kind,s:list.map(x=>[used.indexOf(x.p),thin(x.pts).flatMap(q=>[Math.round(q[0]*1000),Math.round(q[1]*1000)])])};
     const pics=[];for(const ph of used)pics.push(await Share.picture(soften(scaled(ph.img,1600)),.7));
     return Share.pack(meta,pics);
   }
@@ -911,11 +1036,11 @@ async function packIt(){
   return Share.pack(meta,pics);
 }
 async function shareIt(b){
-  if(DEMIR){Share.dialog(new URL('verbind.html?voorbeeld='+DEMIR,location.href).href);return} // just the sheet's page: nothing to pack or upload
+  if(DEMIR){Share.dialog(new URL('verbind.html?voorbeeld='+DEMIR+(kind!==EXAMPLES[DEMIR].k?'&m='+kind:''),location.href).href);return} // just the sheet's page: nothing to pack or upload
   const label=b.textContent;b.disabled=true;b.textContent='Even…';
   try{
     const bytes=await packIt();
-    const {url,days}=await Share.upload(bytes,location.pathname+(kind==='name'?'?m=name':kind==='hide'?'?m=hide':''));
+    const {url,days}=await Share.upload(bytes,location.pathname+(kind==='connect'?'':'?m='+kind));
     Share.dialog(url,days);
   }catch(e){
     const t=Share.message(e);
@@ -929,9 +1054,9 @@ async function receive(bytes){
   app.classList.add('loading');
   try{
     const {meta,pics}=await Share.unpack(bytes);
-    const k=['connect','name','hide'].includes(meta.k)?meta.k:null,g=meta.g;
+    const k=KINDS.includes(meta.k)?meta.k:null,g=meta.g;
     if(meta.a!=='verbind'||!k)throw 0;
-    if(k==='hide')return await receiveHide(meta.s,pics);
+    if(k==='hide'||k==='point')return await receiveHide(meta.s,pics,k);
     if(!Array.isArray(g)||g.length!==pics.length||!pics.length||g.some(x=>x!==1&&x!==2))throw 0;
     if(k==='connect'&&!(g.includes(1)&&g.includes(2)))throw 0;
     await Promise.all(pics.map(p=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=p.url})));
@@ -942,14 +1067,14 @@ async function receive(bytes){
     app.classList.remove('loading');$('emptyMsg').textContent='Deze gedeelde oefening kon niet geopend worden. Misschien is de link afgeknipt?';
   }
 }
-/* a shared Verbergen: untrusted, so every number is checked */
-async function receiveHide(list,pics){
+/* a shared Verbergen or Aanwijzen: untrusted, so every number is checked */
+async function receiveHide(list,pics,k){
   const ok=Array.isArray(list)&&list.length>0&&list.length<=300&&pics.length>0&&list.every(e=>Array.isArray(e)&&e.length===2&&Number.isInteger(e[0])&&e[0]>=0&&e[0]<pics.length&&
     Array.isArray(e[1])&&e[1].length>=6&&e[1].length<=4000&&e[1].length%2===0&&e[1].every(v=>Number.isInteger(v)&&v>=0&&v<=1000));
   if(!ok)throw 0;
   const ps=pics.map(p=>({url:p.url,img:new Image()}));
   await Promise.all(ps.map(ph=>new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url})));
-  photos=ps;pi=0;shared=true;setKind('hide');
+  photos=ps;pi=0;shared=true;setKind(k);
   shapes=list.map(([i,a])=>{const pts=[];for(let j=0;j<a.length;j+=2)pts.push([a[j]/1000,a[j+1]/1000]);return {g:1,pts,done:false,p:photos[i]}});
   savedSig=sig();
   app.classList.remove('loading');app.classList.add('has','shared');show(0);startGame();
@@ -1022,7 +1147,7 @@ async function loadSaved(id){
     side=[0,1,2].includes(g.keep)?g.keep:null; // older saves: the guess from the counts
     saveId=g.id;saveName=g.name;savedSig=sig();shared=!photos.length; // cut-outs only (saved from a shared link): nothing to edit
     app.classList.remove('loading');app.classList.add('has','saved');app.classList.toggle('shared',shared);
-    setKind(['connect','name','hide'].includes(g.kind)?g.kind:'connect');
+    setKind(KINDS.includes(g.kind)?g.kind:'connect');
     if(photos.length)show(0);
     startGame();
   }catch(e){
@@ -1057,7 +1182,8 @@ async function loadExample(id){
     shapes=ex.s.map(([g,x,y,w,h],ix)=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g,pts:rect(r),done:false,p:ph,cand:r,ix}});
     side=[0,1,2].includes(ex.keep)?ex.keep:null;exAns=ex.ans||null;
     savedSig=exSig=sig(); // an untouched example is not work to lose
-    app.classList.remove('loading');app.classList.add('has');setKind(ex.k);toSetup();show(0);
+    const m=new URLSearchParams(location.search).get('m'),k=ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide'?m:ex.k; // the same boxes play both ways
+    app.classList.remove('loading');app.classList.add('has');setKind(k);toSetup();show(0);
   }catch(e){
     app.classList.remove('loading');$('emptyMsg').textContent='Het voorbeeld kon niet geladen worden. Ben je online?';
   }
@@ -1071,7 +1197,7 @@ if(fromLink&&fromLink.bytes)receive(fromLink.bytes);
 else if(!fromLink&&/^#[dh]=/.test(location.hash))$('emptyMsg').textContent=LINK_ERR.broken; // a link cut short
 else if(fromLink){app.classList.add('loading');Share.download(fromLink).then(receive,e=>{app.classList.remove('loading');$('emptyMsg').textContent=LINK_ERR[e&&e.message]||LINK_ERR.broken})}else if(savedId&&window.Saves)loadSaved(savedId);
 else if(Object.hasOwn(EXAMPLES,exId||''))loadExample(exId);
-else{const m=new URLSearchParams(location.search).get('m');if(m==='name'||m==='hide')setKind(m)} // from the home page: Benoemen or Verbergen
+else{const m=new URLSearchParams(location.search).get('m');if(m==='name'||m==='hide'||m==='point')setKind(m)} // from the home page: Benoemen, Verbergen or Aanwijzen
 tools();
 }
 </script>
