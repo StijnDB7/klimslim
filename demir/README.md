@@ -1,7 +1,8 @@
 # Demir de mier: brainstorm
 
 Working folder for games built on the new minimumdoelen for the **derde kleuterklas** (K3).
-**Built (2026-12-12, branch `demir`):** the Demir row on home with three sheets (Egypte in Benoemen, Toen en nu in Verbinden, Wereldkaart in Verbergen)
+**Built (2026-12-12, branch `demir`):** the Demir row on home with three sheets (Egypte in Benoemen, Toen en nu in Verbinden, Wereldkaart in Verbergen).
+**Parked (2026-12-13):** Egypte and Toen en nu were too easy and are no longer live; their sources stay in `voorbeelden/bron/` (`egypte.svg`, `toen-en-nu.svg`, `demir.py`) in case they come back improved. Live now: Wereldkaart
 and the ant scene (`assets/demir.js`). The rest of this file is still the brainstorm. The goals themselves, with their official codes, are in [doelen.md](doelen.md).
 The 4th leerjaar is out of scope for now: too far away for our children.
 
@@ -121,7 +122,7 @@ not a fourth sign in the photo row (with 3 columns that sign would end up alone 
 Scrolling is no problem; more rows may follow later.
 
 - Heading: "Demir de mier" with a small ant (and `beta` while it is new).
-- Three signs to start: **Egypte**, **Toen en nu**, **Wereldkaart** (built; the map replaced the drawn globe on 2026-12-12). For now a sign opens its one sheet directly;
+- Three signs to start: **Egypte**, **Toen en nu**, **Wereldkaart** (built; the map replaced the drawn globe on 2026-12-12). Egypte and Toen en nu parked on 2026-12-13 (too easy). For now a sign opens its one sheet directly;
   a short list of sheets per sign comes when there are more sheets.
 - No photo needed: the sheets are ours, drawn and marked in advance.
 - Everything started from this row plays with the ant (section 3).

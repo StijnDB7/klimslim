@@ -100,30 +100,6 @@ window.Help = (() => {
       tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     /* Demir de mier: our own sheets for the derde kleuterklas (demir/doelen.md), already marked; they play with the ant */
-    egypte: {
-      group: 'demir', tag: 'Prentjes uit het oude Egypte',
-      href: 'verbind.html?voorbeeld=egypte', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L12 5l9 14z"/><path d="M7.6 12.2h8.8M5.3 15.8h13.4"/></svg>',
-      name: 'Egypte', example: 'egypte',
-      intro: 'Prentjes uit het oude Egypte benoemen: de piramide, de farao, de kameel, de Nijlboot ...',
-      steps: [
-        'Het werkblad is al klaar: tik **Start**.',
-        'Eén voor één verschijnt een prentje. Je kind zegt hoe het heet.',
-        'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
-      ],
-      tip: 'Uit de doelen voor de derde kleuterklas: de Nijl, de piramides, de farao, de boer. Vertel er gerust iets bij: wie werd in een piramide begraven? Waarom varen er boten op de Nijl?'
-    },
-    'toen-en-nu': {
-      group: 'demir', tag: 'Vroeger en nu verbinden',
-      href: 'verbind.html?voorbeeld=toen-en-nu', color: 'var(--pur)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10M7 20h10"/><path d="M8 4c0 5 8 5.5 8 8s-8 3-8 8M16 4c0 5-8 5.5-8 8s8 3 8 8"/></svg>',
-      name: 'Toen en nu', example: 'toen-en-nu',
-      intro: 'Wat gebruikten mensen vroeger, en wat gebruiken we nu?',
-      steps: [
-        'Het werkblad is al klaar: tik **Start**.',
-        'Links staat iets van vroeger (toen), rechts iets van nu. Je kind bladert met de pijltjes tot de twee bij elkaar horen.',
-        'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
-      ],
-      tip: 'Praat erover: vroeger woonden mensen in een grot, nu in een huis. Vuur gaf licht, nu een lamp. Papyrus werd een boek, hiërogliefen werden letters. Een kameel of een auto om te reizen; jagen met een speer of naar de winkel.'
-    },
     wereldkaart: {
       group: 'demir', tag: 'Werelddelen, polen, rivieren',
       href: 'verbind.html?voorbeeld=wereldkaart', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3-3.2 14 0 17M12 3.5c3.2 3 3.2 14 0 17"/></svg>',
