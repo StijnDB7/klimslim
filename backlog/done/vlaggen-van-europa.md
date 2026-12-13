@@ -1,5 +1,5 @@
 ---
-title: Vlaggen van Europa (Aanwijzen op een kaart van Europa)
+title: Vlaggen van Europa (Verbinden, vlag met de naam van het land)
 type: feature
 status: done
 priority: normal
@@ -27,3 +27,7 @@ Left out for now: Luxembourg, Liechtenstein, Monaco, Andorra, San Marino, Malta,
 - 2026-12-13: built from the Notion card (v48). The Natural Earth files could not be downloaded in that session, so the outlines came from
   `wereldkaart.svg` (the same ne_110m data, projection undone). With ne_50m the borders would be finer: rerun `vlaggen.py` on it.
 - Idea: a first sheet "België en de buren" for the youngest; the map is small on a phone (zoom helps), a taller view for this sheet could help too.
+- 2026-12-13 (v49): changed on request: the map was too hard for young children. Now a Verbinden sheet, flag to the name of the country.
+  There is no fixed sheet: `flagSheet` in `verbind.html` draws a new one for every round with N flags (default 5) on the left and their
+  names in another order on the right, so the flags stay big. 38 countries (Luxembourg and Iceland added). The map, `vlaggen.json` and the
+  map code (`fDraw`) are gone; `vlaggen.py` now only draws the flags and the sample sheet for the help.

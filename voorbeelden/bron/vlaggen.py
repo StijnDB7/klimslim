@@ -1,18 +1,12 @@
-# Demir sheet "vlaggen" (Aanwijzen): a map of Europe; a flag shows at the top and the child taps its country on the map.
-# Map data: Natural Earth (naturalearthdata.com), public domain: ne_110m_admin_0_countries (or ne_50m, finer) as GeoJSON
-# (github.com/nvkelso/natural-earth-vector, folder geojson). The data is not kept here. Countries are found by ADM0_A3.
-# The first version was made from the 110m outlines already drawn in wereldkaart.svg (the same Natural Earth data).
+# Demir sheet "vlaggen" (Verbinden): flags to the names of their countries. The game draws its sheet itself, for every round
+# (flagSheet in verbind.html, with the Dutch names), so this script only draws the flags and a sample sheet for the help.
+# Flags are public symbols: drawn here by us as simple shapes (no downloaded images); the coats of arms are simplified.
 # Not part of the site (see .assetsignore). From the repo folder:
-#   python3 -I voorbeelden/bron/vlaggen.py <countries.geojson> voorbeelden/bron voorbeelden
-# writes bron/vlaggen.svg, voorbeelden/vlaggen.json (the countries to tap, 0..1 on the page, read by verbind.html)
-# and voorbeelden/vlaggen/<code>.svg (the flags, drawn here as simple shapes). Then render.js (see sheets.py):
-#   node voorbeelden/bron/render.js <playwright> voorbeelden/bron/vlaggen.svg voorbeelden/vlaggen.jpg
+#   python3 -I voorbeelden/bron/vlaggen.py voorbeelden/bron voorbeelden
+# writes voorbeelden/vlaggen/<code>.svg and bron/vlaggen.svg; then render.js (see sheets.py):
 #   node voorbeelden/bron/render.js <playwright> voorbeelden/bron/vlaggen.svg voorbeelden/vlaggen-klein.jpg 300
-# Left out on purpose: the very small countries (Luxembourg, Liechtenstein, Monaco, Andorra, San Marino, Malta, Vatican City),
-# Iceland (it would make the map much smaller), Kosovo, Turkey and Cyprus. They are drawn as land, not as targets.
-# Crimea is drawn as part of Ukraine (as the UN recognises it).
 import sys,json,math,os
-src,bron,site=sys.argv[1],sys.argv[2],sys.argv[3]
+bron,site=sys.argv[1],sys.argv[2]
 F='font-family="Andika, Fredoka, sans-serif"';O='#1d2b3a'
 
 # ---- the flags: viewBox 300x200 (Switzerland 200x200). Simple shapes, drawn by us ----
@@ -38,7 +32,8 @@ uk=('<rect width="300" height="200" fill="#012169"/><path d="M0 0L300 200M300 0L
     '<path d="M150 0V200M0 100H300" stroke="#c8102e" stroke-width="34"/>')
 checks=''.join(f'<rect x="{128+i*9}" y="{72+j*9}" width="9" height="9" fill="{"#ff0000" if (i+j)%2==0 else "#fff"}"/>' for i in range(5) for j in range(7))
 FLAGS={
- 'IRL':v('#169b62','#fff','#ff883e'),'GBR':uk,'FRA':v('#0055a4','#fff','#ef4135'),'BEL':v('#1d1d1b','#fdda24','#ef3340'),
+ 'IRL':v('#169b62','#fff','#ff883e'),'LUX':h('#ed2939','#fff','#00a1de'),
+ 'ISL':nordic('#02529c','#fff','#dc1e35'),'GBR':uk,'FRA':v('#0055a4','#fff','#ef4135'),'BEL':v('#1d1d1b','#fdda24','#ef3340'),
  'NLD':h('#ae1c28','#fff','#21468b'),'DEU':h('#1d1d1b','#dd0000','#ffce00'),'AUT':h('#c8102e','#fff','#c8102e'),'ITA':v('#009246','#fff','#ce2b37'),
  'DNK':nordic('#c8102e','#fff'),'NOR':nordic('#ba0c2f','#fff','#00205b'),'SWE':nordic('#006aa7','#fecc00'),'FIN':nordic('#fff','#002f6c'),
  'EST':h('#0072ce','#1d1d1b','#fff'),'LTU':h('#fdb913','#006a44','#c1272d'),'POL':h('#fff','#dc143c'),'HUN':h('#ce2939','#fff','#477050'),
@@ -73,7 +68,7 @@ FLAGS={
  'BLR':'<rect width="300" height="200" fill="#c8313e"/><rect y="133" width="300" height="67" fill="#4aa657"/><rect width="34" height="200" fill="#fff"/>'
        +''.join(f'<polygon points="17,{y-12} 29,{y} 17,{y+12} 5,{y}" fill="#c8313e"/>' for y in range(16,200,28)),
 }
-CODE={'IRL':'ie','GBR':'gb','PRT':'pt','ESP':'es','FRA':'fr','BEL':'be','NLD':'nl','DEU':'de','CHE':'ch','AUT':'at','ITA':'it','DNK':'dk','NOR':'no',
+CODE={'LUX':'lu','ISL':'is','IRL':'ie','GBR':'gb','PRT':'pt','ESP':'es','FRA':'fr','BEL':'be','NLD':'nl','DEU':'de','CHE':'ch','AUT':'at','ITA':'it','DNK':'dk','NOR':'no',
  'SWE':'se','FIN':'fi','EST':'ee','LVA':'lv','LTU':'lt','POL':'pl','CZE':'cz','SVK':'sk','HUN':'hu','SVN':'si','HRV':'hr','BIH':'ba','SRB':'rs',
  'MNE':'me','MKD':'mk','ALB':'al','GRC':'gr','BGR':'bg','ROU':'ro','MDA':'md','UKR':'ua','BLR':'by','RUS':'ru'}
 os.makedirs(site+'/vlaggen',exist_ok=True)
@@ -82,90 +77,15 @@ for a3,body in FLAGS.items():
     open(f'{site}/vlaggen/{CODE[a3]}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="200" viewBox="0 0 {w} 200">{body}'
         f'<rect x="1" y="1" width="{w-2}" height="198" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/></svg>')
 
-# ---- the map ----
-LON0,LON1,LAT0,LAT1=-11,41,71.6,34.3;C=math.cos(math.radians(50))
-W=1240;MX,MY=40,132;MW=W-2*MX;K=MW/((LON1-LON0)*C);MH=(LAT0-LAT1)*K;H=round(MY+MH+70)
-X=lambda lon:MX+(lon-LON0)*C*K
-Y=lambda lat:MY+(LAT0-lat)*K
-def polys(g):return g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']]
-land={}  # ADM0_A3 -> list of polygons (rings of page points)
-for f in json.load(open(src))['features']:
-    a3=f['properties'].get('ADM0_A3','') or ''
-    for poly in polys(f['geometry']):
-        lon=sum(x for x,_ in poly[0])/len(poly[0]);lat=sum(y for _,y in poly[0])/len(poly[0])
-        if a3 in ('','RUS') and 32.4<lon<36.8 and 44.2<lat<46.4:a3x='UKR'   # Crimea
-        else:a3x=a3
-        if max(x for x,_ in poly[0])<LON0-8 or min(x for x,_ in poly[0])>LON1+8 or max(y for _,y in poly[0])<LAT1-6 or min(y for _,y in poly[0])>LAT0+4:continue
-        land.setdefault(a3x,[]).append([[(X(x),Y(y)) for x,y in r] for r in poly])
-targets=[a for a in CODE if a in land]
-# neighbours (shared or close points) get different soft colours
-PAL=['#f6c28b','#a8d58b','#c3b5f4','#f7de7a','#8fd0c6','#f2b0c9']
-def near(a,b):
-    pa=[p for poly in land[a] for p in poly[0][::2]];pb=[p for poly in land[b] for p in poly[0][::2]]
-    ba=(min(x for x,_ in pa),min(y for _,y in pa),max(x for x,_ in pa),max(y for _,y in pa))
-    pb=[p for p in pb if ba[0]-12<p[0]<ba[2]+12 and ba[1]-12<p[1]<ba[3]+12]
-    return any(abs(x-u)+abs(y-w)<12 for x,y in pa for u,w in pb)
-col={}
-for a in sorted(targets,key=lambda a:-sum(len(p[0]) for p in land[a])):
-    used={col[b] for b in col if near(a,b)}
-    col[a]=next(c for c in PAL if c not in used)
-ring=lambda r:'M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in r)+'Z'
-o=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',f'<rect width="{W}" height="{H}" fill="#fffdf8"/>',
-   f'<text x="{W/2}" y="76" text-anchor="middle" {F} font-size="56" font-weight="bold" fill="{O}">Vlaggen van Europa</text>',
-   f'<text x="{W/2}" y="114" text-anchor="middle" {F} font-size="28" fill="#5a6b7d">Waar hoort deze vlag?</text>',
-   f'<defs><clipPath id="map"><rect x="{MX}" y="{MY}" width="{MW}" height="{MH:.0f}" rx="30"/></clipPath></defs>',
-   f'<g clip-path="url(#map)"><rect x="{MX}" y="{MY}" width="{MW}" height="{MH:.0f}" fill="#bfe3f8"/>']
-for a,ps in land.items():
-    if a in targets:continue
-    for p in ps:o.append(f'<path d="{"".join(ring(r) for r in p)}" fill="#e6e0d2" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>')
-for a in targets:
-    for p in land[a]:o.append(f'<path d="{"".join(ring(r) for r in p)}" fill="{col[a]}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>')
-for p in land.get('BEL',[]):o.append(f'<path d="{ring(p[0])}" fill="none" stroke="{O}" stroke-width="3" stroke-linejoin="round"/>')  # België, easy to find
-o.append('</g>')
-o.append(f'<rect x="{MX}" y="{MY}" width="{MW}" height="{MH:.0f}" rx="30" fill="none" stroke="{O}" stroke-width="6"/>')
-o.append(f'<g transform="translate(90 {H-30}) scale(2.4)">'
-  '<ellipse cx="-10" cy="-10" rx="7.5" ry="6" fill="#a8432b"/><circle cx="-2.4" cy="-9.4" r="1.8" fill="#8a3420"/><ellipse cx="2.4" cy="-10.4" rx="4.6" ry="3.8" fill="#a8432b"/>'
-  '<g stroke="#5a2416" stroke-width="1.5" stroke-linecap="round"><line x1="-2" y1="-8" x2="-6" y2="0"/><line x1="2" y1="-8" x2="1" y2="0"/><line x1="5" y1="-8" x2="8" y2="0"/></g>'
-  '<g fill="none" stroke="#5a2416" stroke-width="1.2" stroke-linecap="round"><path d="M9,-20 Q7,-26 3,-28"/><path d="M12,-20 Q14,-27 18,-28"/></g>'
-  '<circle cx="11" cy="-15" r="6.4" fill="#b84d31"/><circle cx="13" cy="-16.6" r="2.5" fill="#fff"/><circle cx="13.7" cy="-16.4" r="1.4" fill="#1d2b3a"/>'
-  '<path d="M13.4,-12.6 Q15.4,-11.2 16.8,-13" fill="none" stroke="#1d2b3a" stroke-width="1" stroke-linecap="round"/></g>')
-o.append(f'<text x="{W/2}" y="{H-22}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">KlimSlim · Demir · kaart: Natural Earth (vrij te gebruiken)</text></svg>')
+# ---- a sample sheet for the help (voorbeelden/vlaggen-klein.jpg). The game draws its own sheet for every round (flagSheet in verbind.html)
+NAMES={'BEL':'België','FRA':'Frankrijk','DEU':'Duitsland','NLD':'Nederland','ITA':'Italië'}
+W,RH,TOP=1000,172,24;H=TOP+5*RH+20
+o=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="#fffdf8"/>']
+for i,(a3,nm) in enumerate(zip(['BEL','FRA','DEU','NLD','ITA'],['Duitsland','Italië','België','Frankrijk','Nederland'])):
+    y=TOP+i*RH
+    for x in (40,580):o.append(f'<rect x="{x}" y="{y}" width="380" height="148" rx="22" fill="#fff" stroke="{O}" stroke-width="4"/>')
+    o.append(f'<svg x="{40+80}" y="{y+16}" width="220" height="116" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet">{FLAGS[a3]}</svg>')
+    o.append(f'<text x="{580+190}" y="{y+92}" text-anchor="middle" {F} font-size="50" font-weight="bold" fill="{O}">{nm}</text>')
+o.append('</svg>')
 open(bron+'/vlaggen.svg','w').write('\n'.join(o))
-
-# ---- the targets: each country's outer rings, cut to the map, simplified, as 0..1 on the page ----
-def clip(r):  # Sutherland-Hodgman against the map rectangle
-    for edge in range(4):
-        out=[]
-        def ins(p):return [p[0]>=MX,p[0]<=MX+MW,p[1]>=MY,p[1]<=MY+MH][edge]
-        def cut(p,q):
-            if edge<2:x=MX if edge==0 else MX+MW;t=(x-p[0])/(q[0]-p[0]);return (x,p[1]+t*(q[1]-p[1]))
-            y=MY if edge==2 else MY+MH;t=(y-p[1])/(q[1]-p[1]);return (p[0]+t*(q[0]-p[0]),y)
-        for i in range(len(r)):
-            p,q=r[i-1],r[i]
-            if ins(q):
-                if not ins(p):out.append(cut(p,q))
-                out.append(q)
-            elif ins(p):out.append(cut(p,q))
-        r=out
-        if not r:break
-    return r
-def dp(pts,eps):
-    if len(pts)<3:return pts
-    a,b=pts[0],pts[-1];dx,dy=b[0]-a[0],b[1]-a[1];L=math.hypot(dx,dy) or 1
-    d=[abs(dy*(p[0]-a[0])-dx*(p[1]-a[1]))/L for p in pts[1:-1]];i=max(range(len(d)),key=d.__getitem__) if d else 0
-    if d and d[i]>eps:return dp(pts[:i+2],eps)[:-1]+dp(pts[i+1:],eps)
-    return [a,b]
-area=lambda r:abs(sum(r[i-1][0]*r[i][1]-r[i][0]*r[i-1][1] for i in range(len(r))))/2
-S=[]
-for a in targets:
-    rings=[]
-    for p in land[a]:
-        r=clip(p[0])
-        if len(r)<3 or area(r)<150:continue   # tiny islands: drawn, not a target
-        k=max(range(len(r)),key=lambda i:math.hypot(r[i][0]-r[0][0],r[i][1]-r[0][1]))   # a closed ring: simplify the two halves
-        r=dp(r[:k+1],1.6)[:-1]+dp(r[k:]+[r[0]],1.6)[:-1]
-        if len(r)>=3:rings.append((area(r),[v for x,y in r for v in (round(x/W,4),round(y/H,4))]))
-    rings.sort(key=lambda t:-t[0])
-    S.append({'c':CODE[a],'r':[t[1] for t in rings]})
-json.dump({'w':W,'h':H,'s':S},open(site+'/vlaggen.json','w'),separators=(',',':'))
-print(len(S),'countries,',sum(len(v) for s in S for v in s['r'])//2,'points; page',W,'x',H)
+print(len(FLAGS),'flags')

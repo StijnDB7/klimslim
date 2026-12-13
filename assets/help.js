@@ -152,17 +152,17 @@ window.Help = (() => {
       tip: 'Elk werelddeel heeft zijn eigen kleur. België is heel klein: zoek samen het rode rondje. Waar is het koud (de polen), waar is het warm? Heb je thuis een wereldbol? Zoek er dezelfde dingen op.'
     },
     vlaggen: {
-      group: 'demir', tag: 'Welk land hoort bij deze vlag?',
+      group: 'demir', tag: 'Welke vlag hoort bij welk land?',
       href: 'verbind.html?voorbeeld=vlaggen', color: 'var(--no)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg>',
       name: 'Vlaggen van Europa', example: 'vlaggen',
-      intro: 'Een kaart van Europa. Bovenaan komt een vlag; je kind zoekt het land op de kaart. Lezen hoeft niet.',
+      intro: 'De vlaggen van 38 landen van Europa. Links staan de vlaggen, rechts de namen van de landen.',
       steps: [
         'Het werkblad is al klaar: het spel begint meteen.',
-        'Bovenaan staat een vlag. Je kind tikt op het land waar die vlag bij hoort. Alleen de landen van deze ronde zijn helder.',
-        'Juist: het land krijgt zijn vlag en Demir de mier legt een steen op haar piramide. Fout: het land schudt even, probeer nog eens. Weet je kind het echt niet, tik dan **Toon**.',
+        'Lees de namen samen. Je kind tikt op een vlag en dan op de naam van het land.',
+        'KlimSlim zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Weet je kind het echt niet, tik dan **Toon**.',
         'Een ronde is 5 vlaggen (kies onder de piramide 5, 8, 10 of 15). **Nog eens!** geeft andere vlaggen, tot ze allemaal aan de beurt waren.'
       ],
-      tip: 'Begin bij België (met de donkere rand) en de buren: Nederland, Frankrijk, Duitsland. Welke kleuren zie je? Ken je de vlag van een land waar je op vakantie was? Kleine landen zijn klein op de kaart: zoom in met twee vingers of met +.'
+      tip: 'Begin bij België en de buren: Nederland, Frankrijk, Duitsland, Luxemburg. Welke kleuren zie je? Ken je de vlag van een land waar je op vakantie was? Sommige vlaggen lijken op elkaar (Nederland en Luxemburg, Ierland en Italië): kijk goed naar de kleuren.'
     }
   };
 

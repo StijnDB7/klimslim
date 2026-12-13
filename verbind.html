@@ -163,6 +163,7 @@
 /* a ready-made sheet (?voorbeeld=, the examples and the Demir sheets): the same games, a cleaner look. It opens straight into play,
    without the editor's marks (no box outlines, groups, numbers or Aanpassen); the sheet sits in a wooden frame like the flash card */
 .ready #hEd{display:none}
+.gen #edit{display:none} /* Vlaggen: a new sheet every round, nothing to look at or change */
 .ready .hView{background:var(--card);border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:18px}
 /* Verbinden with lines and Aanwijzen: a round is N right answers (Stappen tot de finish), when the sheet has more */
 #nRow{display:none;align-items:center;justify-content:center;gap:8px;font:500 15px var(--ui);color:var(--muted)}
@@ -276,8 +277,9 @@ const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
 /* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
 const DEMIR=['wereldkaart','wanneer','tijdlijn','vlaggen'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const GEN=DEMIR==='vlaggen'; // its sheet is drawn here for every round (flagSheet)
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
-if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
+if(DEMIR)app.classList.add('demir');if(GEN)app.classList.add('gen'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 let ready=false; // a ready-made sheet (loadExample): straight into play, drawn without the editor's marks. Own photos and shared links: false
 function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen'}
@@ -675,6 +677,7 @@ function startGame(){
   round++;
   score={right:0,wrong:0,skip:0,t0:Date.now()};
   if(hidey())return startHide();
+  if(lines()&&GEN)return flagSheet().then(()=>startLines(true),()=>{$('pTip').textContent='Het blad kon niet getekend worden. Ben je online?'});
   if(lines())return startLines();
   if(kind==='name'){
     if(shared&&!shapes.some(x=>!x.known))shapes.forEach(x=>x.known=false);
@@ -892,13 +895,12 @@ function hGo(jump){
 function hFit(){const r=hCv.getBoundingClientRect();if(!r.width)return;const k=Math.min(3,devicePixelRatio||1);hCv.width=Math.round(r.width*k);hCv.height=Math.round(r.height*k);hView=hTarget();hDraw()}
 new ResizeObserver(()=>{if(onPhoto()&&app.classList.contains('play'))hFit()}).observe(hCv);
 const hXY=(u,v)=>[(u*hImg.naturalWidth-hView.cx)*hView.z+hCv.width/2,(v*hImg.naturalHeight-hView.cy)*hView.z+hCv.height/2];
-const hPath=s=>{const p=new Path2D();for(const r of s.more?[s.pts,...s.more]:[s.pts]){r.forEach(([x,y],i)=>{const [X,Y]=hXY(x,y);i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath()}return p}; // more: extra rings (a country's islands)
+const hPath=s=>{const p=new Path2D();s.pts.forEach(([x,y],i)=>{const [X,Y]=hXY(x,y);i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();return p};
 function hDraw(){
   const W=hCv.width,H=hCv.height,k=W/Math.max(1,hCv.getBoundingClientRect().width);hx.clearRect(0,0,W,H);hx.lineJoin='round';
   if(!hPhotos[hp]||!hView||!hImg.naturalWidth)return;
   const [ix,iy]=hXY(0,0);hx.imageSmoothingQuality='high';hx.drawImage(hImg,ix,iy,hImg.naturalWidth*hView.z,hImg.naturalHeight*hView.z);
   if(lines())return lDraw(k);
-  if(kind==='point'&&hHere().some(s=>s.clue))return fDraw(k);
   for(const s of hHere()){
     const p=hPath(s),cur=s===hCur&&!hWhole;
     if(s.out){if(ready){hx.fillStyle=DIM;hx.fill(rRect(s,k).p)}continue} // not in this round: as it is, dimmed on a ready-made sheet
@@ -1054,43 +1056,14 @@ async function hideAnswer(ok){
    The covers must not give the answer away (a long word makes a long box): each one is a patch in the colour around
    the box, with the same round marker on it. A wrong tap shakes the marker and counts once as Fout; Toon shows the
    right box to the parent and the child, and that clue comes back later. */
-const P_TIP='Waar hoort dit? Tik op het juiste vakje.',F_TIP='Welk land is dit? Tik erop op de kaart.',clueImg=$('clueImg'),M_R=17,M_HIT=24; // marker radius and tap radius, CSS px
-/* a ready-made map where the targets are the shapes themselves (the flags: countries), with a clue of their own and no covers.
-   The map stays visible; what is not in this round is veiled. Found: the country shows its flag. Toon: it lights up for a moment. */
-function fFlag(s){if(!s.flag){s.flag=new Image();s.flag.onload=()=>hDraw();s.flag.src=s.clue}return s.flag.complete&&s.flag.naturalWidth?s.flag:null}
-function fDraw(k){
-  const [ix,iy]=hXY(0,0),iw=hImg.naturalWidth*hView.z,ih=hImg.naturalHeight*hView.z,on=hHere().filter(s=>!s.out);
-  if(on.length<hHere().length){ // veil all, then the countries of this round bright again
-    hx.fillStyle=DIM;hx.fillRect(ix,iy,iw,ih);
-    for(const s of on){hx.save();hx.clip(hPath(s));hx.drawImage(hImg,ix,iy,iw,ih);hx.restore()}
-  }
-  for(const s of on){
-    const a=1-s.fade;if(!(a>0)&&!s.bad)continue;
-    hx.save();hx.translate((s.shk||0)*k,0);const p=hPath(s);
-    if(s.bad){hx.fillStyle=rgba(COL.bad,.45);hx.fill(p)}
-    else if(s.done){const f=fFlag(s),b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1);
-      hx.globalAlpha=a;hx.clip(p);
-      if(f){const z=Math.max((x1-x0)/f.naturalWidth,(y1-y0)/f.naturalHeight),w=f.naturalWidth*z,h=f.naturalHeight*z;hx.drawImage(f,(x0+x1-w)/2,(y0+y1-h)/2,w,h)} // the flag covers the country
-      else{hx.fillStyle=rgba(COL.ok,.5);hx.fill(p)}}
-    else{hx.globalAlpha=a;hx.fillStyle='rgba(255,216,77,.75)';hx.fill(p);hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke(p)} // Toon
-    hx.restore();
-  }
-}
-function fPick(list,x,y,k){
-  const area=s=>{const b=box(s);return (b.x1-b.x0)*(b.y1-b.y0)};
-  const t=list.filter(s=>hx.isPointInPath(hPath(s),x,y)).sort((a,b)=>area(a)-area(b))[0];if(t)return t;
-  let best=30*k,near=null;
-  for(const s of list)for(const r of s.more?[s.pts,...s.more]:[s.pts])for(let i=0;i<r.length;i++){
-    const d=segDist([x,y],hXY(...r[i]),hXY(...r[(i+1)%r.length]));if(d<best){best=d;near=s}}
-  return near;
-}
+const P_TIP='Waar hoort dit? Tik op het juiste vakje.',clueImg=$('clueImg'),M_R=17,M_HIT=24; // marker radius and tap radius, CSS px
 function pNext(){
   const left=hHere().filter(x=>!x.done).sort((a,b)=>a.later-b.later||(a.rnd??0)-(b.rnd??0));
   hCur=left[0]||null;hWhole=false;
   setBtns(false);hDraw();
   if(!hCur)return;
-  if(!hCur.src)hCur.src=hCur.clue||crop(hCur); // clue: a picture of its own (a flag), else the box's own content
-  clueImg.classList.remove('go');clueImg.src=hCur.src;$('clueTip').textContent=hCur.clue?F_TIP:P_TIP;
+  if(!hCur.src)hCur.src=crop(hCur);
+  clueImg.classList.remove('go');clueImg.src=hCur.src;$('clueTip').textContent=P_TIP;
 }
 /* the colour around a box (the median of a ring just outside it), so its cover blends in instead of showing its shape */
 function bgOf(s){
@@ -1134,7 +1107,6 @@ function pPrint(s){
 }
 function twins(a,b){
   if(!a||!b||a===b)return a===b;
-  if(a.clue||b.clue)return false; // a clue of its own (a flag) has no twin
   const p=pPrint(a),q=pPrint(b);if(!p.grey.length||!q.grey.length)return false;
   if(Math.abs(p.ar-q.ar)/Math.max(p.ar,q.ar)>.08)return false;
   let sum=0;for(let i=0;i<p.grey.length;i++)sum+=Math.abs(p.grey[i]-q.grey[i]);
@@ -1150,8 +1122,7 @@ function pTap(x,y,k){
   const left=hHere().filter(s=>!s.done);
   // the marker first (the nearest one), then the box itself (the smallest one)
   let t=null,best=Infinity;
-  if(hCur.clue)t=fPick(left,x,y,k); // a map without covers: the country under the finger, else the nearest one of this round
-  else for(const s of left){const [X,Y]=pMark(s,k),d=Math.hypot(x-X,y-Y);if(d<=M_HIT*k&&d<best){best=d;t=s}}
+  for(const s of left){const [X,Y]=pMark(s,k),d=Math.hypot(x-X,y-Y);if(d<=M_HIT*k&&d<best){best=d;t=s}}
   if(!t){const area=s=>{const b=box(s);return (b.x1-b.x0)*(b.y1-b.y0)};t=left.filter(s=>hx.isPointInPath(hPath(s),x,y)).sort((a,b)=>area(a)-area(b))[0]||null}
   if(!t)return;
   if(t===hCur||twins(t,hCur))return pRight(t);
@@ -1190,10 +1161,10 @@ $('pShow').addEventListener('click',async()=>{
    The round ends when every line is found, photo by photo. */
 const L_TIP='Tik op iets en dan op wat erbij hoort.';
 const lOf=s=>links.filter(l=>l.on&&(l.a===s||l.b===s)),lIn=s=>lOf(s).length>0,lFull=s=>{const m=lOf(s);return m.length>0&&m.every(l=>l.found)};
-function startLines(){
+function startLines(drawn){
   if(!links.length)return toSetup();
   links.forEach(l=>{l.found=false;l.miss=false;l.flash=false;l.t=1;l.on=false});shapes.forEach(x=>{x.done=false;x.shk=0;x.bad=false});
-  const rl=pickRound(links);rl.forEach(l=>l.on=true); // on: in this round. A thing is in play when one of its lines is
+  const rl=drawn?links.slice():pickRound(links);rl.forEach(l=>l.on=true); // on: in this round, a thing is in play when one of its lines is. drawn: the sheet was drawn for this round (flagSheet), every line is in it
   hPhotos=photos.filter(ph=>rl.some(l=>l.a.p===ph));hp=0;hPend=null;lSel=null;hBusy=false;
   app.classList.remove('setup','won');app.classList.add('play');
   hill.setSteps(rl.length);hill.reset();setBtns(false);showHide();
@@ -1446,24 +1417,56 @@ const EXAMPLES={
   // Aanwijzen: the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
   tijdlijn:{k:'point',s:[[1,.039,.118,.149,.166],[1,.194,.118,.149,.166],[1,.194,.627,.149,.166],[1,.348,.118,.149,.166],[1,.348,.627,.149,.166],
     [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]]},
-  // Aanwijzen on a map of Europe: a flag is the clue, the child taps the country (voorbeelden/bron/vlaggen.py). No covers: the targets are the countries
-  vlaggen:{k:'point',json:'voorbeelden/vlaggen.json'}};
+  // Verbinden: flags to their country's name. No fixed sheet: each round draws its own (flagSheet below), N flags of the 38
+  vlaggen:{k:'connect',gen:1}};
+/* Vlaggen van Europa: a Verbinden sheet drawn on this phone for every round, so the flags stay big: N flags on the left (the next ones of
+   the cycle, pickRound), their names on the right in another order. The flags are our own drawings (voorbeelden/vlaggen/<code>.svg,
+   made by voorbeelden/bron/vlaggen.py). */
+const LANDEN={be:'België',nl:'Nederland',lu:'Luxemburg',fr:'Frankrijk',de:'Duitsland',gb:'Verenigd Koninkrijk',ie:'Ierland',is:'IJsland',
+  pt:'Portugal',es:'Spanje',it:'Italië',ch:'Zwitserland',at:'Oostenrijk',dk:'Denemarken',no:'Noorwegen',se:'Zweden',fi:'Finland',
+  ee:'Estland',lv:'Letland',lt:'Litouwen',pl:'Polen',cz:'Tsjechië',sk:'Slowakije',hu:'Hongarije',si:'Slovenië',hr:'Kroatië',
+  ba:'Bosnië en Herzegovina',rs:'Servië',me:'Montenegro',mk:'Noord-Macedonië',al:'Albanië',gr:'Griekenland',bg:'Bulgarije',
+  ro:'Roemenië',md:'Moldavië',ua:'Oekraïne',by:'Wit-Rusland',ru:'Rusland'};
+const flagImg={};
+const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
+async function flagSheet(){
+  const pick=pickRound(Object.keys(LANDEN)),n=pick.length,W=1000,RH=172,TOP=24,H=TOP+n*RH+20;
+  await Promise.all(pick.map(async c=>{flagImg[c]=flagImg[c]||await loadImg('voorbeelden/vlaggen/'+c+'.svg')}));
+  try{await document.fonts.load('700 48px Andika')}catch(e){}
+  const cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const g=cv2.getContext('2d');
+  g.fillStyle='#fffdf8';g.fillRect(0,0,W,H);
+  const BX=[40,580],BW=380,BH=148,names=mixed(pick),sh=[],box=(x,y)=>{g.beginPath();g.roundRect?g.roundRect(x,y,BW,BH,22):g.rect(x,y,BW,BH);g.fillStyle='#fff';g.fill();g.lineWidth=4;g.strokeStyle='#1d2b3a';g.stroke()};
+  pick.forEach((c,i)=>{ // a flag on the left
+    const y=TOP+i*RH;box(BX[0],y);const f=flagImg[c],k=Math.min(220/f.naturalWidth,116/f.naturalHeight),w=f.naturalWidth*k,h=f.naturalHeight*k;
+    g.drawImage(f,BX[0]+(BW-w)/2,y+(BH-h)/2,w,h);sh.push({c,x:BX[0],y,side:0});
+  });
+  names.forEach((c,i)=>{ // a name on the right, made smaller until it fits
+    const y=TOP+i*RH;box(BX[1],y);let fs=50;g.font=`700 ${fs}px Andika, sans-serif`;
+    while(fs>24&&g.measureText(LANDEN[c]).width>BW-36){fs-=2;g.font=`700 ${fs}px Andika, sans-serif`}
+    g.fillStyle='#1d2b3a';g.textAlign='center';g.textBaseline='middle';
+    const words=fs<=30&&LANDEN[c].includes(' ')?LANDEN[c].split(/ (?=[^ ]+$)/):[LANDEN[c]]; // a long name on two lines
+    if(words.length>1){fs=40;g.font=`700 ${fs}px Andika, sans-serif`;while(fs>24&&Math.max(...words.map(t=>g.measureText(t).width))>BW-36){fs-=2;g.font=`700 ${fs}px Andika, sans-serif`}}
+    words.forEach((t,j)=>g.fillText(t,BX[1]+BW/2,y+BH/2+(j-(words.length-1)/2)*fs*1.1));
+    sh.push({c,x:BX[1],y,side:1});
+  });
+  const ph={url:cv2.toDataURL('image/png'),img:null,guess:[]};ph.img=await loadImg(ph.url);
+  photos=[ph];pi=0;
+  shapes=sh.map(o=>{const r={x:o.x/W,y:o.y/H,w:BW/W,h:BH/H,kind:o.side?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r,c:o.c,side:o.side}});
+  links=shapes.filter(s=>!s.side).map(a=>({a,b:shapes.find(s=>s.side&&s.c===a.c)}));
+  savedSig=sig();show(0);
+}
 async function loadExample(id){
   const ex=EXAMPLES[id];
   app.classList.add('loading');
   try{
+    if(ex.gen){side=null;lmode=true;app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(ex.k);startGame();return} // drawn per round (flagSheet)
     const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
-    if(ex.json){ // a sheet whose targets are shapes with a clue of their own (vlaggen.json: per country its rings, 0..1 on the page)
-      const d=await (await fetch(ex.json)).json(),ok=v=>Number.isFinite(v)&&v>=0&&v<=1,ring=a=>{const r=[];for(let i=0;i+1<a.length;i+=2)r.push([a[i],a[i+1]]);return r};
-      shapes=d.s.filter(c=>/^[a-z]{2}$/.test(c.c)&&Array.isArray(c.r)&&c.r.length&&c.r.every(a=>Array.isArray(a)&&a.length>=6&&a.every(ok)))
-        .map(c=>({g:1,pts:ring(c.r[0]),more:c.r.length>1?c.r.slice(1).map(ring):null,done:false,p:ph,clue:ex.json.replace(/\.json$/,'/')+c.c+'.svg'}));
-      if(!shapes.length)throw 0;
-    }else shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});
+    shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});
     side=null;lmode=true;links=(ex.l||[]).map(([i,j])=>({a:shapes[i],b:shapes[j]}));
     savedSig=sig(); // an untouched example is not work to lose
-    const m=new URLSearchParams(location.search).get('m'),k=!ex.json&&(ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide')?m:ex.k; // the same boxes play both ways
+    const m=new URLSearchParams(location.search).get('m'),k=ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide'?m:ex.k; // the same boxes play both ways
     app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(k);show(0);startGame(); // straight into play: "Bekijk het blad" shows the marked sheet
   }catch(e){
     app.classList.remove('loading');$('emptyMsg').textContent='Het voorbeeld kon niet geladen worden. Ben je online?';
