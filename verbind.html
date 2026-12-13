@@ -164,6 +164,10 @@
    without the editor's marks (no box outlines, groups, numbers or Aanpassen); the sheet sits in a wooden frame like the flash card */
 .ready #hEd{display:none}
 .ready .hView{background:var(--card);border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:18px}
+/* Verbinden with lines and Aanwijzen: a round is N right answers (Stappen tot de finish), when the sheet has more */
+#nRow{display:none;align-items:center;justify-content:center;gap:8px;font:500 15px var(--ui);color:var(--muted)}
+.play.lines #nRow.any,.play.point #nRow.any{display:flex}
+#nSel{min-height:44px;border-radius:999px;border:0;padding:0 14px;background:var(--card);color:var(--ink);font:600 16px var(--ui);box-shadow:0 3px 0 rgba(0,0,0,.08);cursor:pointer}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
@@ -237,6 +241,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
       </div>
     </div>
     <div id="hill"></div>
+    <label id="nRow" for="nSel">Stappen tot de finish <select id="nSel"><option>5</option><option>8</option><option>10</option><option>15</option></select></label>
     <div class="btns">
       <button class="big" id="yes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg>Juist</button>
       <button class="big no" id="no" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Fout</button>
@@ -639,6 +644,33 @@ let score={right:0,wrong:0,skip:0,t0:0},keep=0; // keep: old Verbinden, the grou
 let moves=0,chain=Promise.resolve(),round=0;
 function move(fn){const r=round;moves++;const p=chain.then(()=>r===round?fn():null).catch(()=>{}).then(()=>{moves--});chain=p;return p}
 const pause=ms=>new Promise(r=>setTimeout(r,still()?0:ms));
+/* Rounds of N (Verbinden with lines and Aanwijzen, the games that check themselves): a round is N right answers, N = "Stappen tot de finish",
+   kept per device (localStorage['klimslim-verbind'], not per sheet). A sheet with more answers plays N of them at random,
+   from the ones not played yet in this cycle; "Nog eens!" goes on with the rest, and when all were played a new cycle starts.
+   played: the answers (links or boxes) of this cycle, only in memory. N at least the number of answers: one round with everything, as before. */
+const N_OK=[5,8,10,15];
+const nNorm=o=>({steps:o&&N_OK.includes(o.steps)?o.steps:5});
+let nSteps=5;try{nSteps=nNorm(JSON.parse(localStorage.getItem('klimslim-verbind'))).steps}catch(e){}
+let played=new Set(),pickNew=[],roundInfo=null;
+function pickRound(items){
+  for(const x of played)if(!items.includes(x))played.delete(x);
+  $('nSel').value=String(nSteps);$('nRow').classList.toggle('any',items.length>N_OK[0]);
+  pickNew=[];roundInfo=null;
+  if(items.length<=nSteps)return items.slice();
+  let pick=shuffle(items.filter(x=>!played.has(x))).slice(0,nSteps);
+  if(pick.length<nSteps){ // the cycle is done: a new one, filled up with others than the ones left over
+    played.clear();pickNew=shuffle(items.filter(x=>!pick.includes(x))).slice(0,nSteps-pick.length);pick=pick.concat(pickNew);
+  }else pickNew=pick;
+  pickNew.forEach(x=>played.add(x));roundInfo=`${pick.length} van ${items.length}`;
+  return pick;
+}
+/* a new N starts a new round at once; this round's answers go back into the cycle */
+$('nSel').addEventListener('change',()=>{
+  const v=nNorm({steps:+$('nSel').value}).steps;nSteps=v;
+  try{localStorage.setItem('klimslim-verbind',JSON.stringify({steps:v}))}catch(e){}
+  pickNew.forEach(x=>played.delete(x));pickNew=[];
+  if(app.classList.contains('play')&&(lines()||kind==='point'))startGame();
+});
 function startGame(){
   round++;
   score={right:0,wrong:0,skip:0,t0:Date.now()};
@@ -754,6 +786,7 @@ async function finish(){
 function logPlay(){
   if(!window.Saves||!score.t0)return;
   const p={game:saveId||'verbind',name:saveName,kind,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:score.skip};score.t0=0;
+  if(roundInfo&&(lines()||kind==='point'))p.info=roundInfo; // "5 van 12": a round of N out of a bigger sheet
   Saves.addPlay(p).then(id=>{if(!saveId)unsaved.push(id)}).catch(()=>{});
 }
 addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connect'&&!lmode){G1.go(G1.idx(),'auto');G2.go(G2.idx(),'auto');nav()}});
@@ -795,9 +828,13 @@ const box=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x
 function startHide(){
   if(!shapes.length)return toSetup();
   hPhotos=photos.filter(ph=>shapes.some(x=>x.p===ph));hp=0;hPend=null;
-  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0;x.rnd=Math.random();x.miss=false;x.shk=0;x.bad=false}); // rnd: a new random order each round
+  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0;x.rnd=Math.random();x.miss=false;x.shk=0;x.bad=false;x.out=false}); // rnd: a new random order each round
+  if(kind==='point'){ // Aanwijzen: only this round's boxes are covered; the others (out) count as done and stay as they are
+    const pick=new Set(pickRound(shapes));for(const x of shapes)if(!pick.has(x)){x.out=x.done=x.open=true;x.fade=0}
+  }
+  hPhotos=photos.filter(ph=>shapes.some(x=>x.p===ph&&!x.out));
   app.classList.remove('setup','won');app.classList.add('play');
-  hill.setSteps(shapes.length);hill.reset();setBtns(false);showHide();
+  hill.setSteps(shapes.filter(x=>!x.out).length);hill.reset();setBtns(false);showHide();
 }
 function showHide(){
   const z=$('hZoom');if(lines())document.querySelector('.hBar').appendChild(z);else document.querySelector('.hView').appendChild(z);
@@ -806,7 +843,7 @@ function showHide(){
   if(hImg.complete&&hImg.naturalWidth)requestAnimationFrame(go);else hImg.onload=go;
   hLeft();
 }
-function hLeft(){const n=lines()?links.filter(l=>!l.found).length:shapes.filter(x=>!x.done).length;$('hideLeft').textContent=hPhotos.length>1?`foto ${hp+1} van ${hPhotos.length} · nog ${n}`:`nog ${n}`}
+function hLeft(){const n=lines()?links.filter(l=>l.on&&!l.found).length:shapes.filter(x=>!x.done).length;$('hideLeft').textContent=hPhotos.length>1?`foto ${hp+1} van ${hPhotos.length} · nog ${n}`:`nog ${n}`}
 /* the part to look at next on this photo: not done, in random order (so the place gives nothing away), the ones that were wrong come last */
 function hNext(jump){
   if(kind==='point')return pNext();
@@ -863,6 +900,7 @@ function hDraw(){
   if(lines())return lDraw(k);
   for(const s of hHere()){
     const p=hPath(s),cur=s===hCur&&!hWhole;
+    if(s.out){if(ready){hx.fillStyle=DIM;hx.fill(rRect(s,k).p)}continue} // not in this round: as it is, dimmed on a ready-made sheet
     if(s.fade>0&&kind==='point')pCover(s,p,k);
     else if(s.fade>0&&ready)rCover(s,cur,k);
     else if(s.fade>0){
@@ -907,7 +945,7 @@ function rCover(s,cur,k){
     hx.fillStyle='#fff';hx.font=`700 ${fs}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';hx.fillText('?',(x0+x1)/2,(y0+y1)/2+fs*.04)}
   hx.globalAlpha=1;
 }
-const PUR='#8b5cf6'; // --pur
+const PUR='#8b5cf6',DIM='rgba(255,255,255,.62)'; // --pur; DIM veils what is not in this round
 const hCross=s=>{const b=box(s),[,y0]=hXY(b.x0,b.y0),[x1]=hXY(b.x1,b.y1),m=17*hCv.width/Math.max(1,hCv.getBoundingClientRect().width);
   return [Math.min(hCv.width-m,Math.max(m,x1)),Math.min(hCv.height-m,Math.max(m,y0))]};
 function hTween(s,to,ms){
@@ -963,7 +1001,7 @@ $('hEd').addEventListener('click',()=>{
   if(hEdit){hEditOff();if(!hCur||hCur.done||!shapes.includes(hCur))hNext();else if(kind==='point'){$('clueTip').textContent=P_TIP;hDraw()}else{$('pTip').textContent=H_TIP;setBtns(true);hDraw()}return}
   hEdit=true;hSel=null;setBtns(false);$('hEd').classList.add('on');$('hEd').setAttribute('aria-pressed','true');app.classList.add('hedit');$('pTip').textContent=H_EDIT;hDraw();
 });
-function hChanged(){hill.setSteps(shapes.length);hLeft();quietSave()}
+function hChanged(){hill.setSteps(shapes.filter(x=>!x.out).length);hLeft();quietSave()}
 function hAdd(s){shapes.push(s);hSel=null;hChanged();hDraw()}
 function hRemove(s){
   shapes.splice(shapes.indexOf(s),1);hSel=null;if(hCur===s)hCur=null;hChanged();
@@ -1119,23 +1157,25 @@ $('pShow').addEventListener('click',async()=>{
    A thing turns green with a check when all its lines are found; until then it can be tapped again (one time for two things).
    The round ends when every line is found, photo by photo. */
 const L_TIP='Tik op iets en dan op wat erbij hoort.';
-const lOf=s=>links.filter(l=>l.a===s||l.b===s),lFull=s=>{const m=lOf(s);return m.length>0&&m.every(l=>l.found)};
+const lOf=s=>links.filter(l=>l.on&&(l.a===s||l.b===s)),lIn=s=>lOf(s).length>0,lFull=s=>{const m=lOf(s);return m.length>0&&m.every(l=>l.found)};
 function startLines(){
   if(!links.length)return toSetup();
-  hPhotos=photos.filter(ph=>links.some(l=>l.a.p===ph));hp=0;hPend=null;lSel=null;hBusy=false;
-  links.forEach(l=>{l.found=false;l.miss=false;l.flash=false;l.t=1});shapes.forEach(x=>{x.done=false;x.shk=0;x.bad=false});
+  links.forEach(l=>{l.found=false;l.miss=false;l.flash=false;l.t=1;l.on=false});shapes.forEach(x=>{x.done=false;x.shk=0;x.bad=false});
+  const rl=pickRound(links);rl.forEach(l=>l.on=true); // on: in this round. A thing is in play when one of its lines is
+  hPhotos=photos.filter(ph=>rl.some(l=>l.a.p===ph));hp=0;hPend=null;lSel=null;hBusy=false;
   app.classList.remove('setup','won');app.classList.add('play');
-  hill.setSteps(links.length);hill.reset();setBtns(false);showHide();
+  hill.setSteps(rl.length);hill.reset();setBtns(false);showHide();
 }
 function lNext(){hCur=null;lSel=null;$('pTip').textContent=L_TIP;hDraw()}
 const lMid=s=>{const b=box(s);return hXY((b.x0+b.x1)/2,(b.y0+b.y1)/2)};
 function lDraw(k){
+  for(const s of hHere())if(!lIn(s)){hx.fillStyle=DIM;hx.fill(ready?rRect(s,k).p:hPath(s))} // not in this round: veiled, and taps go past it
   for(const s of ready?hHere().filter(s=>s===lSel||s.bad):[]){ // a ready-made sheet has its own frames: only the chosen thing gets a soft ring (red while it shakes)
     const c=s.bad?COL.bad:'#1b6fd8';hx.save();hx.translate((s.shk||0)*k,0);const {p}=rRect(s,k);
     hx.fillStyle=rgba(c,.12);hx.fill(p);hx.strokeStyle='rgba(255,255,255,.9)';hx.lineWidth=9*k;hx.stroke(p);hx.strokeStyle=rgba(c,.85);hx.lineWidth=4.5*k;hx.stroke(p);
     hx.restore();
   }
-  for(const s of ready?[]:hHere()){
+  for(const s of ready?[]:hHere().filter(lIn)){
     const full=lFull(s),on=s===lSel,c=s.bad?COL.bad:on?COL.pend:full?COL.ok:COL[1];
     hx.save();hx.translate((s.shk||0)*k,0);const p=hPath(s);
     hx.fillStyle=rgba(c,on?.25:full?.12:s.bad?.25:.05);hx.fill(p);
@@ -1143,7 +1183,7 @@ function lDraw(k){
     hx.restore();
   }
   const hb=s=>{const b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1);return [x0,y0,x1,y1]};
-  for(const l of links)if(l.a.p===hPhotos[hp]&&(l.found||l.flash)){const [a,b]=edges(hb(l.a),hb(l.b));lineAB(hx,a,b,k,l.flash?COL.pend:COL.ok,l.flash?1:l.t)}
+  for(const l of links)if(l.on&&l.a.p===hPhotos[hp]&&(l.found||l.flash)){const [a,b]=edges(hb(l.a),hb(l.b));lineAB(hx,a,b,k,l.flash?COL.pend:COL.ok,l.flash?1:l.t)}
   for(const s of hHere())if(lFull(s)){ // a check on the top right corner
     const b=box(s),[x1,y0]=hXY(b.x1,b.y0),r=11*k,X=Math.min(hCv.width-r,x1-r*.4),Y=Math.max(r,y0+r*.4);
     hx.beginPath();hx.arc(X,Y,r,0,7);hx.fillStyle=COL.ok;hx.fill();hx.strokeStyle='#fff';hx.lineWidth=2.5*k;hx.stroke();
@@ -1157,12 +1197,13 @@ function lShake(s){
 }
 function lTap(x,y,k){
   if(hBusy)return;
-  const t=pickAt(hHere().filter(s=>!lFull(s)),x,y,hPath,lMid,22*k,hx);
+  const t=pickAt(hHere().filter(s=>lIn(s)&&!lFull(s)),x,y,hPath,lMid,22*k,hx);
   if(!t||t===lSel){lSel=null;$('pTip').textContent=L_TIP;hDraw();return}
   if(!lSel){lSel=t;$('pTip').textContent='En wat hoort erbij?';hDraw();return}
   const a=lSel,same=l=>l.a===a&&l.b===t||l.a===t&&l.b===a;lSel=null;
-  const l=links.find(l=>!l.found&&same(l));
+  const l=links.find(l=>l.on&&!l.found&&same(l));
   if(l)return lRight(l);
+  if(links.some(l=>!l.on&&same(l))){$('pTip').textContent='Klopt! Maar die is voor een volgende keer. Zoek iets anders.';hDraw();return}
   if(links.some(same)){$('pTip').textContent='Die zijn al verbonden. Zoek iets anders.';hDraw();return}
   lShake(a);lShake(t);score.wrong++;$('pTip').textContent='Nog niet. Probeer nog eens!';move(()=>hill.down());
 }
@@ -1170,8 +1211,8 @@ async function lRight(l){
   l.found=true;if(!l.miss)score.right++;hLeft();move(()=>hill.up());
   const t0=performance.now(),ms=still()?0:300;l.t=ms?0:1; // the line grows from the first thing to the second
   const f=t=>{l.t=ms?Math.min(1,(t-t0)/ms):1;hDraw();if(l.t<1)requestAnimationFrame(f)};requestAnimationFrame(f);
-  const photoDone=!links.some(x=>!x.found&&x.a.p===hPhotos[hp]);
-  if(links.every(x=>x.found)){$('pTip').textContent='Goed zo!';move(finish);return}
+  const photoDone=!links.some(x=>x.on&&!x.found&&x.a.p===hPhotos[hp]);
+  if(links.every(x=>!x.on||x.found)){$('pTip').textContent='Goed zo!';move(finish);return}
   if(!photoDone){$('pTip').textContent='Goed zo! '+L_TIP;return}
   $('pTip').textContent='Goed zo! Volgende foto.';hBusy=true;
   await new Promise(r=>setTimeout(r,900));hBusy=false;
@@ -1180,7 +1221,7 @@ async function lRight(l){
 /* Toon: a stuck child sees one missing line for a moment (of the selected thing, if it has one); it counts once as Fout */
 async function lShow(){
   if(hBusy||locked())return;
-  const open=links.filter(l=>!l.found&&l.a.p===hPhotos[hp]),l=lSel&&open.find(l=>l.a===lSel||l.b===lSel)||open[0];if(!l)return;
+  const open=links.filter(l=>l.on&&!l.found&&l.a.p===hPhotos[hp]),l=lSel&&open.find(l=>l.a===lSel||l.b===lSel)||open[0];if(!l)return;
   hBusy=true;lSel=null;if(!l.miss){l.miss=true;score.wrong++;move(()=>hill.down())}
   $('pTip').textContent='Kijk: die horen bij elkaar. Tik ze nu zelf aan.';l.flash=true;hDraw();
   await new Promise(r=>setTimeout(r,1800));
