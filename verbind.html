@@ -240,7 +240,7 @@ const app=$('app'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d');
 const COL={1:'#2d7ff9',2:'#ff8a1f',ok:'#22b35a',pend:'#8b5cf6',bad:'#f0533f'};
 /* the Demir sheets (voorbeelden/bron/demir.py, the last ones in EXAMPLES) always play with Demir the ant: a hidden scene, a small surprise.
    Their "?" shows the sheet's own help (an entry in Help.GAMES with the same id). */
-const DEMIR=['wereldkaart'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
+const DEMIR=['wereldkaart','wanneer'].find(id=>id===new URLSearchParams(location.search).get('voorbeeld'))||null;
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
@@ -1041,6 +1041,10 @@ const EXAMPLES={
   zonnestelsel:{k:'hide',s:[[1,.131,.346,.142,.04],[1,.28,.217,.215,.04],[1,.558,.305,.142,.04],[1,.76,.438,.142,.04],[1,.494,.501,.142,.04],[1,.178,.648,.176,.04],
     [1,.596,.738,.195,.04],[1,.269,.842,.156,.04],[1,.628,.909,.195,.04]]},
   // Demir (derde kleuterklas): also listed in DEMIR above. p:1 = group 2 are pictures too
+  // keep:2 = the times (group 2) stay; ans: each thing (0-9) to its time (10 holbewoners, 11 Egyptenaren, 12 ridders, 13 opa en oma, 14 nu)
+  wanneer:{k:'connect',p:1,keep:2,ans:{0:10,1:13,2:12,3:11,4:14,5:10,6:12,7:14,8:11,9:13},
+    s:[[1,.061,.165,.221,.125],[1,.285,.165,.221,.125],[1,.061,.321,.221,.125],[1,.285,.321,.221,.125],[1,.061,.478,.221,.125],[1,.285,.478,.221,.125],[1,.061,.635,.221,.125],[1,.285,.635,.221,.125],[1,.061,.791,.221,.125],[1,.285,.791,.221,.125],
+    [2,.677,.153,.261,.146],[2,.677,.310,.261,.146],[2,.677,.466,.261,.146],[2,.677,.612,.261,.166],[2,.677,.779,.261,.146]]},
   wereldkaart:{k:'hide',s:[[1,.431,.117,.139,.066],[1,.437,.835,.127,.066],[1,.147,.29,.186,.066],[1,.257,.551,.174,.066],[1,.532,.253,.103,.066],[1,.48,.441,.103,.066],[1,.72,.235,.079,.066],
     [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]}};
 async function loadExample(id){

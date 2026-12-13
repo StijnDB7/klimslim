@@ -1,6 +1,7 @@
 # Demir sheets (derde kleuterklas, see demir/doelen.md): our own drawings, portrait A4 at 150 dpi, same style as sheets.py.
 # Not part of the site (see .assetsignore). From the repo folder:
-#   python3 -I voorbeelden/bron/demir.py voorbeelden/bron    -> egypte, toen-en-nu (.svg and .json); the world map is wereldkaart.py
+#   python3 -I voorbeelden/bron/demir.py voorbeelden/bron    -> egypte, toen-en-nu (.svg and .json; parked, not live since 2026-12-13)
+#   python3 -I voorbeelden/bron/wanneer.py voorbeelden/bron  -> wanneer (.svg and .json); the world map is wereldkaart.py
 # Then render each with render.js (see sheets.py) to voorbeelden/<name>.jpg and <name>-klein.jpg (width 300),
 # and copy the boxes (the .json, divided by the page size) into EXAMPLES in verbind.html.
 import sys,json,math
@@ -145,5 +146,6 @@ def toen(svg,js):
         tile(o,x,y,tw,th,p,'#dcecff',(1,-1.4,.6,-.8,1.2,-1)[i]);B.append([2,x-12,y-12,tw+24,th+24])
     foot(o);open(svg,'w').write('\n'.join(o));json.dump({'k':'connect','w':W,'h':H,'s':B},open(js,'w'))
 
-d=sys.argv[1]
-egypte(d+'/egypte.svg',d+'/egypte.json');toen(d+'/toen-en-nu.svg',d+'/toen-en-nu.json')
+if __name__=='__main__': # wanneer.py imports the drawings and page parts from here
+    d=sys.argv[1]
+    egypte(d+'/egypte.svg',d+'/egypte.json');toen(d+'/toen-en-nu.svg',d+'/toen-en-nu.json')

@@ -100,6 +100,18 @@ window.Help = (() => {
       tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     /* Demir de mier: our own sheets for the derde kleuterklas (demir/doelen.md), already marked; they play with the ant */
+    wanneer: {
+      group: 'demir', tag: 'Wat hoort bij welke tijd?',
+      href: 'verbind.html?voorbeeld=wanneer', color: 'var(--pur)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10M7 20h10"/><path d="M8 4c0 5 8 5.5 8 8s-8 3-8 8M16 4c0 5-8 5.5-8 8s8 3 8 8"/></svg>',
+      name: 'Wanneer was dat?', example: 'wanneer',
+      intro: 'Wat hoort bij welke tijd: de holbewoners, de Egyptenaren, de ridders, toen opa en oma klein waren, of nu?',
+      steps: [
+        'Het werkblad is al klaar: tik **Start**.',
+        'Links staat een ding, rechts een tijd. Je kind bladert met de pijltjes tot het ding bij de juiste tijd staat.',
+        'Je kind tikt **Controleer**: KlimSlim zegt zelf of het klopt. Bij Juist verdwijnt het ding en legt Demir de mier een steen op haar piramide. De tijden blijven staan.'
+      ],
+      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? Wil je liever zelf beslissen, tik dan **Ik kijk zelf na**.'
+    },
     wereldkaart: {
       group: 'demir', tag: 'Werelddelen, polen, rivieren',
       href: 'verbind.html?voorbeeld=wereldkaart', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3-3.2 14 0 17M12 3.5c3.2 3 3.2 14 0 17"/></svg>',
