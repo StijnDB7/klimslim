@@ -1095,6 +1095,7 @@ function pCover(s,p,k){
   else{hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke()}
   hx.fillStyle='#fff';hx.font=`700 ${r*1.25}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';hx.fillText('?',X,Y+r*.05);
   hx.globalAlpha=1;
+  if(s.hl){hx.save();hx.globalAlpha=1;hx.lineWidth=6*k;hx.strokeStyle=COL.ok;hx.stroke(p);hx.restore()} // the right time, tapped on its other box: a short green frame
 }
 /* two boxes with the same content (two "Afrika" labels): a tap on either is right. Same shape of crop and nearly the same small grey picture */
 function pPrint(s){
@@ -1126,11 +1127,14 @@ function pTap(x,y,k){
   if(!t){const area=s=>{const b=box(s);return (b.x1-b.x0)*(b.y1-b.y0)};t=left.filter(s=>hx.isPointInPath(hPath(s),x,y)).sort((a,b)=>area(a)-area(b))[0]||null}
   if(!t)return;
   if(t===hCur||twins(t,hCur))return pRight(t);
+  if(hCur.grp!=null&&t.grp===hCur.grp)return pRight(hCur,t); // the same time (EXAMPLES.tijdlijn.same): right; the clue's own box opens, the tapped one is framed
   pShake(t);$('clueTip').textContent='Nog niet. Probeer nog eens!';
   if(!hCur.miss){hCur.miss=true;score.wrong++;move(()=>hill.down())} // once per clue
 }
-async function pRight(t){
+async function pRight(t,tapped){
   hBusy=true;const c=hCur;if(!c.miss)score.right++;
+  if(tapped&&t.done)t=tapped,tapped=null; // the clue's own box is open already: open the tapped one
+  if(tapped){tapped.hl=true;hDraw();setTimeout(()=>{tapped.hl=false;hDraw()},700)}
   t.done=true;t.open=true;hTween(t,0,350);clueImg.classList.add('go');
   if(t!==c){c.miss=false} // a twin was found: the clue's own box stays and comes again with the same picture
   hLeft();move(()=>hill.up());
@@ -1414,9 +1418,10 @@ const EXAMPLES={
     [2,.677,.140,.261,.129],[2,.677,.269,.261,.129],[2,.677,.398,.261,.129],[2,.677,.526,.261,.129],[2,.677,.655,.261,.147],[2,.677,.802,.261,.129]]},
   wereldkaart:{k:'hide',s:[[1,.431,.117,.139,.066],[1,.437,.835,.127,.066],[1,.147,.29,.186,.066],[1,.257,.551,.174,.066],[1,.532,.253,.103,.066],[1,.48,.441,.103,.066],[1,.72,.235,.079,.066],
     [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]},
-  // Aanwijzen: the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
+  // Aanwijzen (same: boxes of the same time, all interchangeable): the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
   tijdlijn:{k:'point',s:[[1,.039,.118,.149,.166],[1,.194,.118,.149,.166],[1,.194,.627,.149,.166],[1,.348,.118,.149,.166],[1,.348,.627,.149,.166],
-    [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]]},
+    [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]],
+    same:[[1,2],[3,4],[5,6],[8,9]]}, // the boxes above and below the line at the same time: either one is right
   // Verbinden: flags to their country's name. No fixed sheet: each round draws its own (flagSheet below), N flags of the 38
   vlaggen:{k:'connect',gen:1}};
 /* Vlaggen van Europa: a Verbinden sheet drawn on this phone for every round, so the flags stay big: N flags on the left (the next ones of
@@ -1464,6 +1469,8 @@ async function loadExample(id){
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
     shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});
+    (ex.same||[]).forEach((grp,gi)=>{ // boxes that are the same answer in Aanwijzen: indexes in range, each box in one group at most
+      if(Array.isArray(grp))for(const i of grp)if(Number.isInteger(i)&&shapes[i]&&shapes[i].grp==null)shapes[i].grp=gi});
     side=null;lmode=true;links=(ex.l||[]).map(([i,j])=>({a:shapes[i],b:shapes[j]}));
     savedSig=sig(); // an untouched example is not work to lose
     const m=new URLSearchParams(location.search).get('m'),k=ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide'?m:ex.k; // the same boxes play both ways
