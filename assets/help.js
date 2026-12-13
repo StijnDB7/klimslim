@@ -66,12 +66,12 @@ window.Help = (() => {
       intro: 'Op een werkblad zoeken wat bij elkaar hoort, bv. een plaatje en zijn woord.',
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden (of tik **Niet bijsnijden**). Met **Foto\'s** voeg je later nog foto\'s toe.',
-        'Duid groep 1 aan (bv. de plaatjes) en dan groep 2 (bv. de woorden). Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan. Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. Links staan de plaatjes in de volgorde van het werkblad, rechts door elkaar. Je kind bladert met de pijltjes tot de twee plaatjes in beeld bij elkaar horen.',
-        'Tik **Juist** of **Fout**. Bij Juist verdwijnt het paar.',
-        'Past één ding bij meer dan één (bv. 2 woorden voor 6 plaatjes)? Kies bij **Na Juist verdwijnt** welke groep verdwijnt; de andere blijft staan. KlimSlim kiest zelf al de grootste groep. Je bent klaar als de groep die verdwijnt op is.'
+        '**1 · Aanduiden**: duid alle plaatjes en woorden aan. Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan (of **Alle plaatjes** en **Alle vakjes**). Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        '**2 · Verbinden**: tik op twee dingen die bij elkaar horen. KlimSlim trekt er een lijn tussen. Een lijn weg? Tik op het kruisje in het midden. Eén ding mag meer lijnen hebben (bv. één woord voor twee plaatjes), en dingen zonder lijn mogen ook.',
+        'Tik **Start**. Je kind tikt op iets op het werkblad en dan op wat erbij hoort. Juist: de lijn verschijnt. Fout: allebei schudden even, en je kind probeert nog eens.',
+        'Een ding wordt groen met een vinkje als al zijn lijnen gevonden zijn. Je bent klaar als alle lijnen er staan. Weet je kind het echt niet? Tik **Toon**: KlimSlim toont één lijn even.'
       ],
-      tip: 'Bij je eigen foto weet KlimSlim niet wat juist is: jij beslist. Een kant-en-klaar werkblad kijkt zelf na: je kind tikt **Controleer** (met **Ik kijk zelf na** beslis je weer zelf). Met **Alle plaatjes** en **Alle vakjes** kies je alles in één tik. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
+      tip: 'KlimSlim kijkt zelf na: jij hoeft niet op Juist of Fout te tikken. Een oefening van vroeger (met groep 1 en 2) speelt nog zoals vroeger; bij **Cirkels aanpassen** kun je er lijnen voor tekenen. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     benoemen: {
       group: 'foto', tag: 'Hoe heet dit?',
@@ -122,10 +122,10 @@ window.Help = (() => {
       intro: 'Wat hoort bij welke tijd: de dinosaurussen, de holbewoners, de Egyptenaren, de ridders, toen opa en oma klein waren, of nu? Bij elke tijd staat hoe lang geleden het was.',
       steps: [
         'Het werkblad is al klaar: tik **Start**.',
-        'Links staat een ding, rechts een tijd. Je kind bladert met de pijltjes tot het ding bij de juiste tijd staat.',
-        'Je kind tikt **Controleer**: KlimSlim zegt zelf of het klopt. Bij Juist verdwijnt het ding en legt Demir de mier een steen op haar piramide. De tijden blijven staan.'
+        'Links staan de dingen, rechts de tijden. Je kind tikt op een ding en dan op de tijd waar het bij hoort.',
+        'KlimSlim zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Bij elke tijd horen twee dingen.'
       ],
-      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De dinosaurussen leefden lang voor de eerste mensen: holbewoners hebben nooit een dinosaurus gezien. Krokodillen leefden toen al, en ze bestaan nog altijd. Wil je liever zelf beslissen, tik dan **Ik kijk zelf na**.'
+      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De dinosaurussen leefden lang voor de eerste mensen: holbewoners hebben nooit een dinosaurus gezien. Krokodillen leefden toen al, en ze bestaan nog altijd. Weet je kind het niet? Tik **Toon**: KlimSlim toont één lijn even.'
     },
     tijdlijn: {
       group: 'demir', tag: 'Waar hoort dit op de tijdlijn?',
