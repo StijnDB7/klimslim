@@ -160,6 +160,10 @@
 #loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty{display:none}
 /* Start stays in reach while the photo is long, once it can be pressed (greyed out it covered the controls) */
 #start:not(:disabled){position:sticky;bottom:10px;z-index:5}
+/* a ready-made sheet (?voorbeeld=, the examples and the Demir sheets): the same games, a cleaner look. It opens straight into play,
+   without the editor's marks (no box outlines, groups, numbers or Aanpassen); the sheet sits in a wooden frame like the flash card */
+.ready #hEd{display:none}
+.ready .hView{background:var(--card);border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:18px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
@@ -270,6 +274,8 @@ const DEMIR=['wereldkaart','wanneer','tijdlijn'].find(id=>id===new URLSearchPara
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
+let ready=false; // a ready-made sheet (loadExample): straight into play, drawn without the editor's marks. Own photos and shared links: false
+function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen'}
 
 /* photos */
 const here=()=>shapes.filter(x=>x.p===photos[pi]);
@@ -283,6 +289,7 @@ $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 for(const id of ['file'])$(id).addEventListener('change',()=>{const fs=[...$(id).files];$(id).value='';addPhotos(fs)});
 function addPhotos(fs){
   if(!fs.length)return;
+  if(ready)setReady(false); // a photo of their own: the editor's look again
   const first=photos.length;
   let left=fs.length,bad=0;
   const done=()=>{if(--left)return;
@@ -857,6 +864,7 @@ function hDraw(){
   for(const s of hHere()){
     const p=hPath(s),cur=s===hCur&&!hWhole;
     if(s.fade>0&&kind==='point')pCover(s,p,k);
+    else if(s.fade>0&&ready)rCover(s,cur,k);
     else if(s.fade>0){
       hx.globalAlpha=s.fade;hx.fillStyle=cur||hWhole?'#8b5cf6':'#b9a3f5';hx.fill(p);
       hx.save();hx.clip(p);hx.strokeStyle='rgba(255,255,255,.18)';hx.lineWidth=8*k;
@@ -868,7 +876,7 @@ function hDraw(){
       hx.fillStyle='#fff';hx.font=`700 ${fs}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';
       hx.fillText('?',(x0+x1)/2,(y0+y1)/2+fs*.04);hx.globalAlpha=1;
     }
-    if(s.open||s.done){hx.strokeStyle='#fff';hx.lineWidth=7*k;hx.stroke(p);hx.strokeStyle=s.done?COL.ok:COL.pend;hx.lineWidth=4*k;hx.stroke(p)}
+    if((s.open||s.done)&&!ready){hx.strokeStyle='#fff';hx.lineWidth=7*k;hx.stroke(p);hx.strokeStyle=s.done?COL.ok:COL.pend;hx.lineWidth=4*k;hx.stroke(p)}
     if(s===hSel&&hEdit){hx.strokeStyle='#fff';hx.lineWidth=9*k;hx.stroke(p);hx.strokeStyle=COL.bad;hx.lineWidth=5*k;hx.stroke(p)}
   }
   if(hEdit&&hSel){const [x,y]=hCross(hSel);
@@ -880,6 +888,26 @@ function hDraw(){
     hx.strokeStyle=COL.pend;hx.lineWidth=3*k;hx.strokeRect(x0,y0,x1-x0,y1-y0);hx.setLineDash([]);
   }
 }
+/* ready-made sheets: a box as a rounded rectangle on the canvas. Only the drawing is rounder: taps still use the box itself (hPath) */
+function rRect(s,k){
+  const b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1),w=x1-x0,h=y1-y0,r=Math.max(0,Math.min(10*k,w*.3,h*.3)),p=new Path2D();
+  if(p.roundRect)p.roundRect(x0,y0,w,h,r);else p.rect(x0,y0,w,h);
+  return {p,x0,y0,x1,y1};
+}
+/* a soft shadow just inside a shape: the shadow of everything around it, clipped to the shape */
+function inShadow(p,x0,y0,x1,y1,k){
+  const o=new Path2D();o.rect(x0-40*k,y0-40*k,x1-x0+80*k,y1-y0+80*k);o.addPath(p);
+  hx.save();hx.clip(p);hx.shadowColor='rgba(40,15,90,.5)';hx.shadowBlur=7*k;hx.shadowOffsetY=2*k;hx.fillStyle='#000';hx.fill(o,'evenodd');hx.restore();
+}
+/* Verbergen on a ready-made sheet: one calm cover in --pur, a small "?" only on the current one */
+function rCover(s,cur,k){
+  const {p,x0,y0,x1,y1}=rRect(s,k);
+  hx.globalAlpha=s.fade;hx.fillStyle=PUR;hx.fill(p);inShadow(p,x0,y0,x1,y1,k);
+  if(cur){const fs=Math.max(12*k,Math.min(26*k,Math.min(x1-x0,y1-y0)*.62));
+    hx.fillStyle='#fff';hx.font=`700 ${fs}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';hx.fillText('?',(x0+x1)/2,(y0+y1)/2+fs*.04)}
+  hx.globalAlpha=1;
+}
+const PUR='#8b5cf6'; // --pur
 const hCross=s=>{const b=box(s),[,y0]=hXY(b.x0,b.y0),[x1]=hXY(b.x1,b.y1),m=17*hCv.width/Math.max(1,hCv.getBoundingClientRect().width);
   return [Math.min(hCv.width-m,Math.max(m,x1)),Math.min(hCv.height-m,Math.max(m,y0))]};
 function hTween(s,to,ms){
@@ -1021,7 +1049,9 @@ function pMark(s,k){const b=box(s),[x0,y0]=hXY(b.x0,b.y0),[x1,y1]=hXY(b.x1,b.y1)
 function pCover(s,p,k){
   hx.globalAlpha=s.fade;hx.fillStyle=bgOf(s);hx.fill(p);hx.strokeStyle=hx.fillStyle;hx.lineWidth=3*k;hx.stroke(p);
   const [X,Y]=pMark(s,k),r=M_R*k;
-  hx.beginPath();hx.arc(X,Y,r,0,7);hx.fillStyle=s.bad?COL.bad:'#8b5cf6';hx.fill();hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke();
+  hx.beginPath();hx.arc(X,Y,r,0,7);hx.fillStyle=s.bad?COL.bad:PUR;hx.fill();
+  if(ready){const m=new Path2D();m.arc(X,Y,r,0,7);inShadow(m,X-r,Y-r,X+r,Y+r,k);hx.globalAlpha=s.fade;hx.beginPath();hx.arc(X,Y,r,0,7);hx.strokeStyle='rgba(255,255,255,.85)';hx.lineWidth=2*k;hx.stroke()}
+  else{hx.strokeStyle='#fff';hx.lineWidth=3*k;hx.stroke()}
   hx.fillStyle='#fff';hx.font=`700 ${r*1.25}px Fredoka, sans-serif`;hx.textAlign='center';hx.textBaseline='middle';hx.fillText('?',X,Y+r*.05);
   hx.globalAlpha=1;
 }
@@ -1100,7 +1130,12 @@ function startLines(){
 function lNext(){hCur=null;lSel=null;$('pTip').textContent=L_TIP;hDraw()}
 const lMid=s=>{const b=box(s);return hXY((b.x0+b.x1)/2,(b.y0+b.y1)/2)};
 function lDraw(k){
-  for(const s of hHere()){
+  for(const s of ready?hHere().filter(s=>s===lSel||s.bad):[]){ // a ready-made sheet has its own frames: only the chosen thing gets a soft ring (red while it shakes)
+    const c=s.bad?COL.bad:'#1b6fd8';hx.save();hx.translate((s.shk||0)*k,0);const {p}=rRect(s,k);
+    hx.fillStyle=rgba(c,.12);hx.fill(p);hx.strokeStyle='rgba(255,255,255,.9)';hx.lineWidth=9*k;hx.stroke(p);hx.strokeStyle=rgba(c,.85);hx.lineWidth=4.5*k;hx.stroke(p);
+    hx.restore();
+  }
+  for(const s of ready?[]:hHere()){
     const full=lFull(s),on=s===lSel,c=s.bad?COL.bad:on?COL.pend:full?COL.ok:COL[1];
     hx.save();hx.translate((s.shk||0)*k,0);const p=hPath(s);
     hx.fillStyle=rgba(c,on?.25:full?.12:s.bad?.25:.05);hx.fill(p);
@@ -1349,7 +1384,7 @@ async function loadExample(id){
     side=null;lmode=true;links=(ex.l||[]).map(([i,j])=>({a:shapes[i],b:shapes[j]}));
     savedSig=sig(); // an untouched example is not work to lose
     const m=new URLSearchParams(location.search).get('m'),k=ex.k==='hide'&&m==='point'||ex.k==='point'&&m==='hide'?m:ex.k; // the same boxes play both ways
-    app.classList.remove('loading');app.classList.add('has');setKind(k);toSetup();show(0);
+    app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(k);show(0);startGame(); // straight into play: "Bekijk het blad" shows the marked sheet
   }catch(e){
     app.classList.remove('loading');$('emptyMsg').textContent='Het voorbeeld kon niet geladen worden. Ben je online?';
   }
