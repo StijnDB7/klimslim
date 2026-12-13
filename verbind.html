@@ -664,12 +664,10 @@ let hBusy=false,hPhotos=[],hp=0,hPend=null,hCur=null,hWhole=false,hView=null,hAn
 const H_TIP='Wat is er verstopt? Tik op het paarse vakje.';
 const hHere=()=>shapes.filter(x=>x.p===hPhotos[hp]);
 const box=s=>{let x0=1,y0=1,x1=0,y1=0;for(const [x,y] of s.pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return {x0,y0,x1,y1}};
-/* reading order: row by row, left to right */
-const hOrder=list=>list.slice().sort((a,b)=>{const p=box(a),q=box(b);return Math.round((p.y0+p.y1)*10)-Math.round((q.y0+q.y1)*10)||(p.x0-q.x0)});
 function startHide(){
   if(!shapes.length)return toSetup();
   hPhotos=photos.filter(ph=>shapes.some(x=>x.p===ph));hp=0;hPend=null;
-  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0});
+  shapes.forEach(x=>{x.done=false;x.open=false;x.fade=1;x.later=0;x.rnd=Math.random()}); // rnd: a new random order each round
   app.classList.remove('setup','won');app.classList.add('play');
   hill.setSteps(shapes.length);hill.reset();setBtns(false);showHide();
 }
@@ -680,9 +678,9 @@ function showHide(){
   hLeft();
 }
 function hLeft(){const n=shapes.filter(x=>!x.done).length;$('hideLeft').textContent=hPhotos.length>1?`foto ${hp+1} van ${hPhotos.length} · nog ${n}`:`nog ${n}`}
-/* the part to look at next: not done, the ones that were wrong come last */
+/* the part to look at next on this photo: not done, in random order (so the place gives nothing away), the ones that were wrong come last */
 function hNext(jump){
-  const left=hOrder(hHere().filter(x=>!x.done)).sort((a,b)=>a.later-b.later);
+  const left=hHere().filter(x=>!x.done).sort((a,b)=>a.later-b.later||(a.rnd??0)-(b.rnd??0));
   hCur=left[0]||null;hWhole=false;$('hAll').classList.remove('on');
   $('pTip').textContent=hCur?H_TIP:'';
   setBtns(!!hCur&&!hEdit); // looking under the cover is optional: Juist and Fout judge the current part straight away
@@ -759,9 +757,10 @@ function hDraw(){
 const hCross=s=>{const b=box(s),[,y0]=hXY(b.x0,b.y0),[x1]=hXY(b.x1,b.y1),m=17*hCv.width/Math.max(1,hCv.getBoundingClientRect().width);
   return [Math.min(hCv.width-m,Math.max(m,x1)),Math.min(hCv.height-m,Math.max(m,y0))]};
 function hTween(s,to,ms){
+  const id=s.tw=(s.tw||0)+1; // a newer fade on the same cover stops this one (open and close quickly in a row)
   return new Promise(res=>{
     const from=s.fade,t0=performance.now(),dur=still()?0:ms;
-    const f=t=>{const q=dur?Math.min(1,(t-t0)/dur):1;s.fade=from+(to-from)*q;hDraw();if(q<1)requestAnimationFrame(f);else res()};
+    const f=t=>{if(s.tw!==id)return res();const q=dur?Math.min(1,(t-t0)/dur):1;s.fade=from+(to-from)*q;hDraw();if(q<1)requestAnimationFrame(f);else res()};
     requestAnimationFrame(f);
   });
 }
@@ -797,7 +796,7 @@ function hUp(e){
   const n=hNew;hNew=null;if(!n||!hEdit)return;
   const [x0,y0]=hXY(n.x0,n.y0),[x1,y1]=hXY(n.x1,n.y1),k=hCv.width/hCv.getBoundingClientRect().width;
   if(x1-x0<16*k||y1-y0<16*k){hDraw();return} // too small to be meant
-  hAdd({g:1,pts:[[n.x0,n.y0],[n.x1,n.y0],[n.x1,n.y1],[n.x0,n.y1]],done:false,p:hPhotos[hp],open:false,fade:1,later:0});
+  hAdd({g:1,pts:[[n.x0,n.y0],[n.x1,n.y0],[n.x1,n.y1],[n.x0,n.y1]],done:false,p:hPhotos[hp],open:false,fade:1,later:0,rnd:Math.random()});
 }
 hCv.addEventListener('pointerup',hUp);hCv.addEventListener('pointercancel',hUp);
 /* "Aanpassen": the covers were not quite right? Fix them during play. Drag to add a cover, tap one and its cross to remove it. */
@@ -817,9 +816,13 @@ function hRemove(s){
   hDraw();
 }
 hCv.addEventListener('click',e=>{
-  if(kind!=='hide'||hPend||locked()||!hView)return;
+  if(kind!=='hide'||locked()||!hView)return;
   if(hMoved){hMoved=false;return} // a drag or a pinch is never a tap
   const [x,y]=hCanvasXY(e),k=hCv.width/hCv.getBoundingClientRect().width;
+  if(hPend){ // the open cover works as a toggle: tap it again to hide the part again (a tap elsewhere does nothing)
+    if(hBusy||hEdit||!hx.isPointInPath(hPath(hPend),x,y))return;
+    const s=hPend;s.open=false;hPend=null;$('pTip').textContent=H_TIP;hTween(s,1,250);setBtns(true);return;
+  }
   if(hEdit){
     if(hSel){const [cx,cy]=hCross(hSel);if(Math.hypot(x-cx,y-cy)<=24*k)return hRemove(hSel)}
     const t=hHere().find(s=>!s.done&&hx.isPointInPath(hPath(s),x,y));hSel=t&&t!==hSel?t:null;hDraw();return;

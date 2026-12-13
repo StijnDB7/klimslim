@@ -93,7 +93,7 @@ window.Help = (() => {
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad** en dan **Alle vakjes** voor alle woorden (nog eens tikken haalt ze weer weg). Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. KlimSlim zoomt in op één verstopt stukje (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit; tik erop om te kijken als je wilt, dat hoeft niet. Met **Hele foto** zie je het hele werkblad.',
+        'Tik **Start**. KlimSlim zoomt in op een verstopt stukje, telkens een ander (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit; tik erop om te kijken als je wilt, dat hoeft niet. Tik nog eens om het weer te verstoppen. Met **Hele foto** zie je het hele werkblad.',
         'Tik **Juist**: het stukje gaat open (als het nog dicht was) en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
         'Sleep met je vinger om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen. Klopt een vakje niet? Tik **Aanpassen**: sleep om een nieuw vakje te tekenen, of tik op een vakje en dan op het rode kruisje.'
       ],
