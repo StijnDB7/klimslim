@@ -3,7 +3,8 @@
 Small homework games for young children (about 4 to 8), played on a parent's phone or tablet.
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
 Live on Cloudflare Workers (a workers.dev address, connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off).
-Pushing to `main` publishes to the public site: ask before pushing.
+Pushing to `main` publishes to the public site. Push when the work is clear and checked; ask the user first only when in doubt
+(see "When to push" under Backlog).
 Every page shows a small version in the bottom right corner (`--ver` at the end of `assets/base.css`).
 Bump it in every commit: `v<commit count including this commit> · <dd-mm-yyyy>` (count = `git rev-list --count HEAD` + 1).
 
@@ -161,6 +162,26 @@ The folder is part of the public repo and site: write nothing private in it (no 
 - **Finish:** tick the "Done when" list, add a dated line to Notes saying what changed, set `status: done`,
   and move the file to `backlog/done/` (`git mv` once there is git). Update `README.md` or this file if the work changed them.
 - Items that break a principle above stay `idea` with a Notes line explaining why, until the user decides.
+
+### Notion inbox
+
+The user also queues work as cards in the Notion database "📥 Klimslim Inbox" (Klimslim page in his Notion workspace).
+A scheduled cloud worker picks up one `Ready` card assigned to Claude or Any every two hours; a laptop session may pick up cards too.
+
+- **Claim:** set the card to `In progress` before you start, so the worker and other sessions leave it alone.
+- **Cards can be older than the code:** check the card against the current code first (names and line numbers move).
+  If it is already done, set it to `Done` with a note.
+- **Finish:** push (see below), then set the card to `Done`, put the commit URL in Result link and 2–4 short lines in Agent notes
+  (what changed, how it was tested, the new version, what to check on the phone). Do not leave finished cards on `Review`.
+- **Ask:** when in doubt, push a `claude/<short-name>` branch instead, set the card to `Review` (or `Blocked`) and write the question in Agent notes.
+- Never work on cards assigned to someone else (Stijn, Gemini, Codex).
+
+### When to push
+
+Most changes go straight to `main`: the user prefers that over being asked. Push when the task is clear, `node --check` passes and the page works.
+Ask first (a branch plus a question, see above) only when the change deletes or migrates saved data or content, could break old shared links
+or saved exercises, contradicts a principle above or another card, is much bigger than asked, or you could not test it.
+Never force-push.
 
 ## Known gaps against the contract
 
