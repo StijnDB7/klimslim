@@ -56,7 +56,7 @@ window.Help = (() => {
         'Je kind zegt de uitkomst.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (alles met 7: 3 + 4 = 7, 7 − 2 = 5, vaak met een gat: 3 + □ = 7), **Tot 7** (alle sommen tot 7: 2 + 3, 6 − 4) of **Gemengd** (allebei door elkaar). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (alles met 7: 3 + 4 = 7, 7 − 2 = 5, vaak met een gat: 3 + □ = 7) of **Tot 7** (alle sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',

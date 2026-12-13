@@ -11,7 +11,7 @@ const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'mix',ops:['+','−'],showAns:false,tabs:[2],must:[]};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],showAns:false,tabs:[2],must:[]};
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
@@ -47,7 +47,7 @@ math:`<h3>Rekenen</h3>
   <div class="chips" id="ops"></div>
   <div class="row" id="nRow"><span class="lbl" id="nLbl">Sommen met</span><span class="step" role="group" aria-labelledby="nLbl"><button id="nDown" aria-label="Kleiner getal">−</button><output id="nVal" aria-live="polite"></output><button id="nUp" aria-label="Groter getal">+</button></span></div>
   <div id="mixRow"><p id="mixLbl" style="margin:10px 0 6px;font-weight:600;color:var(--ink)">Oefen</p>
-    <div class="seg" id="mix" role="group" aria-labelledby="mixLbl"><button data-m="split">Splitsen</button><button data-m="tot" id="mixTot">Tot 5</button><button data-m="mix">Gemengd</button></div></div>
+    <div class="seg" id="mix" role="group" aria-labelledby="mixLbl"><button data-m="split">Splitsen</button><button data-m="tot" id="mixTot">Tot 5</button></div></div>
   <p id="nHelp" style="margin-top:6px"></p>
   <div class="row" id="tabRow"><label for="tab">Tafel van</label><input id="tab" type="text" inputmode="numeric" placeholder="6" style="width:150px"></div>
   <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>
@@ -78,7 +78,7 @@ function norm(s){
   if(![5,8,10,15].includes(c.steps))c.steps=8;
   if(!['lower','upper','mix'].includes(c.case))c.case='lower';
   if(!(Number.isInteger(c.getal)&&c.getal>=2&&c.getal<=20))c.getal=DEF.getal;
-  if(!['split','tot','mix'].includes(c.mix))c.mix='mix'; // older settings and links have no mix: Gemengd
+  if(!['split','tot'].includes(c.mix))c.mix='split'; // old 'mix' (Gemengd, removed), missing or unknown: Splitsen, the closest
   delete c.min;delete c.max;
   c.showAns=c.showAns===true;
   if(!['list','gen'].includes(c.src))c.src='gen';
@@ -117,9 +117,9 @@ function cased(t){const m=cfg.case==='mix'?(Math.random()<.5?'lower':'upper'):cf
    first grade learns one number at a time. No part is ever 0. cfg.mix says what is practised, for N = 7:
    - 'split' (Splitsen): every sum is about 7: 3 + 4 = 7, 7 − 2 = 5. About half have a gap: 3 + □ = 7, □ + 4 = 7,
      7 − □ = 5, or the splitshuis 7 = 3 + □. The first 2 cards of a round are plain.
-   - 'tot' (Tot 7): every sum where no number is above 7: 2 + 3, 6 − 4. About 2 in 3 have a result (+) or start (−)
-     of 5 to 7, the rest lower; never 1 + 1 when N is 5 or more. About 3 in 10 have a gap (no splitshuis).
-   - 'mix' (Gemengd, the default): about 35% plain sums with 7, 25% gap or splitshuis with 7, 40% from Tot 7 without 7 itself.
+   - 'tot' (Tot 7): every sum where no number is above 7: 2 + 3, 6 − 4. The result (+) or start (−) is spread evenly
+     over 3 to 7 (2 to N when N is below 5), so 1 + 1 never comes when N is 5 or more. About 3 in 10 have a gap (no splitshuis).
+   There used to be a third choice, 'mix' (Gemengd); it felt the same as Splitsen and was removed: norm() reads it as 'split'.
    The sums of N come from a shuffled deck: each once before any repeats; never the same sum twice in a row,
    not 4 + 3 right after 3 + 4. A Fout comes back later (retry in pick()). */
 const pmOps=()=>cfg.ops.filter(o=>o==='+'||o==='−'),tbOps=()=>cfg.ops.filter(o=>o==='×'||o==='÷');
@@ -132,13 +132,11 @@ function gap(x){
 }
 /* a gap card on N itself: for + sometimes the splitshuis (7 = 3 + □) */
 function gapN(x){return x.op==='+'&&Math.random()<1/3?{t:`${x.n} = ${x.a} + □`,r:x.b,s:'□ = '+x.b}:gap(x)}
-/* Tot N: a sum with no number above N, mostly the bigger ones. without: leave N itself out (Gemengd has those already) */
-function totSum(without){
-  const N=cfg.getal,o=pmOps(),lo=N>=5?3:2,hi=without?N-1:N;
-  if(hi<lo)return null;
-  const top=Math.max(lo,N-2);
+/* Tot N: a sum with no number above N; the result (+) or start (−) evenly from lo to N */
+function totSum(){
+  const N=cfg.getal,o=pmOps(),lo=N>=5?3:2,hi=N;
   for(let n=0;n<6;n++){
-    const c=Math.random()<2/3||top-1<lo?ri(Math.min(top,hi),hi):ri(lo,Math.min(top-1,hi));
+    const c=ri(lo,hi);
     const x=split(o[ri(0,o.length-1)],c,ri(1,c-1)),p=recent[recent.length-1];
     // not one of the last few (a small set like tot 3: at least not the last one), not 4 + 3 right after 3 + 4
     if((n<3?recent.some(y=>y.t===x.t):p&&p.t===x.t)||(p&&x.op==='+'&&p.op==='+'&&p.n===x.n&&x.a===p.b))continue;
@@ -161,10 +159,8 @@ function sum(){
   const tb=tbOps().length,pm=pmOps().length;
   if(!pm||(tb&&Math.random()<tb/(tb+pm)))return table();
   const roll=Math.random(),early=dealt<2;let x;
-  if(cfg.mix==='split')x=!early&&roll<.5?gapN(fromDeck()):fromDeck();
-  else if(cfg.mix==='tot'){x=totSum(false);if(!early&&Math.random()<.3)x=gap(x)}
-  else if(roll<.4&&(x=totSum(true))){if(!early&&Math.random()<.3)x=gap(x)}
-  else x=!early&&roll<.65?gapN(fromDeck()):fromDeck();
+  if(cfg.mix==='tot'){x=totSum();if(!early&&Math.random()<.3)x=gap(x)}
+  else x=!early&&roll<.5?gapN(fromDeck()):fromDeck();
   recent.push(x);if(recent.length>4)recent.shift();
   return x;
 }
@@ -257,7 +253,7 @@ function move(fn){moves++;const p=chain.then(fn).catch(()=>{}).then(()=>{moves--
 let score={right:0,wrong:0,t0:0};
 function info(c=cfg){
   if(GAME==='math'){const pm=c.ops.some(o=>o==='+'||o==='−');
-    return c.ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='split'?' · splitsen':c.mix==='mix'?' · gemengd':''}`:'')+(c.ops.some(o=>o==='×'||o==='÷')?` · tafel ${c.tabs.join(', ')}`:'')}
+    return c.ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(c.ops.some(o=>o==='×'||o==='÷')?` · tafel ${c.tabs.join(', ')}`:'')}
   if(GAME==='letters')return c.letters.join(' ');
   const w=c===cfg?words():c.src==='gen'?genWords(c.gen,c.maxLen,c.must):c.words;
   return (c.src==='gen'?'met '+c.gen.join(' ')+(c.must.length?' (met '+c.must.join(' of ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
@@ -294,7 +290,7 @@ function drawSheet(){
     const lo=Math.max(1,N-3),ex=[];
     if(d.mix==='split'){if(P)ex.push(`${N-a} + ${a} = ${N}`);if(M)ex.push(`${N} − ${N-a} = ${a}`);ex.push(P?`${N-a} + □ = ${N}`:`${N} − □ = ${a}`)}
     else if(d.mix==='tot'){if(P)ex.push(`${Math.max(1,lo-2)} + ${Math.max(1,Math.min(lo,N-lo))}`);if(M)ex.push(`${Math.max(2,N-1)} − ${Math.max(1,Math.min(N-2,lo))}`);if(N>=3)ex.push(P?`${Math.ceil((N-1)/2)} + □ = ${N-1}`:`${N-1} − □ = 1`)}
-    $('nHelp').textContent=d.mix==='mix'?`Alles door elkaar: met ${N} en tot ${N}.`:ex.join(', ');
+    $('nHelp').textContent=ex.join(', ');
     $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
   }
   if(GAME==='words'){
