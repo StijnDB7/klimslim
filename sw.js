@@ -1,7 +1,8 @@
 /* Offline support. Keeps a copy of KlimSlim's own files on this device, so the games open without internet
    after the first visit. Nothing is sent anywhere: only same-origin GET requests are handled, and /api/ is left alone.
    Network first: online you always get the newest version (a push shows up on the next load);
-   only when the network fails is the saved copy used. No timeout on purpose: deciding per file would let a slow
+   only when the network fails is the saved copy used. Except the fonts, which never change: cache first, so a page
+   never waits for them and never swaps font while you look (if a font file ever changes, give it a new file name). No timeout on purpose: deciding per file would let a slow
    connection mix new files with old ones (a new flash.js with an old share.js), which breaks the page.
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
@@ -43,6 +44,11 @@ self.addEventListener('fetch',e=>{
   // only the site's own files: never other sites, never the /api/ of the Worker (shared exercises)
   if(req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith(new URL('api/',self.registration.scope).pathname))return;
   const k=key(req.url);
+  // fonts never change: the saved copy right away (no network wait, no font swap on every page), else the network
+  if(url.pathname.includes('/assets/fonts/')){
+    e.respondWith(caches.match(k).then(r=>r||fetch(req).then(res=>{const c=res.clone();e.waitUntil(caches.open(CACHE).then(cache=>store(cache,k,c)));return res})));
+    return;
+  }
   const net=fetch(req);
   // registered first, so it clones the response before the page reads it; it may finish after the answer was given
   e.waitUntil(net.then(res=>{if(!res.ok||res.type!=='basic')return;const c=res.clone();return caches.open(CACHE).then(cache=>store(cache,key(res.url||req.url),c))}).catch(()=>{}));
