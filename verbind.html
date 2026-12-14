@@ -170,6 +170,12 @@
   background:var(--card);color:var(--ink);border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:18px;padding:10px 14px;
   font:500 17px/1.3 var(--ui);cursor:pointer;opacity:0;transform:translate(-50%,-14px);pointer-events:none;transition:opacity .25s,transform .25s}
 #weet.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#weet>span{flex:1}
+#weetOff{flex:none;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:600 14px var(--ui);padding:0 12px;min-height:44px;cursor:pointer}
+#weetBtn[hidden]{display:none}
+#weetBtn .weetX{display:none}
+#weetBtn[aria-pressed="false"]{opacity:.6}
+#weetBtn[aria-pressed="false"] .weetX{display:inline}
 #weet b{display:block;font:600 14px var(--ui);color:var(--muted)}
 #weet i{flex:none;font-style:normal;font-size:26px;line-height:1}
 /* Verbinden with lines and Aanwijzen: a round is N right answers (Stappen tot de finish), when the sheet has more */
@@ -184,6 +190,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <div class="bar">
     <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
     <h1><span id="ttl">Verbinden</span></h1>
+    <button class="icon" id="weetBtn" aria-pressed="true" aria-label="Weetjes aan of uit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path class="weetX" d="M4 4l16 16"/></svg></button>
     <button class="icon q" id="helpBtn" data-help="verbinden" aria-label="Uitleg">?</button>
   </div>
 
@@ -260,7 +267,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   </section>
 </main>
 
-<div id="weet" role="status" aria-live="polite"><i aria-hidden="true">💡</i><span><b>Wist je dat?</b><span id="weetT"></span></span></div>
+<div id="weet" role="status" aria-live="polite"><i aria-hidden="true">💡</i><span><b>Wist je dat?</b><span id="weetT"></span></span><button id="weetOff" type="button">Zet uit</button></div>
 
 <div id="crop" role="dialog" aria-modal="true" aria-labelledby="cropT">
   <h2 id="cropT">Bijsnijden<small id="cropN"></small></h2>
@@ -292,7 +299,7 @@ const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined})
 if(DEMIR)app.classList.add('demir');if(GEN)app.classList.add('gen'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 let ready=false; // a ready-made sheet (loadExample): straight into play, drawn without the editor's marks. Own photos and shared links: false
-function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen'}
+function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen';if(typeof weetShowBtn==='function')weetShowBtn()}
 
 /* photos */
 const here=()=>shapes.filter(x=>x.p===photos[pi]);
@@ -747,10 +754,17 @@ const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Weetjes: after a right answer on a ready-made sheet, one fact about the thing (WEETJES[sheet][box number] in assets/weetjes.js).
    Random, preferring one not shown yet this round. It fades after about 6 seconds, on a tap, or at the next answer. */
 let weetTimer=0;const weetSeen=new Set();
+/* the parent can switch facts off (lamp in the bar, or "Zet uit" on the card); remembered on this device */
+const WEET_KEY='klimslim-weetjes';
+let weetOn=(()=>{try{return localStorage.getItem(WEET_KEY)!=='uit'}catch(e){return true}})();
+function setWeet(on){weetOn=on;try{on?localStorage.removeItem(WEET_KEY):localStorage.setItem(WEET_KEY,'uit')}catch(e){}
+  $('weetBtn').setAttribute('aria-pressed',on);$('weetBtn').setAttribute('aria-label',on?'Weetjes staan aan, tik om ze uit te zetten':'Weetjes staan uit, tik om ze aan te zetten');if(!on)weetHide()}
+function weetShowBtn(){const id=new URLSearchParams(location.search).get('voorbeeld');
+  $('weetBtn').hidden=!(ready&&id&&window.WEETJES&&Object.hasOwn(window.WEETJES,id));setWeet(weetOn)}
 function weetHide(){clearTimeout(weetTimer);$('weet').classList.remove('on')}
 function weetje(...items){
   const id=new URLSearchParams(location.search).get('voorbeeld');
-  if(!ready||!id||!window.WEETJES||!Object.hasOwn(window.WEETJES,id))return;
+  if(!weetOn||!ready||!id||!window.WEETJES||!Object.hasOwn(window.WEETJES,id))return;
   for(const it of items){
     const i=shapes.indexOf(it),list=i<0?null:window.WEETJES[id][i];
     if(!Array.isArray(list)||!list.length)continue;
@@ -761,6 +775,8 @@ function weetje(...items){
   }
 }
 $('weet').addEventListener('click',weetHide);
+$('weetOff').addEventListener('click',e=>{e.stopPropagation();setWeet(false)});
+$('weetBtn').addEventListener('click',()=>setWeet(!weetOn));
 const smooth=()=>still()?'auto':'smooth';
 function itemEl(s,cls,label){
   if(!s.src)s.src=crop(s);
