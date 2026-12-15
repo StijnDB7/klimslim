@@ -38,7 +38,7 @@ Is de dagruimte toch op, dan zegt Huiswerk Konijn dat het morgen weer lukt; spel
 
 ## Online zetten met Cloudflare
 
-Huiswerk Konijn staat op Cloudflare Workers (statische bestanden, geen build), gekoppeld aan deze GitHub-repo, met het eigen domein **huiswerkkonijn.com** (Settings → Domains & Routes → Custom domain). Het oude adres klimslim.stijndb7.workers.dev werkt ook nog.
+Huiswerk Konijn staat op Cloudflare Workers (statische bestanden, geen build), gekoppeld aan deze GitHub-repo, met het eigen domein **huiswerkkonijn.com** (Settings → Domains & Routes → Custom domain). Het oude adres klimslim.stijndb7.workers.dev stuurt door naar het nieuwe.
 Elke push naar `main` zet de nieuwe versie online; het versienummer rechtsonder toont welke versie je ziet.
 
 1. Cloudflare-dashboard → Workers & Pages → Create → koppel de GitHub-repo.

@@ -9,7 +9,9 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    // the pages also go through the Worker, only to send the old workers.dev address to huiswerkkonijn.com;
+    // the other files (scripts, pictures) are served straight away, as before
+    "run_worker_first": ["/api/*", "/", "/index.html", "/letters.html", "/woorden.html", "/rekenen.html", "/verbind.html", "/bewaard.html", "/hulp.html", "/over.html"]
   },
   "kv_namespaces": [
     { "binding": "SHARES", "id": "08c2375a0cca406f8962dfa340decba3" }

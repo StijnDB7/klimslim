@@ -1,7 +1,7 @@
 ---
 title: Oud adres doorsturen naar huiswerkkonijn.com
 type: chore
-status: todo
+status: done
 priority: normal
 game: all
 added: 2026-12-16
@@ -16,9 +16,10 @@ Iedereen moet op het nieuwe adres huiswerkkonijn.com uitkomen, ook wie nog het o
 - `/api/` op het oude adres niet doorsturen (POST mag niet verloren gaan) of ook naar het nieuwe adres sturen met 308.
 
 ## Done when
-- [ ] huiswerkkonijn.com werkt (eerst controleren!).
-- [ ] Oud adres → nieuw adres, op elk pad; branch previews niet.
-- [ ] Delen werkt op het nieuwe adres.
+- [x] huiswerkkonijn.com werkt (eerst controleren!).
+- [x] Oud adres → nieuw adres, op elk pad; branch previews niet.
+- [x] Delen werkt op het nieuwe adres.
 
 ## Notes
 - 2026-12-16: pas doen als huiswerkkonijn.com echt online is; anders valt de site weg.
+- 2026-12-16: gedaan. huiswerkkonijn.com werkt; de pagina's op het oude adres sturen door (301, zelfde pad, de # blijft). /api/ en branch previews niet. Bewaarde oefeningen en instellingen horen bij het adres: op het nieuwe adres begint alles leeg (de ouder vond dat goed).

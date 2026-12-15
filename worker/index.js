@@ -81,9 +81,14 @@ async function download(id, req, env) {
   return new Response(bytes, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'private, no-store' } });
 }
 
+/* The site moved to huiswerkkonijn.com: the pages on the old address send you there (same page; the browser keeps the #,
+   so shared #d= links keep working). Only that exact host: branch previews (<branch>-klimslim...) and /api/ stay as they are. */
+const OLD_HOST = 'klimslim.stijndb7.workers.dev', NEW_ORIGIN = 'https://huiswerkkonijn.com';
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.hostname === OLD_HOST && !url.pathname.startsWith('/api/'))
+      return Response.redirect(NEW_ORIGIN + url.pathname + url.search, 301);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (url.pathname === '/api/share' && req.method === 'POST') return upload(req, env);
     const m = ID.exec(url.pathname);
