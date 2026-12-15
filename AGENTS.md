@@ -1,4 +1,7 @@
-# KlimSlim: notes for agents
+# Huiswerk Konijn: notes for agents
+
+(The project was called KlimSlim before December 2026: the repo, the workers.dev address and the internal storage names
+`klimslim-*` / IndexedDB `klimslim` keep that old name on purpose, so nobody loses saved exercises or settings. Never rename them.)
 
 Small homework games for young children (about 4 to 8), played on a parent's phone or tablet.
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
@@ -31,11 +34,11 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect: mark the things, draw lines between them, `links`; the child taps two things on the photo and the game checks itself. Old exercises with two groups and no `links` keep the old two-gallery mode), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`), Aanwijzen (point, `?m=point`: the same boxes as Verbergen, the game checks itself). A ready-made sheet (`?voorbeeld=`) opens straight into play without the editor's marks (`ready`). Verbinden and Aanwijzen play rounds of N answers (`pickRound`, N per device in `klimslim-verbind`) |
 | `bewaard.html` | Saved exercises (photo games and flash-card settings) and score history |
 | `hulp.html` | Help page: every game in one line, then the full explanation |
-| `over.html` | About page to send to other parents and teachers: what KlimSlim is, real screenshots in phone frames (`assets/over/*.webp`), a link preview image (`assets/over/delen.jpg`, its `og:image` URL is absolute, so it follows the site address). No scripts. Retake the screenshots when a game changes a lot |
+| `over.html` | About page to send to other parents and teachers: what Huiswerk Konijn is, real screenshots in phone frames (`assets/over/*.webp`), a link preview image (`assets/over/delen.jpg`, its `og:image` URL is absolute, so it follows the site address). No scripts. Retake the screenshots when a game changes a lot |
 | `assets/base.css` | Design tokens, layout, buttons, sheet, reward scene styles. Shared by every page |
 | `assets/flash.css`, `assets/flash.js` | The flash-card engine and its settings sheet |
 | `assets/reward.js` | `Reward(el, opts)`: builds the reward scene chosen on this device; confetti, banner. Scenes register themselves |
-| `assets/hill.js`, `assets/rabbit.js` | Reward scenes: hero climbs a hill; rabbit hops to the finish (default) |
+| `assets/rabbit.js` | The reward scene: the rabbit hops to the finish. It is the only one on offer (the hill scene was removed in December 2026) |
 | `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
@@ -76,11 +79,11 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 Every game, new or changed, follows these rules. A game that cannot meet one says so in its header comment.
 
 ### 1. Page
-- One page per game in the root, Dutch file name (`klokkijken.html`), `<html lang="nl">`, title `<Naam> · KlimSlim`.
+- One page per game in the root, Dutch file name (`klokkijken.html`), `<html lang="nl">`, title `<Naam> · Huiswerk Konijn`.
 - Loads `assets/fonts.css` and `assets/base.css`, then its own CSS.
 - Its head has the same app lines as `index.html`: `manifest.json`, `apple-touch-icon`, the two `theme-color` metas and the one-line `sw.js` registration.
   A new page or asset also goes in `FILES` in `sw.js`, or it will not open offline.
-- Scripts in this order: `reward.js`, `hill.js`, `rabbit.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
+- Scripts in this order: `reward.js`, `rabbit.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
 - Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer),
   the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.

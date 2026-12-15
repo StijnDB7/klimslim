@@ -80,7 +80,7 @@ box('Zon',250,610)
 for n,x,y,r in P:
     extra=r*.5+18 if n=='Saturnus' else 0
     box(n,x,y+r+24+extra)
-a(f'<text x="{W/2}" y="{H-42}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">KlimSlim · voorbeeldblad · tekeningen vrij te gebruiken</text>')
+a(f'<text x="{W/2}" y="{H-42}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">Huiswerk Konijn · voorbeeldblad · tekeningen vrij te gebruiken</text>')
 a('</svg>')
 import sys,json
 open(sys.argv[1],'w').write('\n'.join(o))

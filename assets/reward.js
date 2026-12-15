@@ -1,5 +1,5 @@
 /* Reward scenes: the little game that moves forward on a right answer and back on a wrong one.
-   Each scene registers itself (see hill.js, rabbit.js) and returns the same small API:
+   Each scene registers itself (see rabbit.js) and returns the same small API:
      pos, steps, busy, up() -> Promise<reachedEnd>, down() -> Promise, win(text), reset(), setSteps(n), idleWalk()
    Usage on a page: const r = Reward(el, {steps: 8, compact: false, flip: false})  // builds the scene chosen on this device;
    flip: true adds a corner button that switches to the next scene (off by default: a child mid-round taps it;

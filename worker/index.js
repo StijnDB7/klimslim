@@ -1,4 +1,4 @@
-/* KlimSlim server: only for sharing. Everything else is the static site (assets).
+/* Huiswerk Konijn server: only for sharing. Everything else is the static site (assets).
    A shared exercise is encrypted on the phone before it is sent; the key stays in the link after the #,
    which browsers never send. So this code only ever stores and returns bytes it cannot read.
    POST /api/share        body: the encrypted bytes → {id, days}

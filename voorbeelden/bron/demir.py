@@ -98,7 +98,7 @@ def head(o,title,sub,bg):
 def foot(o):
     # Demir the ant signs every sheet, bottom left
     o.append(f'<g transform="translate(150 {H-60}) scale(3)">{ANT}</g>')
-    o.append(f'<text x="{W/2}" y="{H-42}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">KlimSlim · Demir · tekeningen vrij te gebruiken</text></svg>')
+    o.append(f'<text x="{W/2}" y="{H-42}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">Huiswerk Konijn · Demir · tekeningen vrij te gebruiken</text></svg>')
 ANT=('<ellipse cx="-10" cy="-10" rx="7.5" ry="6" fill="#a8432b"/><circle cx="-2.4" cy="-9.4" r="1.8" fill="#8a3420"/><ellipse cx="2.4" cy="-10.4" rx="4.6" ry="3.8" fill="#a8432b"/>'
   '<g stroke="#5a2416" stroke-width="1.5" stroke-linecap="round"><line x1="-2" y1="-8" x2="-6" y2="0"/><line x1="2" y1="-8" x2="1" y2="0"/><line x1="5" y1="-8" x2="8" y2="0"/></g>'
   '<g fill="none" stroke="#5a2416" stroke-width="1.2" stroke-linecap="round"><path d="M9,-20 Q7,-26 3,-28"/><path d="M12,-20 Q14,-27 18,-28"/></g>'

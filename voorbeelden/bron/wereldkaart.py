@@ -77,5 +77,5 @@ o.append(f'<g transform="translate(120 {H-40}) scale(2.6)">'
   '<g fill="none" stroke="#5a2416" stroke-width="1.2" stroke-linecap="round"><path d="M9,-20 Q7,-26 3,-28"/><path d="M12,-20 Q14,-27 18,-28"/></g>'
   '<circle cx="11" cy="-15" r="6.4" fill="#b84d31"/><circle cx="13" cy="-16.6" r="2.5" fill="#fff"/><circle cx="13.7" cy="-16.4" r="1.4" fill="#1d2b3a"/>'
   '<path d="M13.4,-12.6 Q15.4,-11.2 16.8,-13" fill="none" stroke="#1d2b3a" stroke-width="1" stroke-linecap="round"/></g>')
-o.append(f'<text x="{W/2}" y="{H-22}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">KlimSlim · Demir · kaart: Natural Earth (vrij te gebruiken)</text></svg>')
+o.append(f'<text x="{W/2}" y="{H-22}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">Huiswerk Konijn · Demir · kaart: Natural Earth (vrij te gebruiken)</text></svg>')
 open(out+'/wereldkaart.svg','w').write('\n'.join(o));json.dump({'k':'hide','w':W,'h':H,'s':B},open(out+'/wereldkaart.json','w'))

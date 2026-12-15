@@ -1,4 +1,4 @@
-/* Offline support. Keeps a copy of KlimSlim's own files on this device, so the games open without internet
+/* Offline support. Keeps a copy of Huiswerk Konijn's own files on this device, so the games open without internet
    after the first visit. Nothing is sent anywhere: only same-origin GET requests are handled, and /api/ is left alone.
    Network first: online you always get the newest version (a push shows up on the next load);
    only when the network fails is the saved copy used. Except the fonts, which never change: cache first, so a page
@@ -9,7 +9,7 @@
 const CACHE='klimslim-sw-1';
 const FILES=['./','letters.html','woorden.html','rekenen.html','verbind.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
-  'assets/reward.js','assets/hill.js','assets/rabbit.js','assets/demir.js','assets/share.js','assets/saves.js','assets/help.js',
+  'assets/reward.js','assets/rabbit.js','assets/demir.js','assets/share.js','assets/saves.js','assets/help.js',
   'assets/flash.js','assets/detect.js','assets/woorden-nl.js','assets/weetjes.js',
   'assets/fonts/andika-400.woff2','assets/fonts/andika-700.woff2','assets/fonts/fredoka.woff2',
   'assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png'];

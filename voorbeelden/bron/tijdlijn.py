@@ -55,7 +55,7 @@ def tijdlijn(svg,js):
         x=cx(t)-bw/2;y=UP if side=='up' else DN
         tile(o,x,y,bw,bh,nm,'#fff7e8',rots[k]);B.append([1,round(x-12,1),y-12,bw+24,bh+24])
     o.append(f'<g transform="translate(110 {H-44}) scale(3)">{ANT}</g>')
-    o.append(f'<text x="{W/2}" y="{H-26}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">KlimSlim · Demir · tekeningen vrij te gebruiken</text></svg>')
+    o.append(f'<text x="{W/2}" y="{H-26}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">Huiswerk Konijn · Demir · tekeningen vrij te gebruiken</text></svg>')
     open(svg,'w').write('\n'.join(o))
     json.dump({'k':'point','w':W,'h':H,'s':B},open(js,'w'))
 

@@ -1,4 +1,4 @@
-# Drawings in a 200x160 box (from the first KlimSlim example sheet), outline colour O.
+# Drawings in a 200x160 box (from the first example sheet), outline colour O.
 O='#1d2b3a'
 S=f'stroke="{O}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"'
 D={

@@ -16,7 +16,7 @@ def head(o,title,sub,bg):
     o.append(f'<text x="{W/2}" y="168" text-anchor="middle" {F} font-size="34" fill="#5a6b7d">{sub}</text>')
     o.append(bg)
 def foot(o):
-    o.append(f'<text x="{W/2}" y="{H-42}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">KlimSlim · voorbeeldblad · tekeningen vrij te gebruiken</text></svg>')
+    o.append(f'<text x="{W/2}" y="{H-42}" text-anchor="middle" {F} font-size="22" fill="#9aa3ad">Huiswerk Konijn · voorbeeldblad · tekeningen vrij te gebruiken</text></svg>')
 PASTEL=['#ffe3d3','#dff3d8','#dcecff','#fff1c2','#f1e2ff','#d6f4f1','#ffdbe9','#e6efd0','#ffe9cc']
 def tile(o,x,y,w,h,name,col,rot=0):
     s=min((w-30)/200,(h-24)/160)

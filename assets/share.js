@@ -146,7 +146,7 @@ function dialog(url,days){
     :'Wie de link opent, krijgt hetzelfde werkblad en kan meteen spelen.';
   R('ok').textContent='';
   const btns=[];
-  if(navigator.share)btns.push(['Deel link',()=>navigator.share({title:'KlimSlim',url})]);
+  if(navigator.share)btns.push(['Deel link',()=>navigator.share({title:'Huiswerk Konijn',url})]);
   btns.push(['Kopieer link',async()=>{await navigator.clipboard.writeText(url);R('ok').textContent='Link gekopieerd.'}]);
   const box=R('btns');box.innerHTML='';
   for(const [t,fn] of btns){const b=document.createElement('button');b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){if(e&&e.name!=='AbortError')R('ok').textContent='Dat lukte niet. Probeer de andere knop.'}};box.appendChild(b)}

@@ -385,7 +385,7 @@ const NAME={letters:'Letters',words:'Woorden',math:'Rekenen'};
 function playing(g){ // play a saved exercise from now on
   savedEx={id:g.id,name:g.name};shared=true;
   $('keepTxt').textContent=`Dit is de bewaarde oefening „${g.name}”. Wat je hier verandert, geldt alleen nu (of tik Bewaren): je eigen instellingen blijven zoals ze waren.`;
-  $('keepRow').hidden=false;document.title=`${g.name} · ${NAME[GAME]} · KlimSlim`;
+  $('keepRow').hidden=false;document.title=`${g.name} · ${NAME[GAME]} · Huiswerk Konijn`;
 }
 $('saveBtn').addEventListener('click',async()=>{
   if($('saveBtn').disabled||!window.Saves)return;
@@ -403,7 +403,7 @@ $('saveBtn').addEventListener('click',async()=>{
 });
 $('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset();if(savedEx)hint.textContent=`Bewaarde oefening: ${savedEx.name}. Tik om te draaien`});
 $('keepBtn').addEventListener('click',()=>{
-  if($('done').disabled)return;shared=false;savedEx=null;$('keepRow').hidden=true;document.title=`${NAME[GAME]} · KlimSlim`;apply();save();
+  if($('done').disabled)return;shared=false;savedEx=null;$('keepRow').hidden=true;document.title=`${NAME[GAME]} · Huiswerk Konijn`;apply();save();
   history.replaceState(null,'',location.pathname); // the link (or ?bewaard=) is no longer needed
   closeSheet();last='';deck=[];reset();
 });

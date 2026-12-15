@@ -13,15 +13,15 @@
 window.Help = (() => {
   const GAMES = {
     klimslim: {
-      name: 'Hoe werkt KlimSlim?',
+      name: 'Hoe werkt Huiswerk Konijn?',
       intro: 'Oefen samen met je kind: je kind leest, rekent of benoemt, en jij zegt of het klopt.',
       steps: [
         'Kies een spel op de startpagina.',
         'Je kind antwoordt hardop. Jij tikt **Juist** of **Fout**.',
-        'Bij Juist springt het konijn (of klimt het mannetje) een stap verder, bij Fout gaat het een stapje terug.',
+        'Bij Juist springt het konijn een stap verder, bij Fout gaat het een stapje terug.',
         'Aan de finish is het feest!'
       ],
-      tip: 'Kies op de startpagina de beloning: het konijn of het mannetje op de heuvel. Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'
+      tip: 'Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'
     },
     letters: {
       group: 'lezen', tag: 'Letters en klanken',
@@ -45,7 +45,7 @@ window.Help = (() => {
         'Je kind leest het woord voor.',
         'Tik **Juist** of **Fout**.'
       ],
-      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. KlimSlim zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. Huiswerk Konijn zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -65,13 +65,13 @@ window.Help = (() => {
       name: 'Verbinden', example: 'verbind',
       intro: 'Op een werkblad zoeken wat bij elkaar hoort, bv. een plaatje en zijn woord.',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden (of tik **Niet bijsnijden**). Met **Foto\'s** voeg je later nog foto\'s toe.',
-        '**1 · Aanduiden**: duid alle plaatjes en woorden aan. Met **Raad** toont KlimSlim de gevonden vakjes: tik ze aan (of **Alle plaatjes** en **Alle vakjes**). Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        '**2 · Verbinden**: tik op twee dingen die bij elkaar horen. KlimSlim trekt er een lijn tussen. Een lijn weg? Tik op het kruisje in het midden. Eén ding mag meer lijnen hebben (bv. één woord voor twee plaatjes), en dingen zonder lijn mogen ook.',
+        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden (of tik **Niet bijsnijden**). Met **Foto\'s** voeg je later nog foto\'s toe.',
+        '**1 · Aanduiden**: duid alle plaatjes en woorden aan. Met **Raad** toont Huiswerk Konijn de gevonden vakjes: tik ze aan (of **Alle plaatjes** en **Alle vakjes**). Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
+        '**2 · Verbinden**: tik op twee dingen die bij elkaar horen. Huiswerk Konijn trekt er een lijn tussen. Een lijn weg? Tik op het kruisje in het midden. Eén ding mag meer lijnen hebben (bv. één woord voor twee plaatjes), en dingen zonder lijn mogen ook.',
         'Tik **Start**. Je kind tikt op iets op het werkblad en dan op wat erbij hoort. Juist: de lijn verschijnt. Fout: allebei schudden even, en je kind probeert nog eens.',
-        'Een ding wordt groen met een vinkje als al zijn lijnen gevonden zijn. Je bent klaar als alle lijnen er staan. Weet je kind het echt niet? Tik **Toon**: KlimSlim toont één lijn even.'
+        'Een ding wordt groen met een vinkje als al zijn lijnen gevonden zijn. Je bent klaar als alle lijnen er staan. Weet je kind het echt niet? Tik **Toon**: Huiswerk Konijn toont één lijn even.'
       ],
-      tip: 'KlimSlim kijkt zelf na: jij hoeft niet op Juist of Fout te tikken. Een oefening van vroeger (met groep 1 en 2) speelt nog zoals vroeger; bij **Cirkels aanpassen** kun je er lijnen voor tekenen. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
+      tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft niet op Juist of Fout te tikken. Een oefening van vroeger (met groep 1 en 2) speelt nog zoals vroeger; bij **Cirkels aanpassen** kun je er lijnen voor tekenen. Kleine dingen? Zoom in met twee vingers of met **+**. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
     },
     benoemen: {
       group: 'foto', tag: 'Hoe heet dit?',
@@ -79,7 +79,7 @@ window.Help = (() => {
       name: 'Benoemen', example: 'prentjes',
       intro: 'Zeggen hoe iets heet.',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de dingen aan die je kind moet benoemen: tik ze aan met **Raad**, of omcirkel ze met **Tekenen**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Eén voor één verschijnt een stukje van de foto. Je kind zegt hoe het heet.',
         'Tik **Juist** of **Fout**. Wat fout was, komt later nog eens terug.'
@@ -92,10 +92,10 @@ window.Help = (() => {
       name: 'Verbergen', example: 'zonnestelsel',
       intro: 'Raden wat er verstopt zit op het werkblad.',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad** en dan **Alle vakjes** voor alle woorden (nog eens tikken haalt ze weer weg). Iets verkeerd? Tik erop en dan op het rode kruisje.',
-        'Tik **Start**. KlimSlim zoomt in op een verstopt stukje, telkens een ander (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit; tik erop om te kijken als je wilt, dat hoeft niet. Tik nog eens om het weer te verstoppen. Met **Hele foto** zie je het hele werkblad.',
-        'Tik **Juist**: het stukje gaat open (als het nog dicht was) en KlimSlim gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
+        'Tik **Start**. Huiswerk Konijn zoomt in op een verstopt stukje, telkens een ander (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit; tik erop om te kijken als je wilt, dat hoeft niet. Tik nog eens om het weer te verstoppen. Met **Hele foto** zie je het hele werkblad.',
+        'Tik **Juist**: het stukje gaat open (als het nog dicht was) en Huiswerk Konijn gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
         'Sleep met je vinger om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen. Klopt een vakje niet? Tik **Aanpassen**: sleep om een nieuw vakje te tekenen, of tik op een vakje en dan op het rode kruisje.'
       ],
       tip: 'Leuk om woorden te verstoppen onder de plaatjes: je kind kijkt naar het plaatje en zegt het woord. Dezelfde vakjes kun je ook spelen als **Aanwijzen**: kies het onder de foto. Een andere ouder of de school wil dezelfde oefening? Tik **Delen** en stuur de link: wie hem opent, kan meteen spelen.'
@@ -106,13 +106,13 @@ window.Help = (() => {
       name: 'Aanwijzen', example: 'wereldkaart', exampleMode: 'point',
       intro: 'Een stukje van het werkblad zoeken: waar hoort dit woord of plaatje?',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in KlimSlim. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de vakjes aan, net als bij Verbergen: bv. met **Raad** en dan **Alle vakjes**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Alle vakjes gaan dicht, allemaal met hetzelfde paarse rondje. Bovenaan staat wat in één vakje hoort.',
         'Je kind tikt op het vakje waar het hoort. Juist: het gaat open en het volgende komt. Fout: het rondje schudt en je kind probeert nog eens.',
-        'Weet je kind het echt niet? Tik **Toon**: KlimSlim wijst het juiste vakje aan, en dat stukje komt later nog eens terug.'
+        'Weet je kind het echt niet? Tik **Toon**: Huiswerk Konijn wijst het juiste vakje aan, en dat stukje komt later nog eens terug.'
       ],
-      tip: 'KlimSlim kijkt zelf na: je hoeft niet op Juist of Fout te tikken. Een vakje telt één keer als fout, ook als je kind meer keer mis tikt. Dezelfde vakjes kun je ook spelen als **Verbergen**: kies het onder de foto. Sleep om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen.'
+      tip: 'Huiswerk Konijn kijkt zelf na: je hoeft niet op Juist of Fout te tikken. Een vakje telt één keer als fout, ook als je kind meer keer mis tikt. Dezelfde vakjes kun je ook spelen als **Verbergen**: kies het onder de foto. Sleep om de foto te verschuiven, knijp of tik **+** en **−** om te zoomen.'
     },
     /* Demir de mier: our own sheets for the derde kleuterklas (demir/doelen.md), already marked; they play with the ant */
     wanneer: {
@@ -123,9 +123,9 @@ window.Help = (() => {
       steps: [
         'Het werkblad is al klaar: het spel begint meteen.',
         'Links staan de dingen, rechts de tijden. Je kind tikt op een ding en dan op de tijd waar het bij hoort.',
-        'KlimSlim zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Bij elke tijd horen twee dingen.'
+        'Huiswerk Konijn zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Bij elke tijd horen twee dingen.'
       ],
-      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De dinosaurussen leefden lang voor de eerste mensen: holbewoners hebben nooit een dinosaurus gezien. Krokodillen leefden toen al, en ze bestaan nog altijd. Weet je kind het niet? Tik **Toon**: KlimSlim toont één lijn even.'
+      tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De dinosaurussen leefden lang voor de eerste mensen: holbewoners hebben nooit een dinosaurus gezien. Krokodillen leefden toen al, en ze bestaan nog altijd. Weet je kind het niet? Tik **Toon**: Huiswerk Konijn toont één lijn even.'
     },
     tijdlijn: {
       group: 'demir', tag: 'Waar hoort dit op de tijdlijn?',
@@ -146,7 +146,7 @@ window.Help = (() => {
       intro: 'De echte wereldkaart: de werelddelen, de Noordpool en de Zuidpool, België, de Nijl, de Amazone en de Mount Everest.',
       steps: [
         'Het werkblad is al klaar: het spel begint meteen.',
-        'KlimSlim zoomt in op een verstopt woord. Je kind zegt wat eronder zit. Tik erop om te kijken.',
+        'Huiswerk Konijn zoomt in op een verstopt woord. Je kind zegt wat eronder zit. Tik erop om te kijken.',
         'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
       ],
       tip: 'Elk werelddeel heeft zijn eigen kleur. België is heel klein: zoek samen het rode rondje. Waar is het koud (de polen), waar is het warm? Heb je thuis een wereldbol? Zoek er dezelfde dingen op.'
@@ -158,7 +158,7 @@ window.Help = (() => {
       intro: 'Het zonnestelsel: de zon en de acht planeten. Wie is het warmst, wie heeft ringen, wie is de grootste?',
       steps: [
         'Het werkblad is al klaar: het spel begint meteen.',
-        'KlimSlim zoomt in op een verstopte naam. Je kind zegt welke planeet het is. Tik erop om te kijken.',
+        'Huiswerk Konijn zoomt in op een verstopte naam. Je kind zegt welke planeet het is. Tik erop om te kijken.',
         'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide en lees je een weetje voor.'
       ],
       tip: 'Welke planeet is het warmst? Welke heeft ringen? Op welke planeet wonen wij? Wil je liever zelf aanwijzen? Kies onder de foto **Aanwijzen**: je kind zoekt de planeet bij de naam.'
@@ -171,7 +171,7 @@ window.Help = (() => {
       steps: [
         'Het werkblad is al klaar: het spel begint meteen.',
         'Lees de namen samen. Je kind tikt op een vlag en dan op de naam van het land.',
-        'KlimSlim zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Weet je kind het echt niet, tik dan **Toon**.',
+        'Huiswerk Konijn zegt zelf of het klopt. Juist: er komt een lijn en Demir de mier legt een steen op haar piramide. Weet je kind het echt niet, tik dan **Toon**.',
         'Een ronde is 5 vlaggen (kies onder de piramide 5, 8, 10 of 15). **Nog eens!** geeft andere vlaggen, tot ze allemaal aan de beurt waren.'
       ],
       tip: 'Begin bij België en de buren: Nederland, Frankrijk, Duitsland, Luxemburg. Welke kleuren zie je? Ken je de vlag van een land waar je op vakantie was? Sommige vlaggen lijken op elkaar (Nederland en Luxemburg, Ierland en Italië): kijk goed naar de kleuren.'

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verbinden · KlimSlim</title>
+<title>Verbinden · Huiswerk Konijn</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="KlimSlim">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
 <meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
@@ -204,7 +204,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <div class="card" id="loading">Oefening laden…</div>
   <div id="thumbs"></div>
   <div class="seg" id="step" role="group" aria-label="Stap"><button data-s="mark" class="on" aria-pressed="true">1 · Aanduiden · <span id="nM">0</span></button><button data-s="link" aria-pressed="false">2 · Verbinden · <span id="nL">0</span></button></div>
-  <div class="card" id="conv"><p>Wil je de verbindingen tekenen? Dan kijkt KlimSlim zelf na.</p><div class="small"><button id="convBtn" class="hl">Verbindingen tekenen</button></div></div>
+  <div class="card" id="conv"><p>Wil je de verbindingen tekenen? Dan kijkt Huiswerk Konijn zelf na.</p><div class="small"><button id="convBtn" class="hl">Verbindingen tekenen</button></div></div>
   <!-- above the photo, not below: on a phone the photo fills the screen and the buttons below it are out of reach -->
   <div id="guessRow">
     <div class="seg" id="how" role="group" aria-label="Hoe duid je aan?">
@@ -278,7 +278,6 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 </div>
 
 <script src="assets/reward.js"></script>
-<script src="assets/hill.js"></script>
 <script src="assets/rabbit.js"></script>
 <script src="assets/demir.js"></script>
 <script src="assets/share.js"></script>
@@ -593,7 +592,7 @@ const single=()=>kind!=='connect'||lmode; // Benoemen, Verbergen, Aanwijzen and 
 const hidey=()=>kind==='hide'||kind==='point'; // Verbergen and Aanwijzen: the same boxes on the whole photo
 const onPhoto=()=>hidey()||lines(); // played on the photo itself (the hider's view)
 let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
-const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · KlimSlim'};
+const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · Huiswerk Konijn'};
 const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen',point:'aanwijzen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel',point:'wereldkaart&m=point'};
 function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=DEMIR&&EXAMPLES[DEMIR].k===k?DEMIR:HELP[k];
   for(const x of $('kind').children){const on=x.dataset.k===k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
