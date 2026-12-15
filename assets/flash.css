@@ -33,3 +33,10 @@
 #nHelp{font-family:var(--read)}
 /* the gap in 3 + □ = 7 */
 .gap{display:inline-block;width:.62em;height:.78em;border:.07em solid currentColor;border-radius:.12em;vertical-align:-.04em;box-sizing:border-box}
+
+/* the splitsbeen card (Rekenen, Splitsen) */
+.reel .tree{height:92%;width:auto;max-width:94%;display:block;overflow:visible}
+.tree .tb{fill:var(--card);stroke:currentColor;stroke-width:4}
+.tree .gapbox{fill:light-dark(#fff8e1,#3a3320);stroke-dasharray:0}
+.tree .tl{stroke:currentColor;stroke-width:4;fill:none;stroke-linecap:round}
+.tree text{font:700 52px var(--read);fill:currentColor;text-anchor:middle;dominant-baseline:central}

@@ -108,17 +108,23 @@ const probe=document.createElement('span');probe.style.cssText='position:absolut
 const fz={};
 /* font size that fits the card; cached per text and card size (the height changes on its own in the wide layout) */
 function size(t){const k=t+'|'+card.clientWidth+'|'+letter.clientHeight;if(fz[k])return fz[k];probe.textContent=t;const mw=Math.max(1,probe.getBoundingClientRect().width);return fz[k]=Math.min(letter.clientHeight*.6,(card.clientWidth-40)*100/mw)}
-const cell=t=>`<div data-t="${esc(t)}" style="font-size:${size(t)}px">${esc(t).replace('□','<span class="gap"></span>')}</div>`;
+/* a splitsbeen card, as on the school worksheets: N on top, two lines down to two boxes, one part given, one box empty.
+   Its text is "⑂8|3|_" (top|left|right, _ = the empty box), so it spins, repeats and compares like any other card */
+function tree(t){
+  const [n,l,r]=t.slice(1).split('|'),box=(x,y,w,h,v)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${v==='_'?'tb gapbox':'tb'}"/>`+(v==='_'?'':`<text x="${x+w/2}" y="${y+h/2}">${esc(v)}</text>`);
+  return `<svg class="tree" viewBox="0 0 300 210" role="img" aria-label="${esc(n)} splitsen in ${l==='_'?'iets':esc(l)} en ${r==='_'?'iets':esc(r)}"><path d="M130 82L70 128M170 82L230 128" class="tl"/>${box(105,6,90,76,n)}${box(18,128,104,76,l)}${box(178,128,104,76,r)}</svg>`;
+}
+const cell=t=>t[0]==='⑂'?`<div data-t="${esc(t)}">${tree(t)}</div>`:`<div data-t="${esc(t)}" style="font-size:${size(t)}px">${esc(t).replace('□','<span class="gap"></span>')}</div>`;
 const shown=()=>{const e=reel().lastElementChild;return e.dataset.t??e.textContent};
 function setBtns(on){yes.disabled=no.disabled=!on}
 function setL(t){letter.classList.remove('land');const r=reel();r.style.transition='none';r.style.transform='translateY(0)';r.innerHTML=cell(t)}
 function cased(t){const m=cfg.case==='mix'?(Math.random()<.5?'lower':'upper'):cfg.case;return m==='upper'?t.toLocaleUpperCase('nl'):t}
 /* Rekenen. × and ÷: the chosen tables, 1 to 10. + and −: sums built on one number N (cfg.getal), the way the
    first grade learns one number at a time. No part is ever 0. cfg.mix says what is practised, for N = 7:
-   - 'split' (Splitsen): every sum is about 7: 3 + 4 = 7, 7 − 2 = 5. About half have a gap: 3 + □ = 7, □ + 4 = 7,
-     7 − □ = 5, or the splitshuis 7 = 3 + □. The first 2 cards of a round are plain.
-   - 'tot' (Tot 7): every sum where no number is above 7: 2 + 3, 6 − 4. The result (+) or start (−) is spread evenly
-     over 3 to 7 (2 to N when N is below 5), so 1 + 1 never comes when N is 5 or more. About 3 in 10 have a gap (no splitshuis).
+   - 'split' (Splitsen): a splitsbeen as on the school worksheets (tree() above): 7 on top, one part given in a box
+     (left or right), the other box empty; the child says the missing part. Each part once before any repeats (splitTree()).
+   - 'tot' (Tot 7): plain sums where no number is above 7: 2 + 3, 6 − 4. The result (+) or start (−) is spread evenly
+     over 3 to 7 (2 to N when N is below 5), so 1 + 1 never comes when N is 5 or more. No gaps: a □ on N looked just like Splitsen.
    There used to be a third choice, 'mix' (Gemengd); it felt the same as Splitsen and was removed: norm() reads it as 'split'.
    The sums of N come from a shuffled deck: each once before any repeats; never the same sum twice in a row,
    not 4 + 3 right after 3 + 4. A Fout comes back later (retry in pick()). */
@@ -155,12 +161,23 @@ function fromDeck(){
   }
   return sums.shift()||anySum();
 }
+/* Splitsen: a splitsbeen on N, one part given (left or right), the child says the other part */
+let trees=[];
+function splitTree(){
+  const N=cfg.getal,p=recent[recent.length-1];
+  for(let n=0;n<3;n++){
+    if(!trees.length)trees=shuffle(Array.from({length:N-1},(_,i)=>i+1));
+    const a=trees.shift(),left=Math.random()<.5,t=left?`⑂${N}|${a}|_`:`⑂${N}|_|${a}`;
+    if(trees.length&&p&&p.t===t){trees.push(a);continue}
+    return {t,r:N-a,s:'□ = '+(N-a)};
+  }
+  const a=ri(1,N-1);return {t:`⑂${N}|${a}|_`,r:N-a,s:'□ = '+(N-a)};
+}
 function sum(){
   const tb=tbOps().length,pm=pmOps().length;
   if(!pm||(tb&&Math.random()<tb/(tb+pm)))return table();
   const roll=Math.random(),early=dealt<2;let x;
-  if(cfg.mix==='tot'){x=totSum();if(!early&&Math.random()<.3)x=gap(x)}
-  else x=!early&&roll<.5?gapN(fromDeck()):fromDeck();
+  x=cfg.mix==='tot'?totSum():splitTree(); // Tot N: only plain sums (a □ on N looked just like splitsen)
   recent.push(x);if(recent.length>4)recent.shift();
   return x;
 }
@@ -239,7 +256,7 @@ function spin(msg){
   const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:750;
   r.style.transition=`transform ${dur}ms cubic-bezier(.2,.7,.25,1.05)`;
   r.style.transform=`translateY(-${(items.length-1)*letter.clientHeight}px)`;
-  setTimeout(()=>{setL(fin.t);letter.classList.add('land');hint.textContent=ASK[GAME];
+  setTimeout(()=>{setL(fin.t);letter.classList.add('land');hint.textContent=fin.t[0]==='⑂'?'Wat komt in het lege vakje?':ASK[GAME];
     if(GAME==='math'&&cfg.showAns)$('ans').textContent=fin.s||'= '+fin.r;
     busy=false;ready=true;setBtns(true)},dur+30);
 }
@@ -288,8 +305,8 @@ function drawSheet(){
     const N=d.getal,a=Math.ceil(N/2),P=d.ops.includes('+'),M=d.ops.includes('−');$('nVal').textContent=N;$('nDown').disabled=N<=2;$('nUp').disabled=N>=20;
     $('mixTot').textContent='Tot '+N;for(const b of $('mix').children){b.classList.toggle('on',b.dataset.m===d.mix);b.setAttribute('aria-pressed',b.dataset.m===d.mix)}
     const lo=Math.max(1,N-3),ex=[];
-    if(d.mix==='split'){if(P)ex.push(`${N-a} + ${a} = ${N}`);if(M)ex.push(`${N} − ${N-a} = ${a}`);ex.push(P?`${N-a} + □ = ${N}`:`${N} − □ = ${a}`)}
-    else if(d.mix==='tot'){if(P)ex.push(`${Math.max(1,lo-2)} + ${Math.max(1,Math.min(lo,N-lo))}`);if(M)ex.push(`${Math.max(2,N-1)} − ${Math.max(1,Math.min(N-2,lo))}`);if(N>=3)ex.push(P?`${Math.ceil((N-1)/2)} + □ = ${N-1}`:`${N-1} − □ = 1`)}
+    if(d.mix==='split')ex.push(`${N} bovenaan, ${N-a} in het ene vakje: je kind zegt wat in het andere komt (${a})`);
+    else if(d.mix==='tot'){if(P)ex.push(`${Math.max(1,lo-2)} + ${Math.max(1,Math.min(lo,N-lo))}`);if(M)ex.push(`${Math.max(2,N-1)} − ${Math.max(1,Math.min(N-2,lo))}`)}
     $('nHelp').textContent=ex.join(', ');
     $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
   }
