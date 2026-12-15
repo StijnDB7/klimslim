@@ -5,7 +5,8 @@
 
 Small homework games for young children (about 4 to 8), played on a parent's phone or tablet.
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
-Live on Cloudflare Workers (a workers.dev address, connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off).
+Live on Cloudflare Workers at **https://huiswerkkonijn.be** (custom domain; the old klimslim.stijndb7.workers.dev address still works), connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off.
+Use huiswerkkonijn.be for every absolute link (e.g. `og:image` in `over.html`).
 Pushing to `main` publishes to the public site. Push when the work is clear and checked; ask the user first only when in doubt
 (see "When to push" under Backlog).
 Every page shows a small version in the bottom right corner (`--ver` at the end of `assets/base.css`).
