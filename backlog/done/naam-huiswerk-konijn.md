@@ -24,4 +24,4 @@ KlimSlim paste bij het mannetje op de heuvel, niet bij het konijn. De kinderen k
 - [x] Schermafbeeldingen en delen.jpg opnieuw.
 
 ## Notes
-- 2026-12-15: gedaan. Eigen domein (huiswerkkonijn.be) nog te kiezen.
+- 2026-12-15: gedaan. Eigen domein (huiswerkkonijn.com) nog te kiezen.

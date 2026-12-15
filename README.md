@@ -1,6 +1,6 @@
 # Huiswerk Konijn
 
-Kleine huiswerkspelletjes voor de kinderen, onder de naam Huiswerk Konijn (eerst KlimSlim), op **https://huiswerkkonijn.be**. Alles draait in de browser; er wordt niets geüpload en niets van elders geladen (ook de lettertypes staan in `assets/fonts`).
+Kleine huiswerkspelletjes voor de kinderen, onder de naam Huiswerk Konijn (eerst KlimSlim), op **https://huiswerkkonijn.com**. Alles draait in de browser; er wordt niets geüpload en niets van elders geladen (ook de lettertypes staan in `assets/fonts`).
 
 - `letters.html`, `woorden.html`, `rekenen.html`: Letters, Woorden en Rekenen. Draai een kaart, de ouder tikt Juist of Fout. Ze delen `assets/flash.js` en `assets/flash.css`; elk spel onthoudt zijn eigen instellingen.
   - Woorden heeft twee soorten: **Woorden maken** (standaard) en **Eigen woorden** (zelf typen). Bij Woorden maken kies de letters en klanken die je kind kent en hoe lang de woorden mogen zijn (2 tot 5 letters); je krijgt de 40 bekendste echte woorden met alleen die letters. Letters en Woorden maken gebruiken één lettersetje (`klimslim-letterset`): kies je letters in het ene spel, dan veranderen ze ook in het andere. Klanken als aa, oe, ij tellen als één; woorden met ch, ng of nk vallen weg.
@@ -38,7 +38,7 @@ Is de dagruimte toch op, dan zegt Huiswerk Konijn dat het morgen weer lukt; spel
 
 ## Online zetten met Cloudflare
 
-Huiswerk Konijn staat op Cloudflare Workers (statische bestanden, geen build), gekoppeld aan deze GitHub-repo, met het eigen domein **huiswerkkonijn.be** (Settings → Domains & Routes → Custom domain). Het oude adres klimslim.stijndb7.workers.dev werkt ook nog.
+Huiswerk Konijn staat op Cloudflare Workers (statische bestanden, geen build), gekoppeld aan deze GitHub-repo, met het eigen domein **huiswerkkonijn.com** (Settings → Domains & Routes → Custom domain). Het oude adres klimslim.stijndb7.workers.dev werkt ook nog.
 Elke push naar `main` zet de nieuwe versie online; het versienummer rechtsonder toont welke versie je ziet.
 
 1. Cloudflare-dashboard → Workers & Pages → Create → koppel de GitHub-repo.
