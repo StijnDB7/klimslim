@@ -19,6 +19,7 @@ window.Help = (() => {
         'Kies een spel op de startpagina.',
         'Je kind antwoordt hardop. Jij tikt **Juist** of **Fout**.',
         'Bij Juist springt het konijn een stap verder, bij Fout gaat het een stapje terug.',
+        'Liever een karategevecht? Tik op de startpagina op het tafereel: dan vecht het konijn tegen de vos. Bij Juist deelt het konijn een klap uit, bij Fout de vos. Tik nog eens om terug te wisselen.',
         'Aan de finish is het feest!'
       ],
       tip: 'Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'

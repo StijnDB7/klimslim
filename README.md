@@ -15,10 +15,11 @@ Kleine huiswerkspelletjes voor de kinderen, onder de naam Huiswerk Konijn (eerst
 - `assets/`: gedeelde stijl en lettertypes
 - App op het beginscherm: `manifest.json` en de icoontjes in `assets/` (Android: "App installeren", iPhone: Deel → "Zet op beginscherm"). `sw.js` bewaart een kopie van de bestanden op het toestel, zodat Huiswerk Konijn na het eerste bezoek ook zonder internet opent. Met internet krijg je altijd de nieuwste versie. Nieuwe pagina of bestand? Zet het ook in de lijst `FILES` in `sw.js`.
 - Onderaan de startpagina staat een link naar de GitHub-repo en een download (ZIP), voor wie Huiswerk Konijn zelf wil gebruiken of aanpassen.
-- De beloning is het konijn dat naar de finish huppelt.
+- De beloning is het konijn dat naar de finish huppelt, of (tik op het tafereel op de startpagina) een karategevecht tussen het konijn en de vos.
 - Beloning:
   - `assets/reward.js`: kiest en bouwt de beloning, plus confetti en de "Hoera!"-banner
   - `assets/rabbit.js`: konijn naar de finish; juist = wortel opeten, fout = een vosje bijt in zijn staartje
+  - `assets/fight.js`: karategevecht konijn tegen vos (met bandana); juist = het konijn slaat, fout = de vos; aan de finish K.O.
   - Nieuwe beloning: maak een bestand dat `Reward.register('naam', {name, create})` doet met dezelfde functies (`up`, `down`, `win`, `reset`, `setSteps`) en laad het na `reward.js`.
 
 ## Hulp

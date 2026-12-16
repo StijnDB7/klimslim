@@ -30,7 +30,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the page is a landscape (sky, reward scene, meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
+| `index.html` | Home: the page is a landscape (sky, reward scene (tap it to switch rabbit race / karate), meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
 | `letters.html`, `woorden.html`, `rekenen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math">` |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect: mark the things, draw lines between them, `links`; the child taps two things on the photo and the game checks itself. Old exercises with two groups and no `links` keep the old two-gallery mode), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`), Aanwijzen (point, `?m=point`: the same boxes as Verbergen, the game checks itself). A ready-made sheet (`?voorbeeld=`) opens straight into play without the editor's marks (`ready`). Verbinden and Aanwijzen play rounds of N answers (`pickRound`, N per device in `klimslim-verbind`) |
 | `bewaard.html` | Saved exercises (photo games and flash-card settings) and score history |
@@ -39,7 +39,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/base.css` | Design tokens, layout, buttons, sheet, reward scene styles. Shared by every page |
 | `assets/flash.css`, `assets/flash.js` | The flash-card engine and its settings sheet |
 | `assets/reward.js` | `Reward(el, opts)`: builds the reward scene chosen on this device; confetti, banner. Scenes register themselves |
-| `assets/rabbit.js` | The reward scene: the rabbit hops to the finish. It is the only one on offer (the hill scene was removed in December 2026) |
+| `assets/rabbit.js` | The default reward scene: the rabbit hops to the finish (the hill scene was removed in December 2026) |
+| `assets/fight.js` | Reward scene `karate`: the rabbit and the fox in karate bandanas fight on a mat, two health bars, POW bursts, a K.O. at the finish. Chosen by tapping the scene on home (`Reward.next()`, kept per device) |
 | `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
@@ -84,7 +85,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Loads `assets/fonts.css` and `assets/base.css`, then its own CSS.
 - Its head has the same app lines as `index.html`: `manifest.json`, `apple-touch-icon`, the two `theme-color` metas and the one-line `sw.js` registration.
   A new page or asset also goes in `FILES` in `sw.js`, or it will not open offline.
-- Scripts in this order: `reward.js`, `rabbit.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
+- Scripts in this order: `reward.js`, `rabbit.js`, `fight.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
 - Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer),
   the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.

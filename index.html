@@ -30,6 +30,7 @@ main.home{max-width:none;padding:0;gap:0}
 .land{flex:1 0 auto;display:flex;flex-direction:column}
 #hill{flex:1 1 0;aspect-ratio:auto;min-height:min(57vw,296px);max-height:min(70vw,364px,48svh);border-radius:0;box-shadow:none;max-width:none}
 #hill .count{display:none}
+#hill{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .meadow{background:var(--meadow);padding-top:12px;padding-bottom:20px;display:flex;flex-direction:column;gap:10px;color:light-dark(#10240f,#eef3ff)}
 /* who walks along: one portrait button per reward scene */
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -98,6 +99,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 </main>
 <script src="assets/reward.js"></script>
 <script src="assets/rabbit.js"></script>
+<script src="assets/fight.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/help.js"></script>
 <script>
@@ -114,7 +116,8 @@ addEventListener('pageshow',e=>{if(e.persisted)savedCount()}); // back from a ga
 <script>
 {
 const host=document.getElementById('hill');
-const h=Reward(host,{steps:6,whole:true}); // the rabbit, the only reward
+const h=Reward(host,{steps:6,whole:true,flip:true}); // tap the scene (or the corner button) for the next one: rabbit race or karate
+host.addEventListener('click',()=>h.next());
 /* preview: the rabbit plays by itself, mostly forward with now and then a miss */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async()=>{for(;;){await new Promise(r=>setTimeout(r,1400));if(h.pos>=h.steps){h.reset();continue}if(h.pos>=2&&Math.random()<.25)await h.down();else await h.up()}})();
 /* first visit: show how it works once */
