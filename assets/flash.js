@@ -1,6 +1,7 @@
 /* Flash-card games: Letters, Woorden and Rekenen share this code.
    The page says which one it is with <body data-game="letters|words|math">.
    Tap the card to spin, then the parent taps Juist or Fout; the reward scene moves forward or back.
+   Rekenen can also let the child type the answer on a number pad; then the game checks it (cfg.who, see answer()).
    Each game keeps its own settings on this device ('klimslim-letters', 'klimslim-woorden', 'klimslim-rekenen'). */
 {
 const $=id=>document.getElementById(id);
@@ -11,7 +12,7 @@ const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],showAns:false,tabs:[2],must:[]};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],showAns:false,tabs:[2],must:[],who:'parent'};
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
@@ -51,6 +52,9 @@ math:`<h3>Rekenen</h3>
   <p id="nHelp" style="margin-top:6px"></p>
   <div class="row" id="tabRow"><label for="tab">Tafel van</label><input id="tab" type="text" inputmode="numeric" placeholder="6" style="width:150px"></div>
   <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>
+  <p id="whoLbl" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">Wie antwoordt? <span class="beta">beta</span></p>
+  <div class="seg" id="who" role="group" aria-labelledby="whoLbl"><button data-v="parent">Ouder tikt</button><button data-v="child">Kind typt</button></div>
+  <p id="whoHelp" style="margin-top:6px"></p>
   <label class="check"><input type="checkbox" id="showAns"> Toon het antwoord klein (voor de ouder)</label>`};
 $('sheet').innerHTML=`<div class="panel">
   <h2 id="st">Instellingen</h2>
@@ -81,6 +85,7 @@ function norm(s){
   if(!['split','tot'].includes(c.mix))c.mix='split'; // old 'mix' (Gemengd, removed), missing or unknown: Splitsen, the closest
   delete c.min;delete c.max;
   c.showAns=c.showAns===true;
+  if(!['parent','child'].includes(c.who))c.who='parent'; // Rekenen: 'child' types the answer on the pad
   if(!['list','gen'].includes(c.src))c.src='gen';
   c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
   c.must=Array.isArray(c.must)?ALL.filter(l=>c.must.includes(l)&&c.gen.includes(l)):[];
@@ -111,13 +116,25 @@ function size(t){const k=t+'|'+card.clientWidth+'|'+letter.clientHeight;if(fz[k]
 /* a splitsbeen card, as on the school worksheets: N on top, two lines down to two boxes, one part given, one box empty.
    Its text is "⑂8|3|_" (top|left|right, _ = the empty box), so it spins, repeats and compares like any other card */
 function tree(t){
-  const [n,l,r]=t.slice(1).split('|'),box=(x,y,w,h,v)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${v==='_'?'tb gapbox':'tb'}"/>`+(v==='_'?'':`<text x="${x+w/2}" y="${y+h/2}">${esc(v)}</text>`);
+  const [n,l,r]=t.slice(1).split('|'),box=(x,y,w,h,v)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${v==='_'?'tb gapbox':'tb'}"/>`+`<text x="${x+w/2}" y="${y+h/2}"${v==='_'?' class="typed">':`>${esc(v)}`}</text>`;
   return `<svg class="tree" viewBox="0 0 300 210" role="img" aria-label="${esc(n)} splitsen in ${l==='_'?'iets':esc(l)} en ${r==='_'?'iets':esc(r)}"><path d="M130 82L70 128M170 82L230 128" class="tl"/>${box(105,6,90,76,n)}${box(18,128,104,76,l)}${box(178,128,104,76,r)}</svg>`;
 }
-const cell=t=>t[0]==='⑂'?`<div data-t="${esc(t)}">${tree(t)}</div>`:`<div data-t="${esc(t)}" style="font-size:${size(t)}px">${esc(t).replace('□','<span class="gap"></span>')}</div>`;
+/* Kind typt: a plain sum gets "= □", so the typed answer has a place on the card (the splitsbeen has its empty box) */
+const pad=$('pad'),typing=()=>GAME==='math'&&cfg.who==='child'&&!!pad;
+const eq=t=>typing()&&t[0]!=='⑂'&&/\d/.test(t)&&!t.includes('□')?t+' = □':t;
+const cell=t=>t[0]==='⑂'?`<div data-t="${esc(t)}">${tree(t)}</div>`:`<div data-t="${esc(t)}" style="font-size:${size(eq(t).replace('□','000'))}px">${esc(eq(t)).replace('□','<span class="gap"></span>')}</div>`;
 const shown=()=>{const e=reel().lastElementChild;return e.dataset.t??e.textContent};
-function setBtns(on){yes.disabled=no.disabled=!on}
-function setL(t){letter.classList.remove('land');const r=reel();r.style.transition='none';r.style.transform='translateY(0)';r.innerHTML=cell(t)}
+function setBtns(on){yes.disabled=no.disabled=!on;drawPad()}
+function setL(t){letter.classList.remove('land');const r=reel();r.style.transition='none';r.style.transform='translateY(0)';r.innerHTML=cell(t);if(typed)fill()}
+/* Kind typt (cfg.who 'child', Rekenen only): the pad (#pad in rekenen.html) takes the place of Juist and Fout.
+   typed is the answer so far, shown in the empty box of the card; tries counts the wrong answers on this card. */
+let typed='',tries=0;
+function drawPad(){if(pad)for(const b of pad.children)b.disabled=!ready||((b.dataset.k==='del'||b.dataset.k==='ok')&&!typed)}
+function fill(v=typed,right=false){
+  const e=reel().lastElementChild,b=e&&e.querySelector('.gap,.typed');if(!b)return;
+  b.textContent=v;b.classList.toggle('right',right);
+  if(b.tagName==='SPAN')e.style.fontSize=size(eq(e.dataset.t).replace('□',v.length>2?v+'0':'000'))+'px';
+}
 function cased(t){const m=cfg.case==='mix'?(Math.random()<.5?'lower':'upper'):cfg.case;return m==='upper'?t.toLocaleUpperCase('nl'):t}
 /* Rekenen. × and ÷: the chosen tables, 1 to 10. + and −: sums built on one number N (cfg.getal), the way the
    first grade learns one number at a time. No part is ever 0. cfg.mix says what is practised, for N = 7:
@@ -247,7 +264,7 @@ function pick(){
 }
 function spin(msg){
   if(busy||app.classList.contains('won')||goal>=hill.steps)return; // the finish is reached, the rabbit is still on its way
-  clearTimeout(timer);busy=true;ready=false;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
+  clearTimeout(timer);busy=true;ready=false;typed='';tries=0;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
   const items=[shown()];for(let i=0;i<9;i++)items.push(one().t);
   const fin=pick();items.push(fin.t);
   const r=reel();r.style.transition='none';r.style.transform='translateY(0)';
@@ -270,7 +287,7 @@ function move(fn){moves++;const p=chain.then(fn).catch(()=>{}).then(()=>{moves--
 let score={right:0,wrong:0,t0:0};
 function info(c=cfg){
   if(GAME==='math'){const pm=c.ops.some(o=>o==='+'||o==='−');
-    return c.ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(c.ops.some(o=>o==='×'||o==='÷')?` · tafel ${c.tabs.join(', ')}`:'')}
+    return c.ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(c.ops.some(o=>o==='×'||o==='÷')?` · tafel ${c.tabs.join(', ')}`:'')+(c.who==='child'?' · typen':'')}
   if(GAME==='letters')return c.letters.join(' ');
   const w=c===cfg?words():c.src==='gen'?genWords(c.gen,c.maxLen,c.must):c.words;
   return (c.src==='gen'?'met '+c.gen.join(' ')+(c.must.length?' (met '+c.must.join(' of ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
@@ -281,19 +298,37 @@ let missed=false;
 async function walk(){
   if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;missed=false;
   goal=Math.min(hill.steps,goal+1);const done=move(()=>hill.up());
-  if(goal>=hill.steps){await done;win()}else next();
+  if(goal>=hill.steps){await done;win()}else next(typing()?'Goed zo!':undefined);
+}
+/* a Fout: counted, the card comes back later; true when it cost no step (a Fout right after a Fout) */
+function miss(){
+  if(!score.t0)score.t0=Date.now();score.wrong++;
+  if(cur)retry.push({x:cur,wait:2+ri(0,1)});
+  if(missed)return true;
+  missed=true;goal=Math.max(0,goal-1);move(()=>hill.down());return false;
 }
 async function fall(){
-  if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.wrong++;
-  if(cur)retry.push({x:cur,wait:2+ri(0,1)});
-  if(missed){next('Die komt straks nog eens.');return}
-  missed=true;goal=Math.max(0,goal-1);move(()=>hill.down());
-  next();
+  if(!ready)return;ready=false;setBtns(false);
+  if(miss())next('Die komt straks nog eens.');else next();
 }
+/* Kind typt: OK on the pad. Right: as Juist. Wrong: as Fout (once per card, like Aanwijzen), the box is cleared
+   and the child tries again; a second wrong answer shows the right one, then the next card */
+function answer(){
+  if(!ready||!typed||!cur)return;
+  if(+typed===cur.r)return walk();
+  if(!tries++){miss();typed='';fill();drawPad();letter.classList.remove('nope');void letter.offsetWidth;letter.classList.add('nope');hint.textContent='Probeer nog eens.';return}
+  ready=false;setBtns(false);fill(String(cur.r),true);hint.textContent=`Het is ${cur.r}. Die komt straks nog eens.`;
+  timer=setTimeout(spin,1800);
+}
+if(pad)pad.addEventListener('click',e=>{
+  const b=e.target.closest('button'),k=b&&b.dataset.k;if(!k||b.disabled||!ready)return;
+  if(k==='ok')return answer();
+  typed=k==='del'?typed.slice(0,-1):typed.length>=4?typed:typed==='0'?k:typed+k;fill();drawPad();
+});
 function win(){
   if(window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
+function reset(){app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -308,6 +343,8 @@ function drawSheet(){
     if(d.mix==='split')ex.push(`${N} bovenaan, ${N-a} in het ene vakje: je kind zegt wat in het andere komt (${a})`);
     else if(d.mix==='tot'){if(P)ex.push(`${Math.max(1,lo-2)} + ${Math.max(1,Math.min(lo,N-lo))}`);if(M)ex.push(`${Math.max(2,N-1)} − ${Math.max(1,Math.min(N-2,lo))}`)}
     $('nHelp').textContent=ex.join(', ');
+    for(const b of $('who').children){b.classList.toggle('on',b.dataset.v===d.who);b.setAttribute('aria-pressed',b.dataset.v===d.who)}
+    $('whoHelp').textContent=d.who==='child'?'Je kind tikt het antwoord met de cijfers onder de kaart. Huiswerk Konijn kijkt zelf na.':'Je kind zegt het antwoord, jij tikt Juist of Fout.';
     $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
   }
   if(GAME==='words'){
@@ -343,6 +380,7 @@ clickOn('lpre',b=>{d.letters=b.dataset.p.split(' ').filter(Boolean);drawSheet()}
 clickOn('wpre',b=>{$('words').value=b.dataset.w.split(',').join('\n');check()});
 clickOn('src',b=>{d.src=b.dataset.s;drawSheet()});
 clickOn('mix',b=>{d.mix=b.dataset.m;drawSheet()});
+clickOn('who',b=>{d.who=b.dataset.v;drawSheet()});
 clickOn('genChips',b=>{if(pressed){pressed=false;return}const l=b.dataset.l;if(d.gen.includes(l)){d.gen=d.gen.filter(x=>x!==l);d.must=d.must.filter(x=>x!==l)}else d.gen=[...d.gen,l];drawSheet()});
 clickOn('gpre',b=>{d.gen=b.dataset.p.split(' ').filter(Boolean);d.must=d.must.filter(l=>d.gen.includes(l));drawSheet()});
 /* long press on a Woorden maken chip: the letter must be in every word (it is also switched on); again: no longer a must.
@@ -361,7 +399,7 @@ if(on('genChips')){
 if(on('maxLen'))$('maxLen').addEventListener('change',check);
 for(const id of ['words','tab'])if(on(id))$(id).addEventListener('input',check);
 $('gear').addEventListener('click',()=>{
-  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must],getal:cfg.getal,mix:cfg.mix};
+  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must],getal:cfg.getal,mix:cfg.mix,who:cfg.who};
   if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
@@ -374,7 +412,7 @@ function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
   if(GAME==='words'){c.src=d.src;c.gen=ALL.filter(l=>d.gen.includes(l));c.must=ALL.filter(l=>d.must.includes(l)&&c.gen.includes(l));c.maxLen=+$('maxLen').value}
-  if(GAME==='math'){c.getal=d.getal;c.mix=d.mix;c.showAns=$('showAns').checked}
+  if(GAME==='math'){c.getal=d.getal;c.mix=d.mix;c.who=d.who;c.showAns=$('showAns').checked}
   const t=parseTabs();if(t.length)c.tabs=t;
   if(on('case'))c.case=$('case').value;
   c.steps=+$('len').value;
@@ -383,8 +421,10 @@ function apply(c=cfg){
    The device's own settings do not change. meta.a stays 'letters' for every flash game, so old links keep working.
    Only what this game (and this kind of Woorden) needs goes along: no typed word list when sharing letters or sums.
    The receiver's norm() fills in the rest with defaults. */
+/* a shared or saved Rekenen exercise from before "Kind typt" has no who: it was made for the parent, so it plays that way */
+const linked=c=>{c=oldMax(Object.assign({},c));if(GAME==='math'&&!('who' in c))c.who='parent';return c};
 function shareable(c){
-  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','getal','mix','showAns','tabs']:c.src==='list'?['src','words']:['src','gen','must','maxLen'];
+  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','getal','mix','showAns','tabs','who']:c.src==='list'?['src','words']:['src','gen','must','maxLen'];
   const o={};for(const k of ['game','case','steps',...own])if(k in c)o[k]=c[k];return o;
 }
 $('shareBtn').addEventListener('click',async()=>{
@@ -428,7 +468,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 card.addEventListener('click',spin);yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',reset);
 addEventListener('resize',()=>{if(!busy)setL(shown())});
-setL('?');
+app.classList.toggle('typing',typing());setL('?');
 /* opened from a shared link: play it, without touching this device's own saved settings.
    Links made before the split all open letters.html; send them on to the right game. */
 const fromLink=Share.fromHash(); // #d= (Delen, locked online) or an old #h= link (the bytes in the link itself)
@@ -441,7 +481,7 @@ if(fromLink)(fromLink.bytes?Promise.resolve(fromLink.bytes):Share.download(fromL
   const g=meta.c&&meta.c.game;
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
   shared=true;$('keepRow').hidden=false;
-  cfg=norm(Object.assign({},cfg,meta.c&&typeof meta.c==='object'?oldMax(Object.assign({},meta.c)):{}));last='';deck=[];reset(); // a link carries only its own game's settings; the rest stays this device's
+  cfg=norm(Object.assign({},cfg,meta.c&&typeof meta.c==='object'?linked(meta.c):{}));last='';deck=[];reset(); // a link carries only its own game's settings; the rest stays this device's
   hint.textContent='Gedeelde oefening. Tik om te draaien';
 }).catch(e=>{hint.textContent=LINK_ERR[e&&e.message]||'Gedeelde link kapot. Tik om te draaien'});
 /* opened from Bewaard (?bewaard=<id>): play that saved exercise, the same way as a shared link */
@@ -449,7 +489,7 @@ const savedId=!fromLink&&new URLSearchParams(location.search).get('bewaard');
 if(savedId&&window.Saves)Saves.get(savedId).then(g=>{
   if(!g||!g.cfg||typeof g.cfg!=='object'||!PAGE[g.kind])throw 0;
   if(g.kind!==GAME){location.replace(PAGE[g.kind]+location.search);return}
-  cfg=norm(Object.assign({},cfg,oldMax(Object.assign({},g.cfg))));playing(g);last='';deck=[];reset();
+  cfg=norm(Object.assign({},cfg,linked(g.cfg)));playing(g);last='';deck=[];reset();
   hint.textContent=`Bewaarde oefening: ${g.name}. Tik om te draaien`;
 }).catch(()=>{hint.textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.'});
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(shown())});
