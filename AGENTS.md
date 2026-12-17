@@ -73,6 +73,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 - **Layout:** one column (`main`, max 520px), on every screen. Landscape is not supported: there is no two-column layout,
   a phone held sideways shows the same column and scrolls. Short screens (`max-height:760px`) get slimmer buttons.
 - **Motion:** every animation must respect `prefers-reduced-motion` (the global rule in `base.css` covers CSS; JS checks `matchMedia`).
+- **Battery:** endless animations pause after 20 s without a touch and in a background tab (`reward.js`). Anything that plays by itself
+  waits for `Reward.awake()`; a timer that ticks stops on `visibilitychange`.
 - **Words:** Dutch, short, encouraging: "Goed zo!", "Probeer nog eens.", "Hoera!". Tell the parent what to do next in a `.tip` line.
 - **New and unfinished things** get the `beta` badge (`<span class="beta">beta</span>`).
 

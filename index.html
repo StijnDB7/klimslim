@@ -122,7 +122,7 @@ const lbl=()=>host.setAttribute('aria-label','Beloning: '+(Reward.list().find(r=
 host.addEventListener('click',()=>{h.next();lbl()});
 host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.next();lbl()}});
 /* preview: the rabbit plays by itself, mostly forward with now and then a miss */
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async()=>{for(;;){await new Promise(r=>setTimeout(r,1400));if(h.pos>=h.steps){h.reset();continue}if(h.pos>=2&&Math.random()<.25)await h.down();else await h.up()}})();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async()=>{for(;;){await new Promise(r=>setTimeout(r,1400));await Reward.awake();if(h.pos>=h.steps){h.reset();continue}if(h.pos>=2&&Math.random()<.25)await h.down();else await h.up()}})();
 /* first visit: show how it works once */
 try{if(!localStorage.getItem('klimslim-help-seen')){localStorage.setItem('klimslim-help-seen','1');Help.open('klimslim')}}catch(e){}
 }

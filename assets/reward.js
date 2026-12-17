@@ -74,6 +74,35 @@
 
   const kit = { reduce, sleep, tween, party, clearParty, SKY_DEFS, SKY };
 
+  /* Battery: the clouds, the flag, the leaves and the other endless animations keep the screen drawing 60 times a second.
+     They rest after a while without a touch and in a background tab, and go on at the next touch. */
+  const REST_MS = 20000;
+  let resting = false, restTimer = 0, paused = [], wakers = [];
+  const endless = a => !!a.effect && a.effect.getComputedTiming().iterations === Infinity;
+  function rest() {
+    clearTimeout(restTimer); resting = true;
+    paused = paused.filter(a => a.playState === 'paused');
+    for (const a of document.getAnimations()) if (endless(a) && a.playState === 'running') { a.pause(); paused.push(a) }
+  }
+  function wake() {
+    if (document.hidden) return;
+    clearTimeout(restTimer); restTimer = setTimeout(rest, REST_MS);
+    if (!resting) return;
+    resting = false;
+    for (const a of paused) if (a.playState === 'paused') a.play();
+    paused = [];
+    wakers.splice(0).forEach(f => f());
+  }
+  for (const e of ['pointerdown', 'keydown', 'touchstart', 'touchmove', 'wheel']) addEventListener(e, wake, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => document.hidden ? rest() : wake());
+  addEventListener('pageshow', wake);
+  /* something endless that starts while resting (the party at the end of a 1-minute round) gets its turn */
+  document.addEventListener('animationstart', e => {
+    if (!resting || !e.target.getAnimations || !e.target.getAnimations().some(a => endless(a) && a.playState === 'running')) return;
+    if (document.hidden) rest(); else wake();
+  }, true);
+  wake();
+
   function chosen() {
     let v = null; try { v = localStorage.getItem(KEY) } catch (e) { }
     return games[v] && !games[v].hidden ? v : (games[DEFAULT] ? DEFAULT : order[0]);
@@ -133,5 +162,7 @@
   Reward.list = () => order.map(id => ({ id, name: games[id].name }));
   Reward.get = chosen;
   Reward.set = id => { if (!games[id] || games[id].hidden) return; try { localStorage.setItem(KEY, id) } catch (e) { } };
+  /* resolves at once while the page is in use; otherwise at the next touch (for anything that plays by itself) */
+  Reward.awake = () => resting || document.hidden ? new Promise(r => wakers.push(r)) : Promise.resolve();
   window.Reward = Reward;
 })();

@@ -343,6 +343,13 @@ if(pad)pad.addEventListener('click',e=>{
   typed=k==='del'?typed.slice(0,-1):typed+k;fill();drawPad();auto();
 });
 let run=null,cd=[];
+/* the clock of the minute stands still while the page is in the background (no timer runs there) */
+function clockOn(){if(!run||run.iv)return;
+  if(document.hidden){run.left??=Math.max(0,run.end-Date.now());return}
+  if(run.left!=null){run.end=Date.now()+run.left;run.left=null}
+  run.iv=setInterval(tick,250);tick()}
+document.addEventListener('visibilitychange',()=>{if(!run)return;
+  if(document.hidden){clearInterval(run.iv);run.iv=0;run.left??=Math.max(0,run.end-Date.now())}else clockOn()});
 function stopRun(){if(run){clearInterval(run.iv);run=null}cd.forEach(clearTimeout);cd=[]}
 function tick(){if(!run)return;const left=Math.max(0,Math.ceil((run.end-Date.now())/1000));
   hint.textContent=`Nog ${left} s · ${score.right} ${score.right===1?'woord':'woorden'} gelezen`;if(Date.now()>=run.end)endRun()}
@@ -352,7 +359,7 @@ function startRun(){
   busy=true;setBtns(false);hint.textContent='Klaar om te lezen?';
   const show=t=>{setL(t);void letter.offsetWidth;letter.classList.add('land')};
   ['3','2','1'].forEach((t,i)=>cd.push(setTimeout(()=>show(t),i*800)));
-  cd.push(setTimeout(()=>{cd=[];busy=false;score.t0=Date.now();run={end:score.t0+60000,iv:setInterval(tick,250)};spin();tick()},2400));
+  cd.push(setTimeout(()=>{cd=[];busy=false;score.t0=Date.now();run={end:score.t0+60000,iv:0};spin();clockOn();tick()},2400));
 }
 function endRun(){
   const n=score.right,b=best(),rec=n>b;stopRun();clearTimeout(timer);ready=false;busy=false;setBtns(false);
