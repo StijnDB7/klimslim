@@ -40,3 +40,12 @@ has none at hand, so Verbinden, Benoemen and Verbergen stay abstract. One tap on
   Raad still finds the boxes on all three. Examples open in setup with every box marked (as Raad picks), so Start plays at once and "Aanpassen" shows marking.
   The help shows a thumbnail with "Probeer dit voorbeeld"; the empty photo screen has one line under the card.
   Not in `sw.js` FILES: the runtime cache keeps an example once it was opened.
+- 2026-12-17: Harder Verbinden and Benoemen sheets (Notion KLIM-34: children finished them in seconds). Verbinden: ten pictures to ten words
+  in two bands of five (vis beer schoen vos peer / boot lepel boom strik konijn), with the look-alike words in the same band
+  (vis/vos, beer/peer, boom/boot) so the child has to read the whole word, plus sch, str, oe, ij and two syllables. No extra words without
+  a picture: a box without a line is veiled in play, so it would give nothing away. Benoemen: twelve tiles, 3 by 4 (muis sneeuwpop slang /
+  trein sleutel huis / spin paraplu slak / eekhoorn wortel schaar), with muis/huis and slak/slang on the same sheet, not side by side.
+  New drawings in `draw.py` (the Demir sheets that import it come out the same); `sheets.py` prints the EXAMPLES entries;
+  `render.js` loads Andika with font-display:block, so a title never falls back to Fredoka. Zonnestelsel unchanged.
+  Verbinden plays rounds of N (default 5): with 5, a round is 5 of the 10 pairs and the rest is veiled; with 10 the whole sheet.
+  The screenshots in `over.html` (`assets/over/verbinden.webp`, `benoemen.webp`) still show the old sheets.
