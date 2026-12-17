@@ -30,7 +30,7 @@ window.Help = (() => {
       name: 'Letters',
       intro: 'Letters en klanken herkennen.',
       steps: [
-        'Tik op de kaart. Hij draait en stopt op een letter of klank.',
+        'Kies de letters en tik **Start**. De kaart draait en stopt op een letter of klank.',
         'Je kind zegt de klank.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
@@ -42,11 +42,12 @@ window.Help = (() => {
       name: 'Woorden',
       intro: 'Korte woorden lezen.',
       steps: [
-        'Tik op de kaart. Er verschijnt een woord.',
+        'Kies de letters en tik **Start**. Er verschijnt een woord.',
         'Je kind leest het woord voor.',
-        'Tik **Juist** of **Fout**.'
+        'Tik **Juist** of **Fout**. Daarna komt het volgende woord.',
+        'Zin in een wedstrijdje? Kies **1 minuut lezen**: na 3, 2, 1 lees je zoveel woorden als je kan. Juist telt, Fout slaat over. Haal je je record?'
       ],
-      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent en hoe lang de woorden mogen zijn. Huiswerk Konijn zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent (of tik **alle letters**) en hoe lang de woorden mogen zijn. Huiswerk Konijn zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -54,7 +55,7 @@ window.Help = (() => {
       name: 'Rekenen',
       intro: 'Sommen en tafels.',
       steps: [
-        'Tik op de kaart. Er verschijnt een som.',
+        'Kies wat je wil oefenen en tik **Start**. Er verschijnt een som.',
         'Je kind zegt de uitkomst.',
         'Tik **Juist** of **Fout**.'
       ],

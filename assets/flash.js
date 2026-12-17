@@ -2,6 +2,8 @@
    The page says which one it is with <body data-game="letters|words|math">.
    Tap the card to spin, then the parent taps Juist or Fout; the reward scene moves forward or back.
    Rekenen can also let the child type the answer on a number pad; then the game checks it (cfg.who, see answer()).
+   Woorden can also be played as "1 minuut" (cfg.play 'minute'): read as many words as you can in one minute (see startRun()).
+   The page opens with the settings sheet; Start (or Nog eens) deals the first card right away.
    Each game keeps its own settings on this device ('klimslim-letters', 'klimslim-woorden', 'klimslim-rekenen'). */
 {
 const $=id=>document.getElementById(id);
@@ -12,13 +14,13 @@ const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
 const OPS=['+','−','×','÷'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],showAns:false,tabs:[2],must:[],who:'parent'};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],showAns:false,tabs:[2],must:[],who:'parent',play:'steps'};
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
 const LPRE=`    <button data-p="b d">b d</button><button data-p="b d p q">b d p q</button><button data-p="m n u">m n u</button>
     <button data-p="oe ou au ij">oe ou au ij</button><button data-p="ij ei">ij ei</button><button data-p="ou au">ou au</button>
-    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="">Wissen</button>`;
+    <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="${ALL.join(' ')}">alle letters</button><button data-p="">Wissen</button>`;
 const SAME='<p class="same">Dezelfde letters als bij <b>Letters</b> en <b>Woorden maken</b>: kies je ze hier, dan veranderen ze daar ook.</p>';
 const SEC={
 letters:`<h3>Letters en klanken</h3>
@@ -62,9 +64,12 @@ $('sheet').innerHTML=`<div class="panel">
     <div class="pills" style="margin-top:0"><button id="keepBtn">Bewaar als mijn instellingen</button></div></div>
   ${SEC[GAME]}
   ${GAME==='math'?'':`<div class="row"><label for="case">Toon als</label><select id="case"><option value="lower">klein (b)</option><option value="upper">hoofdletter (B)</option><option value="mix">allebei</option></select></div>`}
-  <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
+  ${GAME==='words'?`<p id="playLbl" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">Spel</p>
+  <div class="seg" id="play" role="group" aria-labelledby="playLbl"><button data-v="steps">Naar de finish</button><button data-v="minute">1 minuut lezen</button></div>
+  <p id="playHelp" style="margin-top:6px"></p>`:''}
+  <div class="row" id="lenRow"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
   <div class="warn" id="warn"></div>
-  <button class="done" id="done">Klaar</button>
+  <button class="done" id="done">Start</button>
   <div class="pills" style="justify-content:center;margin-top:14px"><button id="saveBtn">Bewaren</button><button id="shareBtn">Delen</button></div>
   <p id="shareMsg" style="text-align:center;margin:0"></p>
 </div>`;
@@ -85,6 +90,7 @@ function norm(s){
   if(!['split','tot'].includes(c.mix))c.mix='split'; // old 'mix' (Gemengd, removed), missing or unknown: Splitsen, the closest
   delete c.min;delete c.max;
   c.showAns=c.showAns===true;
+  if(!['steps','minute'].includes(c.play))c.play='steps'; // Woorden: 'minute' = read as many words as you can in 1 minute
   if(!['parent','child'].includes(c.who))c.who='parent'; // Rekenen: 'child' types the answer on the pad
   if(!['list','gen'].includes(c.src))c.src='gen';
   c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
@@ -121,6 +127,12 @@ function tree(t){
 }
 /* Kind typt: a plain sum gets "= □", so the typed answer has a place on the card (the splitsbeen has its empty box) */
 const pad=$('pad'),typing=()=>GAME==='math'&&cfg.who==='child'&&!!pad;
+/* 1 minuut lezen (Woorden): words come without the spinning reel; Juist counts and moves the scene, Fout only shows the next word.
+   The finish of the scene is the record on this device ('klimslim-woorden-record'): reaching it means the record is matched. */
+const speed=()=>GAME==='words'&&cfg.play==='minute';
+const REC='klimslim-woorden-record';
+const best=()=>{try{const n=+localStorage.getItem(REC);return Number.isInteger(n)&&n>0&&n<1000?n:0}catch(e){return 0}};
+const target=()=>best()?Math.min(40,Math.max(5,best())):10;
 const eq=t=>typing()&&t[0]!=='⑂'&&/\d/.test(t)&&!t.includes('□')?t+' = □':t;
 const cell=t=>t[0]==='⑂'?`<div data-t="${esc(t)}">${tree(t)}</div>`:`<div data-t="${esc(t)}" style="font-size:${size(eq(t).replace('□','000'))}px">${esc(eq(t)).replace('□','<span class="gap"></span>')}</div>`;
 const shown=()=>{const e=reel().lastElementChild;return e.dataset.t??e.textContent};
@@ -263,7 +275,8 @@ function pick(){
   last=x.t.toLowerCase();cur=x;return x;
 }
 function spin(msg){
-  if(busy||app.classList.contains('won')||goal>=hill.steps)return; // the finish is reached, the rabbit is still on its way
+  if(busy||app.classList.contains('won')||(!speed()&&goal>=hill.steps))return; // the finish is reached, the rabbit is still on its way
+  if(speed()){if(!run)return;const fin=pick();setL(fin.t);void letter.offsetWidth;letter.classList.add('land');ready=true;setBtns(true);return}
   clearTimeout(timer);busy=true;ready=false;typed='';tries=0;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
   const items=[shown()];for(let i=0;i<9;i++)items.push(one().t);
   const fin=pick();items.push(fin.t);
@@ -296,6 +309,7 @@ function info(c=cfg){
    half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
 let missed=false;
 async function walk(){
+  if(speed()){if(!ready||!run)return;ready=false;setBtns(false);score.right++;goal=Math.min(hill.steps,goal+1);move(()=>hill.up());tick();timer=setTimeout(spin,60);return}
   if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;missed=false;
   goal=Math.min(hill.steps,goal+1);const done=move(()=>hill.up());
   if(goal>=hill.steps){await done;win()}else next(typing()?'Goed zo!':undefined);
@@ -308,6 +322,7 @@ function miss(){
   missed=true;goal=Math.max(0,goal-1);move(()=>hill.down());return false;
 }
 async function fall(){
+  if(speed()){if(!ready||!run)return;ready=false;setBtns(false);score.wrong++;if(cur)retry.push({x:cur,wait:2+ri(0,1)});timer=setTimeout(spin,60);return}
   if(!ready)return;ready=false;setBtns(false);
   if(miss())next('Die komt straks nog eens.');else next();
 }
@@ -325,10 +340,31 @@ if(pad)pad.addEventListener('click',e=>{
   if(k==='ok')return answer();
   typed=k==='del'?typed.slice(0,-1):typed.length>=4?typed:typed==='0'?k:typed+k;fill();drawPad();
 });
+let run=null,cd=[];
+function stopRun(){if(run){clearInterval(run.iv);run=null}cd.forEach(clearTimeout);cd=[]}
+function tick(){if(!run)return;const left=Math.max(0,Math.ceil((run.end-Date.now())/1000));
+  hint.textContent=`Nog ${left} s · ${score.right} ${score.right===1?'woord':'woorden'} gelezen`;if(Date.now()>=run.end)endRun()}
+/* 3, 2, 1, then one minute of words */
+function startRun(){
+  if(run||cd.length||app.classList.contains('won'))return;
+  busy=true;setBtns(false);hint.textContent='Klaar om te lezen?';
+  const show=t=>{setL(t);void letter.offsetWidth;letter.classList.add('land')};
+  ['3','2','1'].forEach((t,i)=>cd.push(setTimeout(()=>show(t),i*800)));
+  cd.push(setTimeout(()=>{cd=[];busy=false;score.t0=Date.now();run={end:score.t0+60000,iv:setInterval(tick,250)};spin();tick()},2400));
+}
+function endRun(){
+  const n=score.right,b=best(),rec=n>b;stopRun();clearTimeout(timer);ready=false;busy=false;setBtns(false);
+  if(rec)try{localStorage.setItem(REC,String(n))}catch(e){}
+  if(window.Saves&&n+score.wrong)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:60000,right:n,wrong:score.wrong,skip:0,info:'1 minuut: '+n+' gelezen · '+info()}).catch(()=>{});
+  app.classList.add('won');setL(n===1?'1 woord':n+' woorden');
+  hint.textContent=rec?(b?`Nieuw record! Vorige keer ${b}.`:'Je eerste record!'):b?`Goed gelezen! Je record is ${b}.`:'Tik op Nog eens om het opnieuw te proberen.';
+  chain.then(()=>hill.win(rec?'Record!':'Hoera!'));
+}
+const go=()=>speed()?startRun():spin(); // Start and Nog eens: the first card comes right away
 function win(){
   if(window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent='Tik om te draaien'}
+function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -348,6 +384,9 @@ function drawSheet(){
     $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
   }
   if(GAME==='words'){
+    for(const b of $('play').children){b.classList.toggle('on',b.dataset.v===d.play);b.setAttribute('aria-pressed',b.dataset.v===d.play)}
+    $('lenRow').style.display=d.play==='minute'?'none':'';
+    $('playHelp').textContent=d.play==='minute'?`Lees zoveel woorden als je kan in 1 minuut. Tik Juist bij elk goed gelezen woord, Fout om over te slaan.${best()?` Record op dit toestel: ${best()}.`:''}`:'Elk goed gelezen woord is een stap naar de finish.';
     for(const b of $('src').children)b.classList.toggle('on',b.dataset.s===d.src);
     $('srcList').style.display=d.src==='list'?'':'none';$('srcGen').style.display=d.src==='gen'?'':'none';
     $('genChips').innerHTML=ALL.map(l=>{const m=d.must.includes(l);return `<button data-l="${l}" class="${l.length>1?'two ':''}${d.gen.includes(l)?'on':''}${m?' must':''}" aria-pressed="${d.gen.includes(l)}"${m?` aria-label="${l}, moet erin"`:''}>${l}</button>`}).join('');
@@ -381,6 +420,7 @@ clickOn('wpre',b=>{$('words').value=b.dataset.w.split(',').join('\n');check()});
 clickOn('src',b=>{d.src=b.dataset.s;drawSheet()});
 clickOn('mix',b=>{d.mix=b.dataset.m;drawSheet()});
 clickOn('who',b=>{d.who=b.dataset.v;drawSheet()});
+clickOn('play',b=>{d.play=b.dataset.v;drawSheet()});
 clickOn('genChips',b=>{if(pressed){pressed=false;return}const l=b.dataset.l;if(d.gen.includes(l)){d.gen=d.gen.filter(x=>x!==l);d.must=d.must.filter(x=>x!==l)}else d.gen=[...d.gen,l];drawSheet()});
 clickOn('gpre',b=>{d.gen=b.dataset.p.split(' ').filter(Boolean);d.must=d.must.filter(l=>d.gen.includes(l));drawSheet()});
 /* long press on a Woorden maken chip: the letter must be in every word (it is also switched on); again: no longer a must.
@@ -398,20 +438,22 @@ if(on('genChips')){
 }
 if(on('maxLen'))$('maxLen').addEventListener('change',check);
 for(const id of ['words','tab'])if(on(id))$(id).addEventListener('input',check);
-$('gear').addEventListener('click',()=>{
-  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must],getal:cfg.getal,mix:cfg.mix,who:cfg.who};
+function openSheet(){
+  if(run||cd.length){stopRun();reset()} // the minute stops; Start begins a new one
+  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must],getal:cfg.getal,mix:cfg.mix,who:cfg.who,play:cfg.play};
   if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
   if(on('tab')){$('tab').value=cfg.tabs.join(', ');$('showAns').checked=!!cfg.showAns}
   $('len').value=String(cfg.steps);
   drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
-});
+}
+$('gear').addEventListener('click',openSheet);
 function closeSheet(){$('sheet').classList.remove('on');$('gear').focus()}
 function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
-  if(GAME==='words'){c.src=d.src;c.gen=ALL.filter(l=>d.gen.includes(l));c.must=ALL.filter(l=>d.must.includes(l)&&c.gen.includes(l));c.maxLen=+$('maxLen').value}
+  if(GAME==='words'){c.play=d.play;c.src=d.src;c.gen=ALL.filter(l=>d.gen.includes(l));c.must=ALL.filter(l=>d.must.includes(l)&&c.gen.includes(l));c.maxLen=+$('maxLen').value}
   if(GAME==='math'){c.getal=d.getal;c.mix=d.mix;c.who=d.who;c.showAns=$('showAns').checked}
   const t=parseTabs();if(t.length)c.tabs=t;
   if(on('case'))c.case=$('case').value;
@@ -424,7 +466,7 @@ function apply(c=cfg){
 /* a shared or saved Rekenen exercise from before "Kind typt" has no who: it was made for the parent, so it plays that way */
 const linked=c=>{c=oldMax(Object.assign({},c));if(GAME==='math'&&!('who' in c))c.who='parent';return c};
 function shareable(c){
-  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','getal','mix','showAns','tabs','who']:c.src==='list'?['src','words']:['src','gen','must','maxLen'];
+  const own=GAME==='letters'?['letters']:GAME==='math'?['ops','getal','mix','showAns','tabs','who']:c.src==='list'?['play','src','words']:['play','src','gen','must','maxLen'];
   const o={};for(const k of ['game','case','steps',...own])if(k in c)o[k]=c[k];return o;
 }
 $('shareBtn').addEventListener('click',async()=>{
@@ -455,20 +497,20 @@ $('saveBtn').addEventListener('click',async()=>{
     const id=await Saves.put({id:r.alt||!savedEx?undefined:savedEx.id,name:r.name,kind:GAME,cfg:keep});
     cfg=norm(Object.assign({},cfg,keep));playing({id,name:r.name});
     history.replaceState(null,'',location.pathname+'?bewaard='+encodeURIComponent(id));
-    closeSheet();last='';deck=[];reset();hint.textContent=`Bewaard als „${r.name}”. Tik om te draaien`;
+    closeSheet();last='';deck=[];reset();hint.textContent=`Bewaard als „${r.name}”. Tik om te ${speed()?'starten':'draaien'}`;
   }catch(e){$('shareMsg').textContent='Bewaren lukte niet. Is het toestel vol?'}
 });
-$('done').addEventListener('click',()=>{apply();save();closeSheet();last='';deck=[];reset();if(savedEx)hint.textContent=`Bewaarde oefening: ${savedEx.name}. Tik om te draaien`});
+$('done').addEventListener('click',()=>{if($('done').disabled)return;apply();save();closeSheet();last='';deck=[];reset();go()});
 $('keepBtn').addEventListener('click',()=>{
   if($('done').disabled)return;shared=false;savedEx=null;$('keepRow').hidden=true;document.title=`${NAME[GAME]} · Huiswerk Konijn`;apply();save();
   history.replaceState(null,'',location.pathname); // the link (or ?bewaard=) is no longer needed
-  closeSheet();last='';deck=[];reset();
+  closeSheet();last='';deck=[];reset();go();
 });
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-card.addEventListener('click',spin);yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',reset);
+card.addEventListener('click',()=>speed()?startRun():spin());yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',()=>{reset();go()});
 addEventListener('resize',()=>{if(!busy)setL(shown())});
-app.classList.toggle('typing',typing());setL('?');
+app.classList.toggle('typing',typing());reset();
 /* opened from a shared link: play it, without touching this device's own saved settings.
    Links made before the split all open letters.html; send them on to the right game. */
 const fromLink=Share.fromHash(); // #d= (Delen, locked online) or an old #h= link (the bytes in the link itself)
@@ -482,7 +524,7 @@ if(fromLink)(fromLink.bytes?Promise.resolve(fromLink.bytes):Share.download(fromL
   if(g&&g!==GAME&&PAGE[g]){location.replace(PAGE[g]+location.hash);return}
   shared=true;$('keepRow').hidden=false;
   cfg=norm(Object.assign({},cfg,meta.c&&typeof meta.c==='object'?linked(meta.c):{}));last='';deck=[];reset(); // a link carries only its own game's settings; the rest stays this device's
-  hint.textContent='Gedeelde oefening. Tik om te draaien';
+  hint.textContent='Gedeelde oefening. Tik om te draaien';openSheet();
 }).catch(e=>{hint.textContent=LINK_ERR[e&&e.message]||'Gedeelde link kapot. Tik om te draaien'});
 /* opened from Bewaard (?bewaard=<id>): play that saved exercise, the same way as a shared link */
 const savedId=!fromLink&&new URLSearchParams(location.search).get('bewaard');
@@ -490,7 +532,9 @@ if(savedId&&window.Saves)Saves.get(savedId).then(g=>{
   if(!g||!g.cfg||typeof g.cfg!=='object'||!PAGE[g.kind])throw 0;
   if(g.kind!==GAME){location.replace(PAGE[g.kind]+location.search);return}
   cfg=norm(Object.assign({},cfg,linked(g.cfg)));playing(g);last='';deck=[];reset();
-  hint.textContent=`Bewaarde oefening: ${g.name}. Tik om te draaien`;
-}).catch(()=>{hint.textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.'});
+  hint.textContent=`Bewaarde oefening: ${g.name}. Tik om te draaien`;openSheet();
+}).catch(()=>{hint.textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.';openSheet()});
+/* the page opens with the settings: check them, tap Start, play (a link or saved exercise opens them once it is loaded) */
+if(!fromLink&&!savedId)openSheet();
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(shown())});
 }
