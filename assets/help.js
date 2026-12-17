@@ -57,10 +57,10 @@ window.Help = (() => {
       intro: 'Sommen en tafels.',
       steps: [
         'Kies wat je wil oefenen en tik **Start**. Er verschijnt een som.',
-        'Je kind zegt de uitkomst.',
-        'Tik **Juist** of **Fout**.'
+        'Je kind tikt het antwoord met de cijfers onder de kaart.',
+        'Huiswerk Konijn kijkt zelf na. Is het fout, dan mag je kind nog eens proberen.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind zegt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Speelt je kind alleen? Kies bij **Wie antwoordt?** voor **Kind typt**: je kind tikt het antwoord met de cijfers onder de kaart en Huiswerk Konijn kijkt zelf na. Is het fout, dan mag je kind nog eens proberen; na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',

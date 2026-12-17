@@ -81,7 +81,7 @@ function flashWhat(g){
   if(g.kind==='letters')return arr(c.letters).join(' ');
   if(g.kind==='words')return c.src==='list'?`${arr(c.words).length} eigen woorden`:`Woorden maken · ${arr(c.gen).length} letters${arr(c.must).length?' · ★ '+arr(c.must).join(' '):''}`;
   const ops=arr(c.ops),pm=ops.includes('+')||ops.includes('−'),tb=ops.includes('×')||ops.includes('÷');
-  return ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(tb?` · tafel ${arr(c.tabs).join(', ')}`:'')+(c.who==='child'?' · typen':'');
+  return ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(tb?` · tafel ${arr(c.tabs).join(', ')}`:'');
 }
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ratio=p=>{const n=p.right+p.wrong;return n?p.right/n:1};
