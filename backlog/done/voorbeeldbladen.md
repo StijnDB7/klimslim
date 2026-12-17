@@ -49,3 +49,6 @@ has none at hand, so Verbinden, Benoemen and Verbergen stay abstract. One tap on
   `render.js` loads Andika with font-display:block, so a title never falls back to Fredoka. Zonnestelsel unchanged.
   Verbinden plays rounds of N (default 5): with 5, a round is 5 of the 10 pairs and the rest is veiled; with 10 the whole sheet.
   The screenshots in `over.html` (`assets/over/verbinden.webp`, `benoemen.webp`) still show the old sheets.
+- 2026-12-17: Follow-up: the Verbinden sheet is almost square now, so it fills a phone's width and a word box is about 64 by 46 px to tap (was
+  under 44). It opens with 10 steps, the whole sheet (`n` in `EXAMPLES`), without changing the number kept on the device.
+  Retook `verbinden.webp`, `benoemen.webp` and `verbind-setup.webp` for `over.html`.

@@ -1,51 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1754" viewBox="0 0 1240 1754">
-<rect width="1240" height="1754" fill="#fffdf8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1290" viewBox="0 0 1240 1290">
+<rect width="1240" height="1290" fill="#fffdf8"/>
 <text x="620.0" y="112" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="64" font-weight="bold" fill="#1d2b3a">Wat hoort bij elkaar?</text>
 <text x="620.0" y="168" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="34" fill="#5a6b7d">Verbind het prentje met het woord.</text>
-<defs><clipPath id="pan"><rect x="60" y="215" width="1120" height="1444" rx="36"/></clipPath></defs><g clip-path="url(#pan)"><rect x="60" y="215" width="1120" height="1444" fill="#fff4dc"/><circle cx="1140" cy="250" r="110" fill="#ffe3a8"/><circle cx="110" cy="1620" r="150" fill="#ffe3a8"/><circle cx="1180" cy="940" r="60" fill="#ffe3a8"/><circle cx="90" cy="520" r="50" fill="#ffe3a8"/>
+<defs><clipPath id="pan"><rect x="16" y="200" width="1208" height="1032" rx="36"/></clipPath></defs><g clip-path="url(#pan)"><rect x="16" y="200" width="1208" height="1032" fill="#fff4dc"/><circle cx="1220" cy="230" r="90" fill="#ffe3a8"/><circle cx="20" cy="1220" r="100" fill="#ffe3a8"/>
 </g>
-<rect x="80" y="342.0" width="1080" height="560" rx="30" fill="#fffaf0" stroke="#f3d79a" stroke-width="4"/>
-<g transform="rotate(0 188.0 465.0)"><rect x="90.0" y="372.0" width="196" height="186" rx="28" fill="#ffe3d3" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tvis90372"><rect x="90.0" y="372.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tvis90372)">
-<g transform="translate(105.0 398.6) scale(0.83)"><path d="M40 80 C70 35 130 35 150 80 C130 125 70 125 40 80 Z" fill="#5fa8d3" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="26" y="210" width="1188" height="488" rx="30" fill="#fffaf0" stroke="#f3d79a" stroke-width="4"/>
+<g transform="rotate(0 144.8 330.0)"><rect x="37.8" y="230" width="214" height="200" rx="28" fill="#ffe3d3" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tvis37230"><rect x="37.8" y="230" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tvis37230)">
+<g transform="translate(52.80000000000001 256.4) scale(0.92)"><path d="M40 80 C70 35 130 35 150 80 C130 125 70 125 40 80 Z" fill="#5fa8d3" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M148 80 L185 50 L180 110 Z" fill="#5fa8d3" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="70" cy="72" r="7" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="71" cy="73" r="3" fill="#1d2b3a"/>
 <path d="M100 50 C110 70 110 90 100 110" stroke="#1d2b3a" stroke-width="3" fill="none"/>
 <circle cx="30" cy="50" r="6" fill="none" stroke="#5fa8d3" stroke-width="3"/><circle cx="22" cy="30" r="4" fill="none" stroke="#5fa8d3" stroke-width="3"/></g></g>
-<rect x="90.0" y="372.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="188.0" cy="590.0" r="13" fill="#1d2b3a"/>
-<circle cx="188.0" cy="740.0" r="13" fill="#1d2b3a"/>
-<rect x="90.0" y="772.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="188.0" y="838.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">peer</text>
-<g transform="rotate(0 404.0 465.0)"><rect x="306.0" y="372.0" width="196" height="186" rx="28" fill="#dff3d8" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tbeer306372"><rect x="306.0" y="372.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tbeer306372)">
-<g transform="translate(321.0 398.6) scale(0.83)"><circle cx="70" cy="30" r="15" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="30" r="15" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="30" r="7" fill="#d9b08a"/><circle cx="130" cy="30" r="7" fill="#d9b08a"/>
+<rect x="37.8" y="230" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="144.8" cy="459" r="13" fill="#1d2b3a"/>
+<circle cx="144.8" cy="501" r="13" fill="#1d2b3a"/>
+<rect x="37.8" y="530" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="144.8" y="621.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">peer</text>
+<g transform="rotate(0 382.40000000000003 330.0)"><rect x="275.40000000000003" y="230" width="214" height="200" rx="28" fill="#dff3d8" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tbeer275230"><rect x="275.40000000000003" y="230" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tbeer275230)">
+<g transform="translate(290.40000000000003 256.4) scale(0.92)"><circle cx="70" cy="30" r="15" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="30" r="15" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="30" r="7" fill="#d9b08a"/><circle cx="130" cy="30" r="7" fill="#d9b08a"/>
 <ellipse cx="100" cy="116" rx="46" ry="36" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="100" cy="122" rx="26" ry="22" fill="#d9b08a"/>
 <ellipse cx="56" cy="106" rx="12" ry="22" transform="rotate(25 56 106)" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="144" cy="106" rx="12" ry="22" transform="rotate(-25 144 106)" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <ellipse cx="72" cy="148" rx="20" ry="10" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="128" cy="148" rx="20" ry="10" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="100" cy="60" r="36" fill="#9a6338" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="100" cy="74" rx="17" ry="13" fill="#d9b08a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <ellipse cx="100" cy="67" rx="7" ry="5" fill="#1d2b3a"/><path d="M100 72 L100 79 M92 80 C96 84 104 84 108 80" fill="none" stroke="#1d2b3a" stroke-width="3" stroke-linecap="round"/>
 <circle cx="86" cy="52" r="4.5" fill="#1d2b3a"/><circle cx="114" cy="52" r="4.5" fill="#1d2b3a"/></g></g>
-<rect x="306.0" y="372.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="404.0" cy="590.0" r="13" fill="#1d2b3a"/>
-<circle cx="404.0" cy="740.0" r="13" fill="#1d2b3a"/>
-<rect x="306.0" y="772.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="404.0" y="838.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">vos</text>
-<g transform="rotate(0 620.0 465.0)"><rect x="522.0" y="372.0" width="196" height="186" rx="28" fill="#dcecff" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tschoen522372"><rect x="522.0" y="372.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tschoen522372)">
-<g transform="translate(537.0 398.6) scale(0.83)"><path d="M28 128 L30 66 C30 58 38 54 46 56 L72 62 C78 78 98 88 124 92 L160 98 C178 102 188 112 188 128 Z" fill="#2d7ff9" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="275.40000000000003" y="230" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="382.40000000000003" cy="459" r="13" fill="#1d2b3a"/>
+<circle cx="382.40000000000003" cy="501" r="13" fill="#1d2b3a"/>
+<rect x="275.40000000000003" y="530" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="382.40000000000003" y="621.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">vos</text>
+<g transform="rotate(0 620.0 330.0)"><rect x="513.0" y="230" width="214" height="200" rx="28" fill="#dcecff" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tschoen513230"><rect x="513.0" y="230" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tschoen513230)">
+<g transform="translate(528.0 256.4) scale(0.92)"><path d="M28 128 L30 66 C30 58 38 54 46 56 L72 62 C78 78 98 88 124 92 L160 98 C178 102 188 112 188 128 Z" fill="#2d7ff9" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M30 66 C40 70 58 70 72 62" fill="none" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="22" y="124" width="172" height="18" rx="9" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M78 70 L66 84 M90 78 L78 92 M102 84 L92 96" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
 <path d="M150 100 C160 104 168 112 170 122" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></g>
-<rect x="522.0" y="372.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="620.0" cy="590.0" r="13" fill="#1d2b3a"/>
-<circle cx="620.0" cy="740.0" r="13" fill="#1d2b3a"/>
-<rect x="522.0" y="772.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="620.0" y="838.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">beer</text>
-<g transform="rotate(0 836.0 465.0)"><rect x="738.0" y="372.0" width="196" height="186" rx="28" fill="#fff1c2" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tvos738372"><rect x="738.0" y="372.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tvos738372)">
-<g transform="translate(753.0 398.6) scale(0.83)"><path d="M140 100 C175 100 195 70 180 45 C178 70 165 85 135 88 Z" fill="#e8823a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="513.0" y="230" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="620.0" cy="459" r="13" fill="#1d2b3a"/>
+<circle cx="620.0" cy="501" r="13" fill="#1d2b3a"/>
+<rect x="513.0" y="530" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="620.0" y="621.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">beer</text>
+<g transform="rotate(0 857.5999999999999 330.0)"><rect x="750.5999999999999" y="230" width="214" height="200" rx="28" fill="#fff1c2" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tvos750230"><rect x="750.5999999999999" y="230" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tvos750230)">
+<g transform="translate(765.5999999999999 256.4) scale(0.92)"><path d="M140 100 C175 100 195 70 180 45 C178 70 165 85 135 88 Z" fill="#e8823a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M180 45 C190 55 190 68 184 76 C178 66 176 56 180 45 Z" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <ellipse cx="110" cy="100" rx="42" ry="24" fill="#e8823a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M85 115 L85 148 M100 120 L100 148 M125 120 L125 148 M138 114 L138 148" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -53,69 +53,69 @@
 <path d="M38 68 C45 60 95 60 102 68 C104 85 85 100 70 112 C55 100 36 85 38 68 Z" fill="#e8823a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M52 92 C60 98 80 98 88 92 C82 104 76 108 70 112 C64 108 58 104 52 92 Z" fill="#fff"/>
 <circle cx="70" cy="110" r="5" fill="#1d2b3a"/><circle cx="56" cy="80" r="4.5" fill="#1d2b3a"/><circle cx="84" cy="80" r="4.5" fill="#1d2b3a"/></g></g>
-<rect x="738.0" y="372.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="836.0" cy="590.0" r="13" fill="#1d2b3a"/>
-<circle cx="836.0" cy="740.0" r="13" fill="#1d2b3a"/>
-<rect x="738.0" y="772.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="836.0" y="838.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">vis</text>
-<g transform="rotate(0 1052.0 465.0)"><rect x="954.0" y="372.0" width="196" height="186" rx="28" fill="#f1e2ff" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tpeer954372"><rect x="954.0" y="372.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tpeer954372)">
-<g transform="translate(969.0 398.6) scale(0.83)"><path d="M100 32 C86 32 82 44 82 56 C82 72 58 84 56 112 C54 140 78 152 100 152 C122 152 146 140 144 112 C142 84 118 72 118 56 C118 44 114 32 100 32 Z" fill="#c9d65a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="750.5999999999999" y="230" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="857.5999999999999" cy="459" r="13" fill="#1d2b3a"/>
+<circle cx="857.5999999999999" cy="501" r="13" fill="#1d2b3a"/>
+<rect x="750.5999999999999" y="530" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="857.5999999999999" y="621.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">vis</text>
+<g transform="rotate(0 1095.1999999999998 330.0)"><rect x="988.1999999999999" y="230" width="214" height="200" rx="28" fill="#f1e2ff" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tpeer988230"><rect x="988.1999999999999" y="230" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tpeer988230)">
+<g transform="translate(1003.1999999999998 256.4) scale(0.92)"><path d="M100 32 C86 32 82 44 82 56 C82 72 58 84 56 112 C54 140 78 152 100 152 C122 152 146 140 144 112 C142 84 118 72 118 56 C118 44 114 32 100 32 Z" fill="#c9d65a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M76 104 C72 118 76 132 88 138" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
 <path d="M100 34 C100 24 104 16 110 10" fill="none" stroke="#8d6346" stroke-width="6" stroke-linecap="round"/>
 <path d="M106 20 C118 6 140 8 148 16 C136 28 118 28 106 20 Z" fill="#6aa84f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></g>
-<rect x="954.0" y="372.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="1052.0" cy="590.0" r="13" fill="#1d2b3a"/>
-<circle cx="1052.0" cy="740.0" r="13" fill="#1d2b3a"/>
-<rect x="954.0" y="772.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="1052.0" y="838.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">schoen</text>
-<rect x="80" y="972.0" width="1080" height="560" rx="30" fill="#fffaf0" stroke="#f3d79a" stroke-width="4"/>
-<g transform="rotate(0 188.0 1095.0)"><rect x="90.0" y="1002.0" width="196" height="186" rx="28" fill="#fff1c2" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tboot901002"><rect x="90.0" y="1002.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tboot901002)">
-<g transform="translate(105.0 1028.6) scale(0.83)"><path d="M106 26 L106 104" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 30 L162 96 L110 96 Z" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M102 40 L60 96 L102 96 Z" fill="#ffd23f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="988.1999999999999" y="230" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="1095.1999999999998" cy="459" r="13" fill="#1d2b3a"/>
+<circle cx="1095.1999999999998" cy="501" r="13" fill="#1d2b3a"/>
+<rect x="988.1999999999999" y="530" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="1095.1999999999998" y="621.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">schoen</text>
+<rect x="26" y="730" width="1188" height="488" rx="30" fill="#fffaf0" stroke="#f3d79a" stroke-width="4"/>
+<g transform="rotate(0 144.8 850.0)"><rect x="37.8" y="750" width="214" height="200" rx="28" fill="#fff1c2" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tboot37750"><rect x="37.8" y="750" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tboot37750)">
+<g transform="translate(52.80000000000001 776.4) scale(0.92)"><path d="M106 26 L106 104" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 30 L162 96 L110 96 Z" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M102 40 L60 96 L102 96 Z" fill="#ffd23f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M106 24 L130 30 L106 36 Z" fill="#d9534f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M22 104 L178 104 L158 134 L42 134 Z" fill="#d9534f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="70" cy="118" r="5" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="100" cy="118" r="5" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="118" r="5" fill="#fff" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M6 146 C30 138 50 152 76 144 C100 136 124 152 150 144 C170 138 186 148 196 144" fill="none" stroke="#5fb4e6" stroke-width="6" stroke-linecap="round"/></g></g>
-<rect x="90.0" y="1002.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="188.0" cy="1220.0" r="13" fill="#1d2b3a"/>
-<circle cx="188.0" cy="1370.0" r="13" fill="#1d2b3a"/>
-<rect x="90.0" y="1402.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="188.0" y="1468.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">boom</text>
-<g transform="rotate(0 404.0 1095.0)"><rect x="306.0" y="1002.0" width="196" height="186" rx="28" fill="#f1e2ff" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tlepel3061002"><rect x="306.0" y="1002.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tlepel3061002)">
-<g transform="translate(321.0 1028.6) scale(0.83)"><g transform="rotate(-38 100 80)"><rect x="93" y="70" width="14" height="92" rx="7" fill="#c7d0d9" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="37.8" y="750" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="144.8" cy="979" r="13" fill="#1d2b3a"/>
+<circle cx="144.8" cy="1021" r="13" fill="#1d2b3a"/>
+<rect x="37.8" y="1050" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="144.8" y="1141.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">boom</text>
+<g transform="rotate(0 382.40000000000003 850.0)"><rect x="275.40000000000003" y="750" width="214" height="200" rx="28" fill="#f1e2ff" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tlepel275750"><rect x="275.40000000000003" y="750" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tlepel275750)">
+<g transform="translate(290.40000000000003 776.4) scale(0.92)"><g transform="rotate(-38 100 80)"><rect x="93" y="70" width="14" height="92" rx="7" fill="#c7d0d9" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <ellipse cx="100" cy="40" rx="26" ry="36" fill="#c7d0d9" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="100" cy="42" rx="16" ry="25" fill="#e6ebf0"/>
 <path d="M92 26 C88 34 88 46 92 54" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></g></g>
-<rect x="306.0" y="1002.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="404.0" cy="1220.0" r="13" fill="#1d2b3a"/>
-<circle cx="404.0" cy="1370.0" r="13" fill="#1d2b3a"/>
-<rect x="306.0" y="1402.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="404.0" y="1468.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">strik</text>
-<g transform="rotate(0 620.0 1095.0)"><rect x="522.0" y="1002.0" width="196" height="186" rx="28" fill="#d6f4f1" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tboom5221002"><rect x="522.0" y="1002.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tboom5221002)">
-<g transform="translate(537.0 1028.6) scale(0.83)"><rect x="88" y="95" width="24" height="55" fill="#8d6346" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="275.40000000000003" y="750" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="382.40000000000003" cy="979" r="13" fill="#1d2b3a"/>
+<circle cx="382.40000000000003" cy="1021" r="13" fill="#1d2b3a"/>
+<rect x="275.40000000000003" y="1050" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="382.40000000000003" y="1141.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">strik</text>
+<g transform="rotate(0 620.0 850.0)"><rect x="513.0" y="750" width="214" height="200" rx="28" fill="#d6f4f1" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tboom513750"><rect x="513.0" y="750" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tboom513750)">
+<g transform="translate(528.0 776.4) scale(0.92)"><rect x="88" y="95" width="24" height="55" fill="#8d6346" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="100" cy="65" r="45" fill="#6aa84f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="65" cy="85" r="28" fill="#6aa84f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="135" cy="85" r="28" fill="#6aa84f" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="85" cy="55" r="6" fill="#d9534f"/><circle cx="118" cy="70" r="6" fill="#d9534f"/><circle cx="70" cy="90" r="6" fill="#d9534f"/><circle cx="135" cy="92" r="6" fill="#d9534f"/></g></g>
-<rect x="522.0" y="1002.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="620.0" cy="1220.0" r="13" fill="#1d2b3a"/>
-<circle cx="620.0" cy="1370.0" r="13" fill="#1d2b3a"/>
-<rect x="522.0" y="1402.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="620.0" y="1468.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">konijn</text>
-<g transform="rotate(0 836.0 1095.0)"><rect x="738.0" y="1002.0" width="196" height="186" rx="28" fill="#ffdbe9" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tstrik7381002"><rect x="738.0" y="1002.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tstrik7381002)">
-<g transform="translate(753.0 1028.6) scale(0.83)"><path d="M92 86 L68 146 L82 138 L90 152 L104 92 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 86 L132 146 L118 138 L110 152 L96 92 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="513.0" y="750" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="620.0" cy="979" r="13" fill="#1d2b3a"/>
+<circle cx="620.0" cy="1021" r="13" fill="#1d2b3a"/>
+<rect x="513.0" y="1050" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="620.0" y="1141.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">konijn</text>
+<g transform="rotate(0 857.5999999999999 850.0)"><rect x="750.5999999999999" y="750" width="214" height="200" rx="28" fill="#ffdbe9" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tstrik750750"><rect x="750.5999999999999" y="750" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tstrik750750)">
+<g transform="translate(765.5999999999999 776.4) scale(0.92)"><path d="M92 86 L68 146 L82 138 L90 152 L104 92 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M108 86 L132 146 L118 138 L110 152 L96 92 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M100 76 C72 36 24 36 24 76 C24 116 72 116 100 76 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 76 C128 36 176 36 176 76 C176 116 128 116 100 76 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M90 76 C72 58 48 54 40 70" fill="none" stroke="#b8336a" stroke-width="4" stroke-linecap="round"/><path d="M110 76 C128 58 152 54 160 70" fill="none" stroke="#b8336a" stroke-width="4" stroke-linecap="round"/>
 <rect x="86" y="62" width="28" height="30" rx="10" fill="#f06ea0" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></g>
-<rect x="738.0" y="1002.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="836.0" cy="1220.0" r="13" fill="#1d2b3a"/>
-<circle cx="836.0" cy="1370.0" r="13" fill="#1d2b3a"/>
-<rect x="738.0" y="1402.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="836.0" y="1468.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">lepel</text>
-<g transform="rotate(0 1052.0 1095.0)"><rect x="954.0" y="1002.0" width="196" height="186" rx="28" fill="#e6efd0" stroke="#1d2b3a" stroke-width="6"/>
-<clipPath id="tkonijn9541002"><rect x="954.0" y="1002.0" width="196" height="186" rx="28"/></clipPath><g clip-path="url(#tkonijn9541002)">
-<g transform="translate(969.0 1028.6) scale(0.83)"><ellipse cx="82" cy="40" rx="12" ry="34" transform="rotate(-12 82 40)" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="118" cy="40" rx="12" ry="34" transform="rotate(12 118 40)" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="750.5999999999999" y="750" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="857.5999999999999" cy="979" r="13" fill="#1d2b3a"/>
+<circle cx="857.5999999999999" cy="1021" r="13" fill="#1d2b3a"/>
+<rect x="750.5999999999999" y="1050" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="857.5999999999999" y="1141.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">lepel</text>
+<g transform="rotate(0 1095.1999999999998 850.0)"><rect x="988.1999999999999" y="750" width="214" height="200" rx="28" fill="#e6efd0" stroke="#1d2b3a" stroke-width="6"/>
+<clipPath id="tkonijn988750"><rect x="988.1999999999999" y="750" width="214" height="200" rx="28"/></clipPath><g clip-path="url(#tkonijn988750)">
+<g transform="translate(1003.1999999999998 776.4) scale(0.92)"><ellipse cx="82" cy="40" rx="12" ry="34" transform="rotate(-12 82 40)" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="118" cy="40" rx="12" ry="34" transform="rotate(12 118 40)" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <ellipse cx="82" cy="42" rx="5" ry="24" transform="rotate(-12 82 42)" fill="#f4b6c8"/><ellipse cx="118" cy="42" rx="5" ry="24" transform="rotate(12 118 42)" fill="#f4b6c8"/>
 <ellipse cx="100" cy="126" rx="40" ry="30" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <ellipse cx="76" cy="150" rx="18" ry="8" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="124" cy="150" rx="18" ry="8" fill="#ece8e2" stroke="#1d2b3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -124,9 +124,9 @@
 <path d="M95 94 L105 94 L100 100 Z" fill="#e8508a" stroke="#1d2b3a" stroke-width="2" stroke-linejoin="round"/>
 <rect x="95" y="101" width="10" height="9" rx="2" fill="#fff" stroke="#1d2b3a" stroke-width="2"/><line x1="100" y1="101" x2="100" y2="110" stroke="#1d2b3a" stroke-width="1.5"/>
 <path d="M88 98 L62 92 M88 102 L62 106 M112 98 L138 92 M112 102 L138 106" stroke="#1d2b3a" stroke-width="2" stroke-linecap="round"/></g></g>
-<rect x="954.0" y="1002.0" width="196" height="186" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
-<circle cx="1052.0" cy="1220.0" r="13" fill="#1d2b3a"/>
-<circle cx="1052.0" cy="1370.0" r="13" fill="#1d2b3a"/>
-<rect x="954.0" y="1402.0" width="196" height="100" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
-<text x="1052.0" y="1468.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="52" fill="#000">boot</text>
-<text x="620.0" y="1712" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="22" fill="#9aa3ad">Huiswerk Konijn · voorbeeldblad · tekeningen vrij te gebruiken</text></svg>
+<rect x="988.1999999999999" y="750" width="214" height="200" rx="28" fill="none" stroke="#1d2b3a" stroke-width="6"/></g>
+<circle cx="1095.1999999999998" cy="979" r="13" fill="#1d2b3a"/>
+<circle cx="1095.1999999999998" cy="1021" r="13" fill="#1d2b3a"/>
+<rect x="988.1999999999999" y="1050" width="214" height="148" rx="10" fill="#fff" stroke="#000" stroke-width="6"/>
+<text x="1095.1999999999998" y="1141.0" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="55" fill="#000">boot</text>
+<text x="620.0" y="1268" text-anchor="middle" font-family="Andika, Fredoka, sans-serif" font-size="22" fill="#9aa3ad">Huiswerk Konijn · voorbeeldblad · tekeningen vrij te gebruiken</text></svg>
