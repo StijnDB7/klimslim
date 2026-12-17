@@ -39,10 +39,8 @@
 .typing .btns{display:none}.typing #pad{display:grid}.won #pad{display:none}
 #pad button{min-height:62px;padding:0;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:700 30px/1 var(--read);box-shadow:0 5px 0 var(--line);cursor:pointer;display:grid;place-items:center;transition:transform .08s,box-shadow .08s,opacity .2s}
 #pad svg{width:30px;height:30px}
-#pad .ok{background:var(--yes);color:#fff;box-shadow:0 5px 0 var(--yesD)}
-#pad .del{background:var(--soft)}
+#pad .del{grid-column:6;grid-row:1/span 2;background:var(--soft)}
 #pad button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
-#pad .ok:active:not(:disabled){box-shadow:0 1px 0 var(--yesD)}
 #pad button:disabled{opacity:.35;cursor:default}
 @media (max-height:760px){#pad button{min-height:52px;font-size:26px}#pad svg{width:26px;height:26px}}
 .gap:not(:empty),.tree .typed{color:var(--link);fill:var(--link)}

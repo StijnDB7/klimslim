@@ -140,8 +140,11 @@ function setBtns(on){yes.disabled=no.disabled=!on;drawPad()}
 function setL(t){letter.classList.remove('land');const r=reel();r.style.transition='none';r.style.transform='translateY(0)';r.innerHTML=cell(t);if(typed)fill()}
 /* Kind typt (cfg.who 'child', Rekenen only): the pad (#pad in rekenen.html) takes the place of Juist and Fout.
    typed is the answer so far, shown in the empty box of the card; tries counts the wrong answers on this card. */
-let typed='',tries=0;
-function drawPad(){if(pad)for(const b of pad.children)b.disabled=!ready||((b.dataset.k==='del'||b.dataset.k==='ok')&&!typed)}
+let typed='',tries=0,checkT=0;
+/* no OK button: as soon as there are as many digits as the answer has, it is checked, after a short moment to see the number (auto()) */
+const full=()=>!!cur&&typed.length>=String(cur.r).length;
+function auto(){clearTimeout(checkT);if(ready&&typing()&&full())checkT=setTimeout(answer,350)}
+function drawPad(){if(pad)for(const b of pad.children)b.disabled=!ready||(b.dataset.k==='del'?!typed:full())}
 function fill(v=typed,right=false){
   const e=reel().lastElementChild,b=e&&e.querySelector('.gap,.typed');if(!b)return;
   b.textContent=v;b.classList.toggle('right',right);
@@ -277,7 +280,7 @@ function pick(){
 function spin(msg){
   if(busy||app.classList.contains('won')||(!speed()&&goal>=hill.steps))return; // the finish is reached, the rabbit is still on its way
   if(speed()){if(!run)return;const fin=pick();setL(fin.t);void letter.offsetWidth;letter.classList.add('land');ready=true;setBtns(true);return}
-  clearTimeout(timer);busy=true;ready=false;typed='';tries=0;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
+  clearTimeout(timer);clearTimeout(checkT);busy=true;ready=false;typed='';tries=0;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
   const items=[shown()];for(let i=0;i<9;i++)items.push(one().t);
   const fin=pick();items.push(fin.t);
   const r=reel();r.style.transition='none';r.style.transform='translateY(0)';
@@ -326,7 +329,7 @@ async function fall(){
   if(!ready)return;ready=false;setBtns(false);
   if(miss())next('Die komt straks nog eens.');else next();
 }
-/* Kind typt: OK on the pad. Right: as Juist. Wrong: as Fout (once per card, like Aanwijzen), the box is cleared
+/* Kind typt: checks what was typed (see auto()). Right: as Juist. Wrong: as Fout (once per card, like Aanwijzen), the box is cleared
    and the child tries again; a second wrong answer shows the right one, then the next card */
 function answer(){
   if(!ready||!typed||!cur)return;
@@ -337,8 +340,7 @@ function answer(){
 }
 if(pad)pad.addEventListener('click',e=>{
   const b=e.target.closest('button'),k=b&&b.dataset.k;if(!k||b.disabled||!ready)return;
-  if(k==='ok')return answer();
-  typed=k==='del'?typed.slice(0,-1):typed.length>=4?typed:typed==='0'?k:typed+k;fill();drawPad();
+  typed=k==='del'?typed.slice(0,-1):typed+k;fill();drawPad();auto();
 });
 let run=null,cd=[];
 function stopRun(){if(run){clearInterval(run.iv);run=null}cd.forEach(clearTimeout);cd=[]}
@@ -364,7 +366,7 @@ const go=()=>speed()?startRun():spin(); // Start and Nog eens: the first card co
 function win(){
   if(window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
+function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -440,7 +442,7 @@ if(on('maxLen'))$('maxLen').addEventListener('change',check);
 for(const id of ['words','tab'])if(on(id))$(id).addEventListener('input',check);
 function openSheet(){
   if(run||cd.length){stopRun();reset()} // the minute stops; Start begins a new one
-  if(busy||moves||hill.busy)return;clearTimeout(timer);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must],getal:cfg.getal,mix:cfg.mix,who:cfg.who,play:cfg.play};
+  if(busy||moves||hill.busy)return;clearTimeout(timer);clearTimeout(checkT);d={letters:[...cfg.letters],ops:[...cfg.ops],src:cfg.src,gen:[...cfg.gen],must:[...cfg.must],getal:cfg.getal,mix:cfg.mix,who:cfg.who,play:cfg.play};
   if(on('maxLen'))$('maxLen').value=String(cfg.maxLen);
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
@@ -449,7 +451,7 @@ function openSheet(){
   drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
 }
 $('gear').addEventListener('click',openSheet);
-function closeSheet(){$('sheet').classList.remove('on');$('gear').focus()}
+function closeSheet(){$('sheet').classList.remove('on');$('gear').focus();auto()}
 function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
