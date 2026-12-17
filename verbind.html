@@ -176,6 +176,9 @@
 #weetBtn .weetX{display:none}
 #weetBtn[aria-pressed="false"]{opacity:.6}
 #weetBtn[aria-pressed="false"] .weetX{display:inline}
+.across #weet{top:calc(env(safe-area-inset-top,0px) + 136px)} /* below Juist and Fout when they are turned to the top (#across, base.css) */
+/* the parent's turn button only where the parent judges: not while marking, not in Verbinden with lines or Aanwijzen */
+.setup #across,.lines #across,.point #across{display:none}
 #weet b{display:block;font:600 14px var(--ui);color:var(--muted)}
 #weet i{flex:none;font-style:normal;font-size:26px;line-height:1}
 /* Verbinden with lines and Aanwijzen: a round is N right answers (Stappen tot de finish), when the sheet has more */

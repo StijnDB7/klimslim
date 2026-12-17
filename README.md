@@ -27,6 +27,7 @@ Kleine huiswerkspelletjes voor de kinderen, onder de naam Huiswerk Konijn (eerst
 
 Alle spelletjes staan op één plek: `assets/help.js` (per spel: groep, korte regel, link, kleur, icoon, naam, één zin, stappen, tip voor de ouder; `**woord**` wordt vet).
 Daaruit worden gebouwd: de kaartjes op de startpagina, de hulppagina `hulp.html` (eerst alles kort, dan de uitgebreide uitleg) en de uitleg achter het vraagteken (rechtsboven op de startpagina en in elk spel).
+Zit de ouder tegenover het kind? De knop met de pijltjes naast het vraagteken (in elk spel met Juist en Fout) zet Juist en Fout bovenaan, omgedraaid voor de ouder; onthouden op het toestel voor alle spelletjes.
 Nieuw spel? Voeg één blok toe aan `GAMES`; het verschijnt dan vanzelf op de startpagina en in de hulp. In het spel zelf zet je `data-help="naam"` op de vraagteken-knop. De startpagina toont de algemene uitleg één keer bij het eerste bezoek.
 
 ## Delen (beta)

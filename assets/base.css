@@ -63,6 +63,13 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 .big.warm{--c:#ffb020;--d:#d38a00;color:#2a1d00}
 .big:disabled{opacity:.35;box-shadow:0 2px 0 var(--d);transform:translateY(4px)}
 .big:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
+/* Ouder aan de overkant (#across, help.js): Juist and Fout go to the top, under the bar, turned 180° for the parent across the table
+   (from the child's side Fout is left, Juist right); they stick to the top edge when the page scrolls */
+#across[aria-pressed=true]{background:#1b6fd8;color:#fff}
+.across .bar{order:-2}
+.across .btns{order:-1;margin-top:0;transform:rotate(180deg);position:sticky;top:max(8px,env(safe-area-inset-top));z-index:6}
+/* a narrow phone (320px) has room for the title next to four round buttons only when they are a bit closer */
+@media (max-width:359px){.bar:has(#across){gap:6px}.bar:has(#across) .icon{width:44px;height:44px}.bar:has(#across) h1{font-size:18px}}
 button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:4px solid #1b6fd8;outline-offset:3px}
 /* hero parts */
 .hero-walk #heroBody{animation:bob .25s ease-in-out infinite alternate}
@@ -156,5 +163,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v68 · 17-12-2026"}
+:root{--ver:"v69 · 17-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

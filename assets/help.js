@@ -19,6 +19,7 @@ window.Help = (() => {
         'Kies een spel op de startpagina.',
         'Je kind antwoordt hardop. Jij tikt **Juist** of **Fout**.',
         'Bij Juist springt het konijn een stap verder, bij Fout gaat het een stapje terug.',
+        'Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staan Juist en Fout bovenaan, rechtop voor jou. Nog eens tikken zet ze terug.',
         'Liever een karategevecht? Tik op de startpagina op het tafereel: dan vecht het konijn tegen de vos. Bij Juist deelt het konijn een klap uit, bij Fout de vos. Tik nog eens om terug te wisselen.',
         'Aan de finish is het feest!'
       ],
@@ -251,6 +252,19 @@ window.Help = (() => {
   }
   /* any element with data-help="id" opens that help */
   document.addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) { e.preventDefault(); open(b.dataset.help) } });
+  /* Ouder aan de overkant: on a page with Juist and Fout (#yes), a button left of "?" moves them to the top edge, turned 180°,
+     for a parent sitting across the table; the card and the scene keep facing the child (CSS: .across in base.css).
+     One choice for every game on this device ('klimslim-overkant'); a page hides #across where its game checks itself. */
+  const q = document.querySelector('.bar .q');
+  if (q && document.getElementById('yes')) {
+    const b = document.createElement('button'), KEY = 'klimslim-overkant';
+    let on = false; try { on = localStorage.getItem(KEY) === '1' } catch (x) {}
+    const set = () => { document.documentElement.classList.toggle('across', on); b.setAttribute('aria-pressed', on) };
+    b.className = 'icon'; b.id = 'across'; b.setAttribute('aria-label', 'Ouder aan de overkant: Juist en Fout omdraaien');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>';
+    b.addEventListener('click', () => { on = !on; set(); try { localStorage.setItem(KEY, on ? '1' : '0') } catch (x) {} });
+    set(); q.before(b);
+  }
   /* "Terug" (href="./"): when we came from home, go back in history instead of loading home again,
      so the browser shows the page it kept (no reload, no flash, the scene where it was).
      The same block is in help.js and saves.js (bewaard.html loads only saves.js); defaultPrevented stops a double back. */
