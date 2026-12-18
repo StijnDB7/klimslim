@@ -71,6 +71,15 @@ footer .beta-line{flex-basis:100%;padding:10px 0 6px}
 footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
 @media (max-width:360px){.sign b{font-size:15px}.sign .ic{width:42px;height:42px}}
 @media (max-height:700px){.sign .ic{width:40px;height:40px;border-radius:13px}.sign .board{padding:8px 4px 7px}}
+/* the Christmas theme (reward.js puts thema-kerst on <html> from 1 December to 6 January, see snowball.js):
+   a snowy meadow, snow on the signs, a Santa hat on the rabbit in the logo */
+.kmuts{display:none}.thema-kerst .kmuts{display:inline}
+.thema-kerst{--meadow:light-dark(#e6f0fa,#263c6b);--meadowSoft:light-dark(#cbddef,#34497c)}
+.thema-kerst .meadow{background-image:radial-gradient(circle at 18px 22px,light-dark(#fff,#c9d6f0) 0 2px,transparent 2.6px),radial-gradient(circle at 70px 64px,light-dark(#fff,#c9d6f0) 0 1.5px,transparent 2px),radial-gradient(circle at 112px 30px,light-dark(#fff,#c9d6f0) 0 2.4px,transparent 3px);background-size:130px 90px}
+.thema-kerst .sign .board{position:relative}
+.thema-kerst .sign .board::before{content:"";position:absolute;left:-5px;right:-5px;top:-11px;height:16px;background:light-dark(#fff,#e3ebfa);border-radius:55% 45% 30% 35%/100% 100% 45% 45%;box-shadow:0 2px 0 light-dark(#bfd3ea,#7d90c0)}
+.thema-kerst .sign .board::after{content:"";position:absolute;left:18%;top:2px;width:9px;height:10px;background:light-dark(#fff,#e3ebfa);border-radius:0 0 5px 5px;box-shadow:0 2px 0 light-dark(#bfd3ea,#7d90c0),46px -1px 0 -2px light-dark(#fff,#e3ebfa)}
+.thema-kerst .sign .post{box-shadow:inset 0 3px 0 light-dark(#fff,#e3ebfa)}
 @media (min-width:553px){
   .land{background:linear-gradient(var(--skyTop) 45%,var(--meadow) 45%);padding-top:4px}
   #hill{width:100%;max-width:520px;margin:0 auto;border-radius:24px}
@@ -80,7 +89,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 <body>
 <main class="home">
   <header class="top band">
-    <h1><span class="logo" role="img" aria-label="Huiswerk Konijn">Huiswerk&nbsp;K<svg class="lo" viewBox="0 0 40 52" aria-hidden="true"><g stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><ellipse cx="13" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(10 27 13)"/></g><ellipse cx="13" cy="14" rx="1.9" ry="7.5" fill="#ffb3c1" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="14" rx="1.9" ry="7.5" fill="#ffb3c1" transform="rotate(10 27 13)"/><circle cx="20" cy="35" r="14.6" fill="#fff" stroke="currentColor" stroke-width="3.4"/><circle cx="15" cy="33" r="1.9" fill="#1d2b3a"/><circle cx="25" cy="33" r="1.9" fill="#1d2b3a"/><path d="M18.3 37.6h3.4l-1.7 1.9z" fill="#ff8fa8"/></svg>nijn<svg class="bang" viewBox="0 0 24 60" aria-hidden="true"><g fill="#3fae49"><path d="M12 13C9 7 5 4 1 4c2 4 6 8 10 10z"/><path d="M12 13c0-5 1-10 3-13 1 4 0 9-2 13z"/><path d="M12 13c3-5 7-8 11-8-1 4-5 8-10 10z"/></g><path d="M3.5 15.5Q12 10.5 20.5 15.5L14 44.5Q12 47.5 10 44.5z" fill="#ff8a2a" stroke="#e06a10" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 22h5M8.2 29h4.3M9.4 36h3.4" stroke="#e06a10" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="54.5" r="5.2" fill="#ff8a2a" stroke="#e06a10" stroke-width="1.6"/></svg></span></h1>
+    <h1><span class="logo" role="img" aria-label="Huiswerk Konijn">Huiswerk&nbsp;K<svg class="lo" viewBox="0 0 40 52" aria-hidden="true"><g stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><ellipse cx="13" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(10 27 13)"/></g><ellipse cx="13" cy="14" rx="1.9" ry="7.5" fill="#ffb3c1" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="14" rx="1.9" ry="7.5" fill="#ffb3c1" transform="rotate(10 27 13)"/><circle cx="20" cy="35" r="14.6" fill="#fff" stroke="currentColor" stroke-width="3.4"/><circle cx="15" cy="33" r="1.9" fill="#1d2b3a"/><circle cx="25" cy="33" r="1.9" fill="#1d2b3a"/><path d="M18.3 37.6h3.4l-1.7 1.9z" fill="#ff8fa8"/><g class="kmuts"><path d="M8.5 24C8 15 13 8 21 7.5c7-.5 13 3 16.5 9.5L32 22.5z" fill="#e2483d" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="6.5" y="20.5" width="27" height="7" rx="3.5" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="37.5" cy="18.5" r="4" fill="#fff" stroke="currentColor" stroke-width="3"/></g></svg>nijn<svg class="bang" viewBox="0 0 24 60" aria-hidden="true"><g fill="#3fae49"><path d="M12 13C9 7 5 4 1 4c2 4 6 8 10 10z"/><path d="M12 13c0-5 1-10 3-13 1 4 0 9-2 13z"/><path d="M12 13c3-5 7-8 11-8-1 4-5 8-10 10z"/></g><path d="M3.5 15.5Q12 10.5 20.5 15.5L14 44.5Q12 47.5 10 44.5z" fill="#ff8a2a" stroke="#e06a10" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 22h5M8.2 29h4.3M9.4 36h3.4" stroke="#e06a10" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="54.5" r="5.2" fill="#ff8a2a" stroke="#e06a10" stroke-width="1.6"/></svg></span></h1>
     <button class="icon q" data-help="klimslim" aria-label="Hoe werkt Huiswerk Konijn?">?</button>
   </header>
   <div class="land">
@@ -113,6 +122,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 <script src="assets/reward.js"></script>
 <script src="assets/rabbit.js"></script>
 <script src="assets/fight.js"></script>
+<script src="assets/snowball.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/help.js"></script>
 <script>
@@ -140,7 +150,7 @@ addEventListener('pageshow',e=>{if(e.persisted)savedCount()}); // back from a ga
 <script>
 {
 const host=document.getElementById('hill');
-const h=Reward(host,{steps:6,whole:true}); // tap the scene for the next one: rabbit race or karate (no corner button)
+const h=Reward(host,{steps:6,whole:true}); // tap the scene for the next one: rabbit race, karate (and in the Christmas period the snowball fight); no corner button
 host.tabIndex=0;host.setAttribute('role','button');
 const lbl=()=>host.setAttribute('aria-label','Beloning: '+(Reward.list().find(r=>r.id===h.game)||{}).name+'. Tik om te wisselen.');lbl();
 host.addEventListener('click',()=>{h.next();lbl()});

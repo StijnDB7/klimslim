@@ -6,7 +6,13 @@
    the reward is chosen on the home page and in each game's settings)
    The choice is kept per device in localStorage ('beloning').
    A scene registered with hidden: true (demir.js) is never offered or remembered: only a page that asks for it with
-   opts.game gets it (the Demir sheets, a small surprise). */
+   opts.game gets it (the Demir sheets, a small surprise).
+   A scene registered with season: {id, from: 'MM-DD', to: 'MM-DD'} (snowball.js, the Christmas theme) is a theme scene:
+   only in that period (the dates included, it may run over New Year) is it in the chooser, and every device starts with it.
+   A choice made in the period is kept apart (localStorage 'beloning-<season id>', with the year the period started),
+   so the choice from before ('beloning') stays untouched and comes back by itself after the period.
+   The page gets the class thema-<id> on <html> while it is on (the home page dresses up).
+   For testing: ?thema=<id> forces a theme on, ?thema=uit forces every theme off (kept for this tab in sessionStorage). */
 (function () {
   const KEY = 'beloning', DEFAULT = 'rabbit';
   const games = {}, order = [];
@@ -74,6 +80,26 @@
 
   const kit = { reduce, sleep, tween, party, clearParty, SKY_DEFS, SKY };
 
+  /* theme periods (see the top of this file). forced: 'uit', a season id, or null (go by the date) */
+  let forced = null, season = null; // season: the theme scene that is on now, {id: scene id, s: its season}
+  try {
+    const q = new URLSearchParams(location.search).get('thema');
+    if (q) { if (/^[a-z]{2,12}$/.test(q)) { forced = q; sessionStorage.setItem('klimslim-thema', q) } else sessionStorage.removeItem('klimslim-thema') }
+    else forced = sessionStorage.getItem('klimslim-thema');
+  } catch (e) { }
+  const md = s => { const m = /^(\d\d)-(\d\d)$/.exec(s || ''); return m ? +m[1] * 100 + +m[2] : 0 };
+  function inSeason(s) {
+    if (forced) return forced === s.id;
+    const d = new Date(), now = (d.getMonth() + 1) * 100 + d.getDate(), a = md(s.from), b = md(s.to);
+    return a <= b ? now >= a && now <= b : now >= a || now <= b;
+  }
+  /* the year the period started (6 January 2027 belongs to the period of December 2026) */
+  function seasonYear(s) {
+    const d = new Date(), now = (d.getMonth() + 1) * 100 + d.getDate();
+    return d.getFullYear() - (md(s.from) > md(s.to) && now <= md(s.to) ? 1 : 0);
+  }
+  const seasonKey = () => 'beloning-' + season.s.id;
+
   /* Battery: the clouds, the flag, the leaves and the other endless animations keep the screen drawing 60 times a second.
      They rest after a while without a touch and in a background tab, and go on at the next touch. */
   const REST_MS = 20000;
@@ -84,8 +110,10 @@
     paused = paused.filter(a => a.playState === 'paused');
     for (const a of document.getAnimations()) if (endless(a) && a.playState === 'running') { a.pause(); paused.push(a) }
   }
+  let lastWake = performance.now();
   function wake() {
     if (document.hidden) return;
+    lastWake = performance.now();
     clearTimeout(restTimer); restTimer = setTimeout(rest, REST_MS);
     if (!resting) return;
     resting = false;
@@ -104,8 +132,13 @@
   wake();
 
   function chosen() {
+    if (season) { // in the period: the theme scene, unless another one was tapped in this same period
+      let v = null; try { v = localStorage.getItem(seasonKey()) } catch (e) { }
+      const [id, y] = (v || '').split('@');
+      return order.includes(id) && +y === seasonYear(season.s) ? id : season.id;
+    }
     let v = null; try { v = localStorage.getItem(KEY) } catch (e) { }
-    return games[v] && !games[v].hidden ? v : (games[DEFAULT] ? DEFAULT : order[0]);
+    return order.includes(v) ? v : (games[DEFAULT] ? DEFAULT : order[0]);
   }
 
   const FLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>';
@@ -157,11 +190,21 @@
     build(games[opts.game] ? opts.game : chosen(), 0, opts.steps);
     return api;
   };
-  /* def: {name: 'shown in the chooser', create(host, opts, kit) -> api, hidden: true to keep it out of the chooser} */
-  Reward.register = (id, def) => { if (!games[id] && !def.hidden) order.push(id); games[id] = def };
+  /* def: {name: 'shown in the chooser', create(host, opts, kit) -> api, hidden: true to keep it out of the chooser,
+     season: {id, from: 'MM-DD', to: 'MM-DD'} for a theme scene that is only offered in that period} */
+  Reward.register = (id, def) => {
+    const on = def.season ? inSeason(def.season) : !def.hidden;
+    if (!games[id] && on) order.push(id);
+    games[id] = def;
+    if (def.season && on && !season) { season = { id, s: def.season }; document.documentElement.classList.add('thema-' + def.season.id) }
+  };
   Reward.list = () => order.map(id => ({ id, name: games[id].name }));
   Reward.get = chosen;
-  Reward.set = id => { if (!games[id] || games[id].hidden) return; try { localStorage.setItem(KEY, id) } catch (e) { } };
+  Reward.set = id => { if (!order.includes(id)) return; try { if (season) localStorage.setItem(seasonKey(), id + '@' + seasonYear(season.s)); else localStorage.setItem(KEY, id) } catch (e) { } };
+  /* the theme that is on now ('kerst'), or null */
+  Reward.theme = () => season ? season.s.id : null;
+  /* ms since the last touch: something that plays by itself and takes a while starts only when it can finish before the rest */
+  Reward.quiet = () => performance.now() - lastWake;
   /* resolves at once while the page is in use; otherwise at the next touch (for anything that plays by itself) */
   Reward.awake = () => resting || document.hidden ? new Promise(r => wakers.push(r)) : Promise.resolve();
   window.Reward = Reward;

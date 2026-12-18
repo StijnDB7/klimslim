@@ -1,7 +1,7 @@
 ---
 title: Seizoensthema's voor de beloning (kerst, zomer, ...)
 type: idea
-status: idea
+status: done
 priority: low
 game: all
 added: 2026-12-09
@@ -21,13 +21,19 @@ something sunny in summer). It keeps the reward scene fresh without changing how
 - Keep themes light: an overlay plus a small accessory, about 30–80 lines and 2–5 KB each, all local.
 
 ## Done when
-- The theme picker works by date and can be forced for testing (e.g. `?thema=kerst`).
-- A first theme (kerst: snow + hat) works in both scenes (hill and rabbit).
-- Overlay animation stops under `prefers-reduced-motion`.
-- Checked on a narrow phone, a tablet and in dark mode.
-- AGENTS.md section 9 ("A new reward scene") mentions that a scene should support the theme accessories.
+- [x] The theme picker works by date and can be forced for testing (e.g. `?thema=kerst`).
+- [x] A first theme (kerst) works: done as its own scene (snowball fight) instead of snow and a hat on the existing scenes, see Notes.
+- [x] Animation stops under `prefers-reduced-motion` (a still winter picture).
+- [x] Checked on a narrow phone, a tablet and in dark mode.
+- [x] AGENTS.md section 9 explains theme scenes.
 
 ## Notes
 - 2026-12-09: Estimate: setting up the theme system takes about one session, and each theme after that about 30–60 min.
   Accessories cost one placement per scene, so with many scenes, prefer shared overlays over per-character extras.
   Does not break any principle (nothing loaded from elsewhere, no build step).
+- 2026-12-18: Done for Christmas as card KLIM-39, which replaced the first theme of this idea: not an overlay on every scene,
+  but a theme scene of its own, `assets/snowball.js` ('Sneeuwballengevecht': rabbit against fox in the snow, the fox ends as a snowman).
+  `reward.js` got generic theme periods (`season` in `Reward.register`, `Reward.theme()`, `?thema=`); the period is `KERST_PERIODE`
+  (1 December to 6 January) in `snowball.js`. In the period every device starts with it; a tapped choice is kept in `beloning-kerst`
+  (with the year), so `beloning` comes back by itself afterwards. Home gets `thema-kerst`: a snowy meadow, snow on the signs, a Santa hat in the logo.
+  A summer theme can follow the same way (a new scene file with its own `season`); open a new backlog item for it.

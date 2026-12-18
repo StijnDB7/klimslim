@@ -22,11 +22,12 @@ Kleine huiswerkspelletjes voor de kinderen, onder de naam Huiswerk Konijn (eerst
 - `assets/`: gedeelde stijl en lettertypes
 - App op het beginscherm: `manifest.json` en de icoontjes in `assets/` (Android: "App installeren", iPhone: Deel → "Zet op beginscherm"). `sw.js` bewaart een kopie van de bestanden op het toestel, zodat Huiswerk Konijn na het eerste bezoek ook zonder internet opent. Met internet krijg je altijd de nieuwste versie. Nieuwe pagina of bestand? Zet het ook in de lijst `FILES` in `sw.js`.
 - Onderaan de startpagina staat een link naar de GitHub-repo en een download (ZIP), voor wie Huiswerk Konijn zelf wil gebruiken of aanpassen.
-- De beloning is het konijn dat naar de finish huppelt, of (tik op het tafereel op de startpagina) een karategevecht tussen het konijn en de vos.
+- De beloning is het konijn dat naar de finish huppelt, of (tik op het tafereel op de startpagina) een karategevecht tussen het konijn en de vos. Van 1 december tot 6 januari is er ook een kerstthema: dan begint elk toestel met een sneeuwballengevecht, en de startpagina krijgt sneeuw en een kerstmuts. Tikken wisselt tussen alle drie; die keuze geldt alleen voor de kerstperiode, daarna komt de oude keuze vanzelf terug. Testen: `?thema=kerst` zet het aan, `?thema=uit` zet het af (blijft gelden in dat tabblad).
 - Beloning:
   - `assets/reward.js`: kiest en bouwt de beloning, plus confetti en de "Hoera!"-banner
   - `assets/rabbit.js`: konijn naar de finish; juist = wortel opeten, fout = een vosje bijt in zijn staartje
   - `assets/fight.js`: karategevecht konijn tegen vos (met bandana); juist = het konijn slaat, fout = de vos; aan de finish K.O.
+  - `assets/snowball.js`: kerstthema, sneeuwballengevecht konijn (kerstmuts) tegen vos (wollen muts) achter hun sneeuwmuurtjes; juist = het konijn gooit en de muur van de vos brokkelt af, fout = de vos gooit terug; aan de finish rolt een reuzesneeuwbal over de vos en wordt hij een sneeuwman. De periode staat in `KERST_PERIODE` bovenaan het bestand.
   - Nieuwe beloning: maak een bestand dat `Reward.register('naam', {name, create})` doet met dezelfde functies (`up`, `down`, `win`, `reset`, `setSteps`) en laad het na `reward.js`.
 
 ## Hulp
