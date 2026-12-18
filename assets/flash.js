@@ -23,7 +23,7 @@ const COL={rood:'#e53935',blauw:'#1e6fe0',geel:'#ffd91a',groen:'#2fa84f',oranje:
 const COLS=Object.keys(COL);
 /* Tellen: a number to name ("3") or a few things to count (assets/dingen.js). The text of a things card is "◍wortel|3" */
 const TOT=[3,5,10],WAT=['both','num','count'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],showAns:false,tabs:[2],must:[],play:'steps',colors:['rood','blauw','geel','groen'],tot:5,wat:'both'};
+const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],tabs:[2],must:[],play:'steps',colors:['rood','blauw','geel','groen'],tot:5,wat:'both'};
 if(KLEIN)DEF.letters=['a','i','m','o','s'];
 if(KLEIN||GAME==='colors'||GAME==='count')DEF.steps=5; // the youngest: a short round
 
@@ -64,22 +64,19 @@ math:`<h3>Rekenen</h3>
     <div class="seg" id="mix" role="group" aria-labelledby="mixLbl"><button data-m="split">Splitsen</button><button data-m="tot" id="mixTot">Tot 5</button></div></div>
   <p id="nHelp" style="margin-top:6px"></p>
   <div class="row" id="tabRow"><label for="tab">Tafel van</label><input id="tab" type="text" inputmode="numeric" placeholder="6" style="width:150px"></div>
-  <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>
-  <label class="check"><input type="checkbox" id="showAns"> Toon het antwoord klein (voor de ouder)</label>`,
+  <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>`,
 colors:`<h3>Kleuren</h3>
   <p>Tik om aan of uit te zetten. Kies er minstens 2.</p>
   <div class="pills" id="cpre">
     <button data-p="rood blauw geel groen">4 kleuren</button><button data-p="rood blauw geel groen oranje paars roze">7 kleuren</button>
     <button data-p="${COLS.join(' ')}">alle kleuren</button><button data-p="">Wissen</button>
   </div>
-  <div class="chips col" id="cols"></div>
-  <label class="check"><input type="checkbox" id="showAns"> Toon de naam klein (voor de ouder)</label>`,
+  <div class="chips col" id="cols"></div>`,
 count:`<h3 id="totLbl">Tot hoeveel?</h3>
   <div class="seg" id="tot" role="group" aria-labelledby="totLbl">${TOT.map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
   <h3 id="watLbl">Wat oefenen we?</h3>
   <div class="seg" id="wat" role="group" aria-labelledby="watLbl"><button data-w="both">Allebei</button><button data-w="num">Getallen</button><button data-w="count">Tellen</button></div>
-  <p id="watHelp" style="margin-top:6px"></p>
-  <label class="check"><input type="checkbox" id="showAns"> Toon het aantal klein (voor de ouder)</label>`};
+  <p id="watHelp" style="margin-top:6px"></p>`};
 $('sheet').innerHTML=`<div class="panel">
   <h2 id="st">Instellingen</h2>
   <div id="keepRow" hidden><p id="keepTxt">Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p>
@@ -111,7 +108,7 @@ function norm(s){
   if(!(Number.isInteger(c.getal)&&c.getal>=2&&c.getal<=20))c.getal=DEF.getal;
   if(!['split','tot'].includes(c.mix))c.mix='split'; // old 'mix' (Gemengd, removed), missing or unknown: Splitsen, the closest
   delete c.min;delete c.max;
-  c.showAns=c.showAns===true;
+  delete c.showAns; // there used to be 'Toon het antwoord klein (voor de ouder)'
   if(!['steps','minute'].includes(c.play))c.play='steps'; // Woorden: 'minute' = read as many words as you can in 1 minute
   delete c.who; // Rekenen used to have "Ouder tikt" next to "Kind typt"; the child now always types
   if(!['list','gen'].includes(c.src))c.src='gen';
@@ -195,11 +192,11 @@ const split=(op,n,a)=>op==='+'?{t:`${a} + ${n-a}`,r:n,a,b:n-a,op,n}:{t:`${n} −
 function table(){const op=tbOps()[ri(0,tbOps().length-1)],n=cfg.tabs[ri(0,cfg.tabs.length-1)],k=ri(1,10);return op==='×'?{t:`${n} × ${k}`,r:n*k}:{t:`${n*k} ÷ ${n}`,r:k}}
 function anySum(n=cfg.getal){const o=pmOps();return split(o[ri(0,o.length-1)],n,ri(1,n-1))}
 function gap(x){
-  if(x.op==='+')return Math.random()<.5?{t:`${x.a} + □ = ${x.n}`,r:x.b,s:'□ = '+x.b}:{t:`□ + ${x.b} = ${x.n}`,r:x.a,s:'□ = '+x.a};
-  return {t:`${x.n} − □ = ${x.b}`,r:x.a,s:'□ = '+x.a};
+  if(x.op==='+')return Math.random()<.5?{t:`${x.a} + □ = ${x.n}`,r:x.b}:{t:`□ + ${x.b} = ${x.n}`,r:x.a};
+  return {t:`${x.n} − □ = ${x.b}`,r:x.a};
 }
 /* a gap card on N itself: for + sometimes the splitshuis (7 = 3 + □) */
-function gapN(x){return x.op==='+'&&Math.random()<1/3?{t:`${x.n} = ${x.a} + □`,r:x.b,s:'□ = '+x.b}:gap(x)}
+function gapN(x){return x.op==='+'&&Math.random()<1/3?{t:`${x.n} = ${x.a} + □`,r:x.b}:gap(x)}
 /* Tot N: a sum with no number above N; the result (+) or start (−) evenly from lo to N */
 function totSum(){
   const N=cfg.getal,o=pmOps(),lo=N>=5?3:2,hi=N;
@@ -231,9 +228,9 @@ function splitTree(){
     if(!trees.length)trees=shuffle(Array.from({length:N-1},(_,i)=>i+1));
     const a=trees.shift(),left=Math.random()<.5,t=left?`⑂${N}|${a}|_`:`⑂${N}|_|${a}`;
     if(trees.length&&p&&p.t===t){trees.push(a);continue}
-    return {t,r:N-a,s:'□ = '+(N-a)};
+    return {t,r:N-a};
   }
-  const a=ri(1,N-1);return {t:`⑂${N}|${a}|_`,r:N-a,s:'□ = '+(N-a)};
+  const a=ri(1,N-1);return {t:`⑂${N}|${a}|_`,r:N-a};
 }
 function sum(){
   const tb=tbOps().length,pm=pmOps().length;
@@ -312,7 +309,7 @@ function pick(){
 function spin(msg){
   if(busy||app.classList.contains('won')||(!speed()&&goal>=hill.steps))return; // the finish is reached, the rabbit is still on its way
   if(speed()){if(!run)return;const fin=pick();setL(fin.t);void letter.offsetWidth;letter.classList.add('land');ready=true;setBtns(true);return}
-  clearTimeout(timer);clearTimeout(checkT);busy=true;ready=false;typed='';tries=0;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';$('ans').textContent='';letter.classList.remove('land');
+  clearTimeout(timer);clearTimeout(checkT);busy=true;ready=false;typed='';tries=0;setBtns(false);hint.textContent=typeof msg==='string'?msg:'…';letter.classList.remove('land');
   const items=[shown()];for(let i=0;i<9;i++)items.push(one().t);
   const fin=pick();items.push(fin.t);
   const r=reel();r.style.transition='none';r.style.transform='translateY(0)';
@@ -322,9 +319,6 @@ function spin(msg){
   r.style.transition=`transform ${dur}ms cubic-bezier(.2,.7,.25,1.05)`;
   r.style.transform=`translateY(-${(items.length-1)*letter.clientHeight}px)`;
   setTimeout(()=>{setL(fin.t);letter.classList.add('land');hint.textContent=fin.t[0]==='⑂'?'Wat komt in het lege vakje?':ask(fin.t);
-    if(GAME==='math'&&cfg.showAns)$('ans').textContent=fin.s||'= '+fin.r;
-    if(GAME==='colors'&&cfg.showAns)$('ans').textContent=fin.t;
-    if(GAME==='count'&&cfg.showAns)$('ans').textContent=thing(fin.t)?thing(fin.t)[1]:fin.t;
     busy=false;ready=true;setBtns(true)},dur+30);
 }
 const next=msg=>{timer=setTimeout(()=>spin(msg),150)};
@@ -409,7 +403,7 @@ const go=()=>speed()?startRun():spin(); // Start and Nog eens: the first card co
 function win(){
   if(window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
   app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
-function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');$('ans').textContent='';hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
+function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -498,7 +492,6 @@ function openSheet(){
   if(on('words'))$('words').value=cfg.words.join('\n');
   if(on('case'))$('case').value=cfg.case;
   if(on('tab')){$('tab').value=cfg.tabs.join(', ')}
-  if(on('showAns'))$('showAns').checked=!!cfg.showAns;
   $('len').value=String(cfg.steps);
   drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
 }
@@ -509,7 +502,6 @@ function apply(c=cfg){
   const w=parseWords();if(w.length>=2)c.words=w;
   if(GAME==='words'){c.play=d.play;c.src=d.src;c.gen=ALL.filter(l=>d.gen.includes(l));c.must=ALL.filter(l=>d.must.includes(l)&&c.gen.includes(l));c.maxLen=+$('maxLen').value}
   if(GAME==='math'){c.getal=d.getal;c.mix=d.mix}
-  if(on('showAns'))c.showAns=$('showAns').checked;
   if(GAME==='colors')c.colors=COLS.filter(k=>d.colors.includes(k));
   if(GAME==='count'){c.tot=d.tot;c.wat=d.wat}
   const t=parseTabs();if(t.length)c.tabs=t;
@@ -522,7 +514,7 @@ function apply(c=cfg){
    The receiver's norm() fills in the rest with defaults. */
 const linked=c=>oldMax(Object.assign({},c));
 function shareable(c){
-  const own=GAME==='letters'?['letters']:GAME==='colors'?['colors','showAns']:GAME==='count'?['tot','wat','showAns']:GAME==='math'?['ops','getal','mix','showAns','tabs']:c.src==='list'?['play','src','words']:['play','src','gen','must','maxLen'];
+  const own=GAME==='letters'?['letters']:GAME==='colors'?['colors']:GAME==='count'?['tot','wat']:GAME==='math'?['ops','getal','mix','tabs']:c.src==='list'?['play','src','words']:['play','src','gen','must','maxLen'];
   const o={};for(const k of ['game','case','steps',...own])if(k in c)o[k]=c[k];return o;
 }
 $('shareBtn').addEventListener('click',async()=>{

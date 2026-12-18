@@ -61,7 +61,7 @@ window.Help = (() => {
         'Je kind tikt het antwoord met de cijfers onder de kaart.',
         'Huiswerk Konijn kijkt zelf na. Is het fout, dan mag je kind nog eens proberen.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     /* for the youngest (3-4) */
     kleuren: {
@@ -74,7 +74,7 @@ window.Help = (() => {
         'Je kind zegt welke kleur het is.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Bij het tandwiel kies je welke kleuren meedoen: begin met een paar en voeg er later bij. Zet **Toon de naam klein** aan als je de naam van de kleur erbij wil zien. Met **Bewaren** hou je deze oefening bij, met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je welke kleuren meedoen: begin met een paar en voeg er later bij. Met **Bewaren** hou je deze oefening bij, met **Delen** stuur je ze naar iemand anders.'
     },
     tellen: {
       group: 'klein', tag: 'Getallen en tellen',

@@ -16,13 +16,12 @@
 #letter.land .reel div:last-child{animation:pop .25s ease-out}
 @keyframes pop{40%{transform:scale(1.12)}}
 #hint{font:500 18px var(--ui);color:var(--muted)}
-#ans{font-size:15px;color:var(--muted);min-height:1.2em}
 #again{display:none}
 /* the bar has one button on the left and two (? and settings) on the right: keep the title in the middle.
    With the parent's turn button (#across, not when the child types) there is no room for that */
 .typing .bar h1{margin-left:56px}.typing #across{display:none}
-/* parent across the table: the card and the scene go to the child's edge; the small answer turns to the parent */
-.across #card{margin-top:auto}.across #ans{transform:rotate(180deg)}
+/* parent across the table: the card and the scene go to the child's edge */
+.across #card{margin-top:auto}
 .won #again{display:flex}.won .btns{display:none}
 #again{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}
