@@ -76,10 +76,25 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 .kmuts{display:none}.thema-kerst .kmuts{display:inline}
 .thema-kerst{--meadow:light-dark(#e6f0fa,#263c6b);--meadowSoft:light-dark(#cbddef,#34497c)}
 .thema-kerst .meadow{background-image:radial-gradient(circle at 18px 22px,light-dark(#fff,#c9d6f0) 0 2px,transparent 2.6px),radial-gradient(circle at 70px 64px,light-dark(#fff,#c9d6f0) 0 1.5px,transparent 2px),radial-gradient(circle at 112px 30px,light-dark(#fff,#c9d6f0) 0 2.4px,transparent 3px);background-size:130px 90px}
+/* snow on the signs: a drawn cap (bumps on top, drips at the sides so they stay off the icon), used as a mask so it follows light and dark.
+   ::before is the blue rim and shade, ::after the snow on top of it. Two shapes and their mirror images, so neighbours differ */
+.thema-kerst{--capA:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36' preserveAspectRatio='none'%3E%3Cpath d='M3 17C1 11 6 6 13 7C18 2 29 1 38 4C48 0 62 0 72 3C83 1 97 2 104 6C112 5 119 10 117 17C118 22 115 26 111 26C107 26 107 21 104 20C101 19 100 22 99 27C98.5 31 93 31 92.5 27C92 22 90 20 86 20C80 20 78 23 72 23C66 23 64 19 58 19C52 19 50 22 44 22C38 22 37 19 33 19C29 19 29 22 28 25C27 28 22 28 21.5 24C21 21 18 20 16 22C14 25 13 30 9 30C4 30 3 23 3 17Z'/%3E%3C/svg%3E");
+  --capB:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36' preserveAspectRatio='none'%3E%3Cpath d='M3 16C2 10 8 6 15 6C24 1 37 3 45 5C55 1 70 -1 81 4C89 2 99 3 105 7C113 7 119 11 117 18C117 24 115 32 110.5 32C106 32 107 24 103 21C100 19 97 20 95 22C93 25 88 25 86 22C84 19 79 19 75 20C69 22 66 22 61 20C55 18 51 19 47 21C42 23 38 22 35 20C31 18 29 21 28 26C27.5 34 21 34 20.5 27C20 22 18 20 15 21C13 22 12 25 9 25C4 25 3 21 3 16Z'/%3E%3C/svg%3E");
+  --snowTop:light-dark(#fff,#f1f5ff);--snowLow:light-dark(#e3eefa,#b9c9ea);--snowRim:light-dark(#a9c4e2,#6f84b8)}
+.thema-kerst .sign{--cap:var(--capA);--flip:1}
+.thema-kerst .sign:nth-child(3n+2){--cap:var(--capB)}.thema-kerst .sign:nth-child(3n){--flip:-1}
+.thema-kerst .sign:nth-child(6n+4){--cap:var(--capB);--flip:-1}.thema-kerst .sign:nth-child(6n+5){--cap:var(--capA);--flip:-1}
+.thema-kerst #gFoto .sign:nth-child(3n+1){--cap:var(--capB);--flip:-1}.thema-kerst #gFoto .sign:nth-child(3n+2){--cap:var(--capA);--flip:1}.thema-kerst #gFoto .sign:nth-child(3n){--cap:var(--capB);--flip:1}
+.thema-kerst #gFoto .sign:nth-child(6n+4){--cap:var(--capA);--flip:-1}
 .thema-kerst .sign .board{position:relative}
-.thema-kerst .sign .board::before{content:"";position:absolute;left:-5px;right:-5px;top:-11px;height:16px;background:light-dark(#fff,#e3ebfa);border-radius:55% 45% 30% 35%/100% 100% 45% 45%;box-shadow:0 2px 0 light-dark(#bfd3ea,#7d90c0)}
-.thema-kerst .sign .board::after{content:"";position:absolute;left:18%;top:2px;width:9px;height:10px;background:light-dark(#fff,#e3ebfa);border-radius:0 0 5px 5px;box-shadow:0 2px 0 light-dark(#bfd3ea,#7d90c0),46px -1px 0 -2px light-dark(#fff,#e3ebfa)}
-.thema-kerst .sign .post{box-shadow:inset 0 3px 0 light-dark(#fff,#e3ebfa)}
+.thema-kerst .sign .board::before,.thema-kerst .sign .board::after{content:"";position:absolute;left:-8px;right:-8px;top:-15px;height:37px;pointer-events:none;transform:scaleX(var(--flip));
+  -webkit-mask:var(--cap) 0 0/100% 100% no-repeat;mask:var(--cap) 0 0/100% 100% no-repeat}
+.thema-kerst .sign .board::before{left:-9px;right:-9px;top:-16px;height:41px;background:var(--snowRim)}
+.thema-kerst .sign .board::after{background:linear-gradient(var(--snowTop) 45%,var(--snowLow) 85%)}
+/* a little heap where the post goes into the snow */
+.thema-kerst .sign .post{position:relative}
+.thema-kerst .sign .post::after{content:"";position:absolute;left:-11px;right:-9px;bottom:-3px;height:9px;background:var(--snowTop);border-radius:50% 50% 40% 40%/90% 80% 20% 20%;box-shadow:0 1.5px 0 var(--snowRim)}
+.thema-kerst .games{row-gap:26px}.thema-kerst h2.sec{margin-bottom:6px}
 @media (min-width:553px){
   .land{background:linear-gradient(var(--skyTop) 45%,var(--meadow) 45%);padding-top:4px}
   #hill{width:100%;max-width:520px;margin:0 auto;border-radius:24px}
