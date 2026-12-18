@@ -1,13 +1,16 @@
 /* Reward scene "rabbit": a rabbit hops along a track to the finish line.
    Right answer: hop to the next carrot and munch it. Wrong answer: a little fox sneaks up,
    nips the rabbit's tail, the rabbit jumps up ("AU!") and lands one step back with a plaster on.
+   The race can be dressed differently (snowball.js uses it for the Christmas race): create(host, opts, kit, look),
+   where look fills a few slots in the drawing (hat, scarf, carrots, landscape, finish) and gets a call on every step,
+   at the win and at a reset. Without a look it is the plain race.
    Needs reward.js first. */
 (function () {
   const GROUND = 215;
 
   const CSS = `
-[data-reward=rabbit] .rb-face>*{display:none}
-[data-reward=rabbit] #rabbit .eyes,[data-reward=rabbit] #rabbit .rbTeeth{display:inline}
+svg.rbRace .rb-face>*{display:none}
+svg.rbRace #rabbit .eyes,svg.rbRace #rabbit .rbTeeth{display:inline}
 .rb-ouch .eyes,.rb-ouch .rbTeeth,.rb-munch .eyes,.rb-party .eyes{display:none!important}
 .rb-ouch .rbOuch,.rb-ouch .rbO,.rb-munch .rbHappy,.rb-party .rbHappy,.rb-party .rbGrin{display:inline!important}
 #rbBody{transition:transform .18s}
@@ -65,8 +68,8 @@
     const s = document.createElement('style'); s.id = 'rabbit-css'; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  /* little rabbit, facing right, feet at 0,0 (drawn at unit size; the group is scaled) */
-  const RABBIT = `
+  /* little rabbit, facing right, feet at 0,0 (drawn at unit size; the group is scaled); L: the look's slots */
+  const RABBIT = L => `
 <g id="rbBody">
   <ellipse cx="-7" cy="-2" rx="7.5" ry="3" fill="#e4d9cb"/>
   <g transform="translate(-14,-13)"><circle r="5.2" fill="#fff"/><circle cx="-2.5" cy="-2" r="2.6" fill="#fff"/><circle cx="-1" cy="2.2" r="2.4" fill="#fff"/>
@@ -78,8 +81,8 @@
   <ellipse cx="6.5" cy="-1.8" rx="4.2" ry="2.3" fill="#e4d9cb"/>
   <g transform="translate(4,-19)"><g class="rbHead"><g transform="translate(-4,19)">
     <g transform="translate(3,-31)"><g class="rbEar rbEarB"><g transform="rotate(-24)"><ellipse cy="-11" rx="3.6" ry="11.5" fill="#e9e1d6"/><ellipse cy="-10" rx="1.6" ry="8.3" fill="#ffb3c1"/></g></g></g>
-    <ellipse cx="8" cy="-25" rx="9.6" ry="8.6" fill="#f3ede4"/>
-    <g transform="translate(8,-32)"><g class="rbEar"><g transform="rotate(6)"><ellipse cy="-11" rx="3.8" ry="11.8" fill="#f3ede4"/><ellipse cy="-10" rx="1.8" ry="8.6" fill="#ffb3c1"/></g></g></g>
+    <ellipse cx="8" cy="-25" rx="9.6" ry="8.6" fill="#f3ede4"/>${L.hat || ''}
+    <g transform="translate(8,-32)"><g class="rbEar"><g transform="rotate(6)"><ellipse cy="-11" rx="3.8" ry="11.8" fill="#f3ede4"/><ellipse cy="-10" rx="1.8" ry="8.6" fill="#ffb3c1"/></g></g></g>${L.brim || ''}
     <circle cx="11" cy="-21.4" r="2.4" fill="#ff9ec0" opacity=".55"/>
     <ellipse class="rbPuff" cx="12.6" cy="-21" rx="4.6" ry="4" fill="#f3ede4" stroke="#e4d9cb" stroke-width=".6"/>
     <g class="rb-face">
@@ -93,13 +96,13 @@
     <ellipse cx="17.4" cy="-24.4" rx="1.6" ry="1.15" fill="#ff7a9a"/>
     <path d="M14.6,-22.6 Q15.8,-21.8 17,-22.8" fill="none" stroke="#b78f86" stroke-width=".6" stroke-linecap="round"/>
     <g stroke="#b9ab99" stroke-width=".45" stroke-linecap="round"><line x1="18" y1="-23.6" x2="23.5" y2="-25"/><line x1="18" y1="-23" x2="23.5" y2="-22.4"/></g>
-  </g></g></g>
+  </g></g></g>${L.scarf || ''}
 </g>
 <g transform="translate(-6,-58)"><g class="say rbSay"><path d="M0,-13 4,-7 11,-10 9,-3 16,0 9,3 11,10 4,7 0,13 -4,7 -11,10 -9,3 -16,0 -9,-3 -11,-10 -4,-7Z" fill="#ffd23f" stroke="#1d2b3a" stroke-width="1"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="700" fill="#e23b2e" style="font-family:var(--ui)">AU!</text></g></g>
 <g transform="translate(22,-44)"><g class="say rbNom"><text text-anchor="middle" font-size="9" font-weight="700" fill="#fff" stroke="#1d2b3a" stroke-width="2.2" paint-order="stroke" style="font-family:var(--ui)">nom!</text></g></g>`;
 
   /* little fox, facing right, feet at 0,0 */
-  const FOX = `
+  const FOX = L => `
 <g id="foxBody">
   <g class="foxTail"><ellipse cx="-17" cy="-15" rx="10" ry="4.6" transform="rotate(-28 -17 -15)" fill="#f07a2a"/><ellipse cx="-24.6" cy="-19.4" rx="3.6" ry="3" transform="rotate(-28 -24.6 -19.4)" fill="#fff"/></g>
   <g stroke="#4a2e22" stroke-width="2.6" stroke-linecap="round">
@@ -111,7 +114,7 @@
   <g transform="translate(11,-18)"><g class="foxHead">
     <path d="M-5.5,-3 L-4.5,-12.5 L0.5,-5.5Z" fill="#d9601a"/><path d="M-4.6,-5 L-4,-10.5 L-1.4,-6.2Z" fill="#4a2e22"/>
     <path d="M-0.5,-5.5 L3,-13 L5,-3.6Z" fill="#f07a2a"/><path d="M1,-5.4 L3,-10.6 L4,-5Z" fill="#4a2e22"/>
-    <circle r="6.6" fill="#f07a2a"/>
+    <circle r="6.6" fill="#f07a2a"/>${L.foxHat || ''}
     <path d="M2,-2.6 L13.2,0.4 Q12.8,2.6 9.5,3 L2,3.2Z" fill="#f07a2a"/>
     <path d="M-4,1.5 Q2,6.4 9.6,3 L2,1Z" fill="#fff"/>
     <g transform="translate(3,3)"><path class="foxJaw" d="M0,0 L7,0.6 Q5,2.8 0,2.2Z" fill="#fff" stroke="#d9601a" stroke-width=".4"/></g>
@@ -134,39 +137,45 @@
 <g class="crumbs" fill="${gold ? '#ffc928' : '#ff8a1f'}"><circle cx="-2" cy="-6" r="1" style="--x:-7px;--y:-6px"/><circle cx="1" cy="-7" r=".9" style="--x:3px;--y:-9px"/><circle cx="3" cy="-5" r="1.1" style="--x:8px;--y:-4px"/></g>
 <ellipse cx="0" cy="1.6" rx="6" ry="1.2" fill="#a7744a" opacity=".9"/>`;
 
-  const SVG = (vb, kit) => `
-<svg viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs>${kit.SKY_DEFS}
-  <linearGradient id="gMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hillTop)"/><stop offset="1" style="stop-color:var(--hillBot)"/></linearGradient>
-  <pattern id="chk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#1d2b3a"/><rect x="3" y="3" width="3" height="3" fill="#1d2b3a"/></pattern>
-</defs>
-${kit.SKY}
+  const LAND = kit => `${kit.SKY}
 <path d="M-10,150 C40,132 90,126 140,138 C190,150 232,122 290,126 C340,130 372,118 410,122 L410,300 L-10,300Z" style="fill:var(--far1)"/>
 <use href="#pine" x="250" y="132"/><use href="#pine" x="263" y="129"/><use href="#pine" x="70" y="138"/><use href="#tree" x="170" y="150"/><use href="#tree" x="370" y="128"/>
 <path d="M-10,182 C80,172 160,178 232,170 C300,163 360,170 410,166 L410,300 L-10,300Z" fill="url(#gMeadow)"/>
 <path d="M-10,182 C80,172 160,178 232,170 C300,163 360,170 410,166" fill="none" stroke-width="3" style="stroke:var(--hillLight)" opacity=".8"/>
 <g id="deco"></g>
 <path d="M-10,205 C100,202 300,207 410,204 L410,225 C300,228 100,222 -10,225Z" style="fill:var(--dirt)"/>
-<path d="M-10,224 C100,221 300,227 410,224" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/>
-<g id="finish">
+<path d="M-10,224 C100,221 300,227 410,224" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`;
+  const FINISH = `
   <rect x="-4" y="-11" width="8" height="21" fill="url(#chk)" opacity=".9"/>
   <line x1="-12" y1="-10" x2="-12" y2="-64" stroke="#7a5532" stroke-width="2.6" stroke-linecap="round"/><circle cx="-12" cy="-65" r="2.6" fill="#ffc928"/>
-  <path id="flagCloth" d="M-11,-63 C-3,-66 4,-59 14,-61 L12,-48 C3,-46 -3,-52 -11,-49Z" fill="url(#chk)" stroke="#1d2b3a" stroke-width=".6"/>
+  <path id="flagCloth" d="M-11,-63 C-3,-66 4,-59 14,-61 L12,-48 C3,-46 -3,-52 -11,-49Z" fill="url(#chk)" stroke="#1d2b3a" stroke-width=".6"/>`;
+  /* a grass tuft or a flower in the meadow (k: a random number for this spot) */
+  const DECO = (x, y, i, k) => k < .65 ? `<path d="M${x.toFixed(1)},${y.toFixed(1)} q1,-5 2,-.5 q1,-6 2,0 q1,-4 2,.5" fill="none" stroke-width="1.2" stroke-linecap="round" style="stroke:var(--tuft)" opacity=".75"/>`
+    : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${['#fff', '#ffe066', '#ff9ec7'][i % 3]}"/>`;
+
+  const SVG = (vb, kit, L) => `
+<svg class="rbRace" viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>${kit.SKY_DEFS}
+  <linearGradient id="gMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hillTop)"/><stop offset="1" style="stop-color:var(--hillBot)"/></linearGradient>
+  <pattern id="chk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><rect width="3" height="3" fill="#1d2b3a"/><rect x="3" y="3" width="3" height="3" fill="#1d2b3a"/></pattern>
+${L.defs || ''}</defs>
+${L.land || LAND(kit)}
+<g id="finish">${L.finish || FINISH}
 </g>
-<g id="start"><rect x="-1.5" y="-10" width="3" height="20" fill="#fff" opacity=".8"/></g>
+<g id="start"><rect x="-1.5" y="-10" width="3" height="20" fill="#fff" opacity=".8"/></g>${L.trail || ''}
 <g id="carrots"></g>
 <ellipse id="rbShadow" cx="0" cy="0" rx="13" ry="3" fill="#000" opacity=".18"/>
-<g id="rabbit">${RABBIT}</g>
+<g id="rabbit">${RABBIT(L)}</g>
 <ellipse id="foxShadow" cx="0" cy="0" rx="11" ry="2.6" fill="#000" opacity=".15"/>
-<g id="fox" class="gone">${FOX}</g>
-</svg>`;
+<g id="fox" class="gone">${FOX(L)}</g>
+</svg>${L.after || ''}`;
 
-  function create(host, opts, kit) {
-    const { reduce, sleep, tween } = kit;
+  function create(host, opts, kit, look) {
+    const { reduce, sleep, tween } = kit, L = look || {};
     addCss();
     // the full scene is zoomed in a little and the animals drawn bigger, so they read well on a phone
     const RS = opts.compact ? 1.25 : 1.45, FS = opts.compact ? 1.15 : 1.3, CS = opts.compact ? 1 : 1.15;
-    host.innerHTML = SVG(opts.compact ? '0 60 400 180' : '20 30 360 252', kit) + '<span class="count"></span>';
+    host.innerHTML = SVG(opts.compact ? '0 60 400 180' : '20 30 360 252', kit, L) + '<span class="count"></span>';
     const svg = host.querySelector('svg'), q = s => svg.querySelector(s);
     const rabbit = q('#rabbit'), fox = q('#fox'), rbShadow = q('#rbShadow'), foxShadow = q('#foxShadow'), carrotsG = q('#carrots');
     const count = host.querySelector('.count');
@@ -180,8 +189,7 @@ ${kit.SKY}
     for (let i = 0; i < 80; i++) {
       const x = rnd() * 410 - 5, y = 180 + rnd() * 100;
       if (y > 200 && y < 230) continue;
-      if (rnd() < .65) deco += `<path d="M${x.toFixed(1)},${y.toFixed(1)} q1,-5 2,-.5 q1,-6 2,0 q1,-4 2,.5" fill="none" stroke-width="1.2" stroke-linecap="round" style="stroke:var(--tuft)" opacity=".75"/>`;
-      else deco += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${['#fff', '#ffe066', '#ff9ec7'][i % 3]}"/>`;
+      deco += (L.deco || DECO)(x, y, i, rnd());
     }
     q('#deco').innerHTML = deco;
 
@@ -197,12 +205,12 @@ ${kit.SKY}
       let c = '';
       for (let i = 1; i <= steps; i++) {
         const gold = i === steps;
-        c += `<g class="carrot${i <= pos ? ' eaten' : ''}" data-i="${i}" transform="translate(${(xAt(i) + 16 * RS / 1.25).toFixed(1)} ${GROUND}) scale(${((gold ? 1.5 : 1.15) * CS).toFixed(3)})">${CARROT(gold)}</g>`;
+        c += `<g class="carrot${i <= pos ? ' eaten' : ''}" data-i="${i}" transform="translate(${(xAt(i) + 16 * RS / 1.25).toFixed(1)} ${GROUND}) scale(${((gold ? 1.5 : 1.15) * CS).toFixed(3)})">${(L.carrot || CARROT)(gold, i)}</g>`;
       }
       carrotsG.innerHTML = c;
     }
     const carrot = i => carrotsG.querySelector(`[data-i="${i}"]`);
-    function label() { count.textContent = `${pos} / ${steps}` }
+    function label() { count.textContent = `${pos} / ${steps}`; if (L.step) L.step(svg, pos, steps, xAt, GROUND) }
     // hop the rabbit from where it is to x, arcing up to height h
     const hop = (x, ms, h) => { const a = rx; return tween(ms, k => { const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; putRabbit(a + (x - a) * e, Math.sin(Math.PI * k) * h) }) };
     const foxTo = (x, ms) => { const a = fx; return tween(ms, k => putFox(a + (x - a) * k)) };
@@ -255,9 +263,9 @@ ${kit.SKY}
         await run;
         moving = false;
       },
-      win(text) { cls(rabbit, false, 'rb-idle', 'rb-plaster'); cls(rabbit, true, 'rb-party'); kit.party(host, text) },
+      win(text) { cls(rabbit, false, 'rb-idle', 'rb-plaster'); cls(rabbit, true, 'rb-party'); if (L.win) L.win(svg); kit.party(host, text) },
       reset() {
-        kit.clearParty(host);
+        kit.clearParty(host); if (L.reset) L.reset(svg);
         cls(rabbit, false, 'rb-party', 'rb-hop', 'rb-munch', 'rb-ouch', 'rb-rub', 'rb-plaster', 'rb-idle');
         fox.setAttribute('class', 'gone'); foxFlip = false; putFox(-50);
         pos = 0; putRabbit(xAt(0)); layout(); label();
@@ -268,5 +276,5 @@ ${kit.SKY}
     putFox(-50); putRabbit(xAt(pos)); layout(); label();
     return api;
   }
-  Reward.register('rabbit', { name: 'Konijn', create });
+  Reward.register('rabbit', { name: 'Konijn', create, race: create });
 })();

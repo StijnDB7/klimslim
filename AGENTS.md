@@ -30,7 +30,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the page is a landscape (sky, reward scene (tap it to switch rabbit race / karate, plus the snowball fight in the Christmas period), meadow with the age switch (3–4 or 5 and older, `klimslim-leeftijd`, default 5; `?leeftijd=3` opens the 3–4 view) and one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
+| `index.html` | Home: the page is a landscape (sky, reward scene (tap it to switch rabbit race / karate; in the Christmas period only its own 2 scenes, snowball fight / Christmas race), meadow with the age switch (3–4 or 5 and older, `klimslim-leeftijd`, default 5; `?leeftijd=3` opens the 3–4 view) and one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
 | `letters.html`, `woorden.html`, `rekenen.html`, `kleuren.html`, `tellen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math\|colors\|count">`. Kleuren (by Kaj Van der Hallen) and Tellen (name a number, count things) are for 3–4. `letters.html?leeftijd=3` is Letters with its own settings (`klimslim-letters-klein`), apart from the shared letter set |
 | `telverbind.html` | Tel en verbind, for 3–4: count the things and draw a line to the number. Checks itself; a wrong line only shakes, the rabbit never steps back |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect: mark the things, draw lines between them, `links`; the child taps two things on the photo and the game checks itself. Old exercises with two groups and no `links` keep the old two-gallery mode), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`), Aanwijzen (point, `?m=point`: the same boxes as Verbergen, the game checks itself). A ready-made sheet (`?voorbeeld=`) opens straight into play without the editor's marks (`ready`). Verbinden and Aanwijzen play rounds of N answers (`pickRound`, N per device in `klimslim-verbind`) |
@@ -40,9 +40,9 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/base.css` | Design tokens, layout, buttons, sheet, reward scene styles. Shared by every page |
 | `assets/flash.css`, `assets/flash.js` | The flash-card engine and its settings sheet |
 | `assets/reward.js` | `Reward(el, opts)`: builds the reward scene chosen on this device; confetti, banner. Scenes register themselves |
-| `assets/rabbit.js` | The default reward scene: the rabbit hops to the finish (the hill scene was removed in December 2026) |
+| `assets/rabbit.js` | The default reward scene: the rabbit hops to the finish (the hill scene was removed in December 2026). Its race can be dressed: `Reward.scene('rabbit').race(host, opts, kit, look)` fills slots (hat, scarf, carrots, landscape, finish) and gets calls on each step, the win and a reset; without a look it is the plain race |
 | `assets/fight.js` | Reward scene `karate`: the rabbit and the fox in karate bandanas fight on a mat, two health bars, POW bursts, a K.O. at the finish. Chosen by tapping the scene on home (`Reward.next()`, kept per device) |
-| `assets/snowball.js` | Theme scene `sneeuwbal` (Christmas): a snowball fight in the snow, the rabbit (Santa hat) against the fox (woolly hat) behind snow walls; the fox's wall crumbles step by step, at the finish he becomes a snowman. Only offered in its period (`KERST_PERIODE`, 1 December to 6 January); see "Theme scenes" in section 9. Home then gets `thema-kerst` on `<html>` (snowy meadow and signs, Santa hat in the logo) |
+| `assets/snowball.js` | The two Christmas theme scenes. `sneeuwbal`: a snowball fight in the snow, the rabbit (Santa hat) against the fox (woolly hat) behind snow walls; the fox's wall crumbles step by step, at the finish he becomes a snowman. `wortelkerst` ('Kerstrace'): the race of `rabbit.js` with a Christmas look (same winter world, hats and scarf, carrots in snow heaps, paw prints, the finish between two trees whose lights go on at the end). Both only offered in their period (`KERST_PERIODE`, 1 December to 6 January); see "Theme scenes" in section 9. Home then gets `thema-kerst` on `<html>` (snowy meadow and signs, Santa hat in the logo) |
 | `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up. Also adds the parent's turn button `#across` left of "?" on a page with `#yes` (Juist/Fout to the top edge, turned 180°, for a parent across the table; `localStorage['klimslim-overkant']`, the CSS is `.across` in `base.css`) |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
@@ -156,10 +156,12 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - `create` returns `{pos, steps, busy, up, down, win, reset, setSteps, idleWalk}`; `up()` resolves `true` at the finish.
 - Use `kit` (`sleep`, `tween`, `party`, `SKY`) so motion settings and the party look the same everywhere.
 - **Theme scenes:** `Reward.register('id', {name, create, season: {id: 'kerst', from: 'MM-DD', to: 'MM-DD'}})` (see `snowball.js`).
-  In the period (both days included, it may run over New Year) the scene is in the chooser and every device starts with it;
+  Several scenes may share a theme (Christmas has 2: `sneeuwbal`, `wortelkerst`, sharing one `KERST_PERIODE`). In the period (both days included,
+  it may run over New Year) the chooser offers only that theme's scenes (the normal ones drop out, even when they registered first) and every
+  device starts with the first theme scene registered; a stored choice that is not a scene of the theme is ignored.
   a choice tapped in the period goes to `localStorage['beloning-<season id>']` as `<scene>@<year the period started>`, so `beloning`
-  stays untouched and comes back by itself afterwards, and next year starts with the theme scene again. Outside the period the scene
-  leaves the chooser but stays in the code. `reward.js` puts `thema-<id>` on `<html>` while it is on (home dresses up in `index.html`).
+  stays untouched and comes back by itself afterwards, and next year starts with the theme scene again. Outside the period the theme scenes
+  leave the chooser (the normal scenes and `beloning` are back) but stay in the code. `reward.js` puts `thema-<id>` on `<html>` while it is on (home dresses up in `index.html`).
   `?thema=<id>` forces a theme on, `?thema=uit` all off; kept for that tab in `sessionStorage['klimslim-thema']`, any other value clears it.
 - Anything a scene plays by itself (the sleigh, the robin) waits for `Reward.awake()` and starts only when `Reward.quiet()` (ms since the last touch)
   leaves time to finish before the 20 s rest. Endless motion is CSS, so `reward.js` can pause it; with reduced motion it is a still picture.

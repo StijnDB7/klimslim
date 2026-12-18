@@ -37,3 +37,5 @@ something sunny in summer). It keeps the reward scene fresh without changing how
   (1 December to 6 January) in `snowball.js`. In the period every device starts with it; a tapped choice is kept in `beloning-kerst`
   (with the year), so `beloning` comes back by itself afterwards. Home gets `thema-kerst`: a snowy meadow, snow on the signs, a Santa hat in the logo.
   A summer theme can follow the same way (a new scene file with its own `season`); open a new backlog item for it.
+- 2026-12-18: Card KLIM-41: Christmas now has 2 scenes of its own, the snowball fight and the Christmas race (`wortelkerst` in `snowball.js`,
+  the race of `rabbit.js` with a Christmas look). In the period the chooser offers only the theme's scenes; rabbit race and karate are back afterwards.

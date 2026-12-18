@@ -8,14 +8,16 @@
    A scene registered with hidden: true (demir.js) is never offered or remembered: only a page that asks for it with
    opts.game gets it (the Demir sheets, a small surprise).
    A scene registered with season: {id, from: 'MM-DD', to: 'MM-DD'} (snowball.js, the Christmas theme) is a theme scene:
-   only in that period (the dates included, it may run over New Year) is it in the chooser, and every device starts with it.
+   only in that period (the dates included, it may run over New Year) is it in the chooser, and every device starts with it
+   (the first theme scene registered). Several scenes may share a theme (Christmas: the snowball fight and the Christmas race);
+   while a theme is on, the chooser offers only its scenes, the normal ones are back after the period.
    A choice made in the period is kept apart (localStorage 'beloning-<season id>', with the year the period started),
    so the choice from before ('beloning') stays untouched and comes back by itself after the period.
    The page gets the class thema-<id> on <html> while it is on (the home page dresses up).
    For testing: ?thema=<id> forces a theme on, ?thema=uit forces every theme off (kept for this tab in sessionStorage). */
 (function () {
   const KEY = 'beloning', DEFAULT = 'rabbit';
-  const games = {}, order = [];
+  const games = {}, order = []; // order: every scene that can be offered, in the order they registered
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sleep = ms => new Promise(r => setTimeout(r, reduce() ? 0 : ms));
 
@@ -81,7 +83,7 @@
   const kit = { reduce, sleep, tween, party, clearParty, SKY_DEFS, SKY };
 
   /* theme periods (see the top of this file). forced: 'uit', a season id, or null (go by the date) */
-  let forced = null, season = null; // season: the theme scene that is on now, {id: scene id, s: its season}
+  let forced = null, season = null; // season: the theme that is on now, {id: its first scene, s: its season}
   try {
     const q = new URLSearchParams(location.search).get('thema');
     if (q) { if (/^[a-z]{2,12}$/.test(q)) { forced = q; sessionStorage.setItem('klimslim-thema', q) } else sessionStorage.removeItem('klimslim-thema') }
@@ -131,14 +133,17 @@
   }, true);
   wake();
 
+  /* the scenes in the chooser now: in a theme period only that theme's scenes, otherwise the normal ones */
+  const offered = () => order.filter(id => season ? (games[id].season || {}).id === season.s.id : !games[id].season);
   function chosen() {
-    if (season) { // in the period: the theme scene, unless another one was tapped in this same period
+    const list = offered();
+    if (season) { // in the period: the first theme scene, unless another one of the theme was tapped in this same period
       let v = null; try { v = localStorage.getItem(seasonKey()) } catch (e) { }
       const [id, y] = (v || '').split('@');
-      return order.includes(id) && +y === seasonYear(season.s) ? id : season.id;
+      return list.includes(id) && +y === seasonYear(season.s) ? id : season.id;
     }
     let v = null; try { v = localStorage.getItem(KEY) } catch (e) { }
-    return order.includes(v) ? v : (games[DEFAULT] ? DEFAULT : order[0]);
+    return list.includes(v) ? v : (list.includes(DEFAULT) ? DEFAULT : list[0]);
   }
 
   const FLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>';
@@ -153,10 +158,11 @@
       host.className = 'scene' + (opts.compact ? ' compact' : '');
       host.dataset.reward = id;
       inner = games[id].create(host, Object.assign({}, opts, { pos, steps }), kit);
-      if (order.length > 1 && opts.flip === true) {
+      const list = offered();
+      if (list.length > 1 && opts.flip === true) {
         const b = document.createElement('button');
         b.className = 'flip'; b.type = 'button'; b.innerHTML = FLIP;
-        const nx = games[order[(order.indexOf(id) + 1) % order.length]];
+        const nx = games[list[(list.indexOf(id) + 1) % list.length]];
         b.setAttribute('aria-label', 'Andere beloning: ' + nx.name); b.title = nx.name;
         b.addEventListener('click', e => { e.stopPropagation(); api.next() });
         host.appendChild(b);
@@ -185,22 +191,25 @@
         host.dispatchEvent(new CustomEvent('rewardchange', { bubbles: true, detail: next }));
         return true;
       },
-      next: () => api.use(order[(order.indexOf(id) + 1) % order.length])
+      next() { const list = offered(); return api.use(list[(list.indexOf(id) + 1) % list.length]) }
     };
     build(games[opts.game] ? opts.game : chosen(), 0, opts.steps);
     return api;
   };
   /* def: {name: 'shown in the chooser', create(host, opts, kit) -> api, hidden: true to keep it out of the chooser,
-     season: {id, from: 'MM-DD', to: 'MM-DD'} for a theme scene that is only offered in that period} */
+     season: {id, from: 'MM-DD', to: 'MM-DD'} for a theme scene that is only offered in that period}.
+     Scenes register one after another: a normal scene that registered first drops out of the chooser once a theme scene turns the theme on. */
   Reward.register = (id, def) => {
     const on = def.season ? inSeason(def.season) : !def.hidden;
     if (!games[id] && on) order.push(id);
     games[id] = def;
     if (def.season && on && !season) { season = { id, s: def.season }; document.documentElement.classList.add('thema-' + def.season.id) }
   };
-  Reward.list = () => order.map(id => ({ id, name: games[id].name }));
+  /* the definition of a registered scene (a theme scene may build on a normal one: snowball.js uses the rabbit race) */
+  Reward.scene = id => games[id] || null;
+  Reward.list = () => offered().map(id => ({ id, name: games[id].name }));
   Reward.get = chosen;
-  Reward.set = id => { if (!order.includes(id)) return; try { if (season) localStorage.setItem(seasonKey(), id + '@' + seasonYear(season.s)); else localStorage.setItem(KEY, id) } catch (e) { } };
+  Reward.set = id => { if (!offered().includes(id)) return; try { if (season) localStorage.setItem(seasonKey(), id + '@' + seasonYear(season.s)); else localStorage.setItem(KEY, id) } catch (e) { } };
   /* the theme that is on now ('kerst'), or null */
   Reward.theme = () => season ? season.s.id : null;
   /* ms since the last touch: something that plays by itself and takes a while starts only when it can finish before the rest */

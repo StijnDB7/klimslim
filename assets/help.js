@@ -22,7 +22,7 @@ window.Help = (() => {
         'Bij Juist springt het konijn een stap verder, bij Fout gaat het een stapje terug.',
         'Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staan Juist en Fout bovenaan, rechtop voor jou. Nog eens tikken zet ze terug.',
         'Liever een karategevecht? Tik op de startpagina op het tafereel: dan vecht het konijn tegen de vos. Bij Juist deelt het konijn een klap uit, bij Fout de vos. Tik nog eens om terug te wisselen.',
-        'Van 1 december tot 6 januari is het kerst: dan begint Huiswerk Konijn met een **sneeuwballengevecht**. Bij Juist gooit het konijn een sneeuwbal naar de vos, bij Fout gooit de vos terug. Tik op het tafereel om te wisselen; na de kerstperiode komt je oude keuze vanzelf terug.',
+        'Van 1 december tot 6 januari is het kerst: dan zijn er twee kersttaferelen. Huiswerk Konijn begint met een **sneeuwballengevecht**: bij Juist gooit het konijn een sneeuwbal naar de vos, bij Fout gooit de vos terug. Tik op het tafereel voor de **kerstrace**: het konijn met een kerstmuts huppelt door de sneeuw naar de kerstbomen. Na de kerstperiode komt je oude keuze vanzelf terug.',
         'Aan de finish is het feest!'
       ],
       tip: 'Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'

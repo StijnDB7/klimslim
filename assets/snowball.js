@@ -10,7 +10,12 @@
    Now and then, while the page is in use: Santa's sleigh passes the moon, a robin lands on the wall, a present falls.
    A theme scene: it is only offered from KERST_PERIODE.from to KERST_PERIODE.to (reward.js keeps the choice apart).
    The falling snow is CSS (moved by the compositor, cheap); every endless animation is CSS, so reward.js rests it.
-   Needs reward.js first. */
+
+   The second Christmas scene, "wortelkerst" (Kerstrace), is the rabbit race of rabbit.js in this winter world: the same play
+   (Juist = hop to the next carrot and munch it, Fout = the fox sneaks up, one step back), dressed with the same Santa hat,
+   scarf and woolly hat, a snowy path with paw prints behind the rabbit, carrots with a bow or a little light in heaps of snow,
+   and the finish between two Christmas trees with a string of lights that goes on at the end. It shares KERST_PERIODE.
+   Needs reward.js and rabbit.js first. */
 (function () {
   /* the Christmas period: the scene is in the chooser and every device starts with it (month-day, both days included) */
   const KERST_PERIODE = { id: 'kerst', from: '12-01', to: '01-06' };
@@ -19,12 +24,12 @@
   const NIGHT = 'calc(var(--stars) / .9)', DAY = 'calc(1 - var(--stars) / .9)';
 
   const CSS = `
-.scene[data-reward=sneeuwbal]{--sbSky1:light-dark(#79b4e4,#050b22);--sbSky2:light-dark(#d4eaf9,#22346c);
+.scene:is([data-reward=sneeuwbal],[data-reward=wortelkerst]){--sbSky1:light-dark(#79b4e4,#050b22);--sbSky2:light-dark(#d4eaf9,#22346c);
   --sbFar:light-dark(#d7e6f4,#33487e);--sbMid:light-dark(#e9f2fb,#4a5f97);--sbSnow1:light-dark(#ffffff,#c3d1ee);--sbSnow2:light-dark(#dbe8f6,#8497c9);
   --sbShade:light-dark(#b8cde6,#6c80b5);--sbWall:light-dark(#fbfdff,#dbe4f6);--sbPine1:light-dark(#2e7d55,#1b4a3d);--sbPine2:light-dark(#3f9768,#255e4b);
   --sbCloud:light-dark(#f4f8fc,#2c3c6c);--sbMoon:light-dark(#fffdf2,#fff4cf)}
 .scene[data-reward=sneeuwbal]>.flip{top:auto;bottom:8px}
-.scene[data-reward=sneeuwbal] .count{z-index:2}
+.scene:is([data-reward=sneeuwbal],[data-reward=wortelkerst]) .count{z-index:2}
 .sb-hud{position:absolute;left:10px;right:10px;top:8px;display:flex;align-items:flex-end;gap:6px;pointer-events:none;z-index:2}
 .sb-side{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
 .sb-side b{align-self:flex-start;font:700 11px/1 var(--ui);color:#1d2b3a;background:rgba(255,255,255,.9);padding:3px 7px;border-radius:99px}
@@ -295,18 +300,17 @@
 
   const FLAKE = `<svg class="sb-flake" viewBox="-10 -10 20 20" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="4.6" stroke-linecap="round">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0,-7.6 V7.6"/>`).join('')}</g><g stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none">${[0, 60, 120].map(a => `<path transform="rotate(${a})" d="M0,-7.6 V7.6 M-2.4,-6 L0,-4 L2.4,-6 M-2.4,6 L0,4 L2.4,6"/>`).join('')}</g></svg>`;
 
-  const SVG = vb => `
-<svg viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs>
-  <path id="star5" d="M0,-5 1.5,-1.6 5,-1.5 2.3,.9 3.1,4.5 0,2.5 -3.1,4.5 -2.3,.9 -5,-1.5 -1.5,-1.6Z"/>
+  /* the winter world shared by both Christmas scenes: the defs (without star5, which the race gets from reward.js)
+     and the backdrop from the sky to the middle hill with the cabin (pines: the snowy pines on that hill) */
+  const DEFS = `
   <linearGradient id="sbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sbSky1)"/><stop offset="1" style="stop-color:var(--sbSky2)"/></linearGradient>
   <linearGradient id="sbField" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sbSnow1)"/><stop offset="1" style="stop-color:var(--sbSnow2)"/></linearGradient>
   <linearGradient id="sbAurG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06bff" stop-opacity="0"/><stop offset=".45" stop-color="#7c5cff" stop-opacity=".5"/><stop offset=".8" stop-color="#3ddc97" stop-opacity=".75"/><stop offset="1" stop-color="#3ddc97" stop-opacity="0"/></linearGradient>
   <radialGradient id="sbWarm"><stop offset="0" stop-color="#ffc94a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
   <radialGradient id="sbMoonG"><stop offset="0" stop-color="#fff6c8" stop-opacity=".7"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
   <g id="sbPine"><rect x="-1.3" y="-5" width="2.6" height="6" fill="#6b4a2e"/><path d="M0,-30 L10,-5 L-10,-5Z" style="fill:var(--sbPine1)"/>
-    <path d="M0,-30 L4.4,-19 Q2,-17 0,-19 Q-2,-17 -4.4,-19Z" style="fill:var(--sbWall)"/><path d="M-7.6,-11 Q-4,-13.4 -1,-11 Q2,-13.4 5,-11 Q7,-13 7.6,-11 L9,-7.6 Q0,-5.6 -9,-7.6Z" style="fill:var(--sbWall)"/></g>
-</defs>
+    <path d="M0,-30 L4.4,-19 Q2,-17 0,-19 Q-2,-17 -4.4,-19Z" style="fill:var(--sbWall)"/><path d="M-7.6,-11 Q-4,-13.4 -1,-11 Q2,-13.4 5,-11 Q7,-13 7.6,-11 L9,-7.6 Q0,-5.6 -9,-7.6Z" style="fill:var(--sbWall)"/></g>`;
+  const BACK = pines => `
 <rect x="-50" y="-50" width="500" height="340" fill="url(#sbSky)"/>
 <g class="sbNight">
   <g class="sbAur"><path d="M-80,96 C-50,90 -40,88 -20,84 C40,54 90,106 160,72 C220,44 280,94 340,64 C370,50 400,58 430,52 L430,124 C380,132 350,118 300,138 C240,160 200,118 150,140 C90,164 40,122 -20,142Z" fill="url(#sbAurG)" opacity=".75"/></g>
@@ -321,7 +325,13 @@
 ${pine(240, 154, .75)}${pine(254, 151, .9)}${pine(270, 152, .7)}${pine(378, 150, .8)}${pine(392, 152, .65)}${pine(150, 160, .7)}${pine(14, 164, .8)}
 <path d="M-10,186 C60,172 130,182 200,178 C270,174 340,184 410,174 L410,300 L-10,300Z" style="fill:var(--sbMid)"/>
 <g transform="translate(46 181) scale(.95)">${CABIN}</g>
-${pine(84, 184, 1.05)}${pine(330, 180, 1.1)}${pine(350, 184, .85)}
+${pines}`;
+
+  const SVG = vb => `
+<svg viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+  <path id="star5" d="M0,-5 1.5,-1.6 5,-1.5 2.3,.9 3.1,4.5 0,2.5 -3.1,4.5 -2.3,.9 -5,-1.5 -1.5,-1.6Z"/>${DEFS}
+</defs>${BACK(pine(84, 184, 1.05) + pine(330, 180, 1.1) + pine(350, 184, .85))}
 <g id="sbTree" transform="translate(201 194) scale(.84)">${TREE}</g>
 <path d="M-10,198 C100,190 300,200 410,192 L410,300 L-10,300Z" fill="url(#sbField)"/>
 <g fill="#fff" opacity=".9">${[[30, 232], [150, 226], [176, 248], [232, 236], [372, 228], [56, 252], [318, 250], [260, 222]].map(([x, y]) => `<use href="#star5" transform="translate(${x} ${y}) scale(.35)"/>`).join('')}</g>
@@ -513,15 +523,16 @@ ${SNOW}
     };
     out = pos >= steps;
     wallFox(hF(pos)); snowman(out); bars(); snowy();
-    surprises(svg, host, kit, { RX, S, WRX, top: BASE - 20 * S });
+    surprises(svg, host, kit, { id: 'sneeuwbal', robin: [WRX + 4, BASE - 20 * S + 1], gift: [248, 204] });
     return api;
   }
 
-  /* now and then, while the page is in use: the sleigh passes the moon, a robin lands on the wall, a present falls.
-     Only when it can finish before the scene rests (20 s after the last touch); stops when the scene is gone. */
+  /* now and then, while the page is in use: the sleigh passes the moon, a robin lands on the wall (at.robin: where),
+     a present falls (at.gift: where it lands). Only when it can finish before the scene rests (20 s after the last touch);
+     stops when the scene (at.id) is gone. */
   async function surprises(svg, host, kit, at) {
     if (kit.reduce()) return;
-    const alive = () => svg.isConnected && host.dataset.reward === 'sneeuwbal';
+    const alive = () => svg.isConnected && host.dataset.reward === at.id;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const q = s => svg.querySelector(s);
     const PLAY = [
@@ -531,7 +542,7 @@ ${SNOW}
         g.setAttribute('transform', 'translate(-200 0)');
       },
       async () => { // a robin lands on the rabbit's wall, looks around, flies off
-        const g = q('#sbRobinG'), x1 = at.WRX + 4, y1 = at.top + 1;
+        const g = q('#sbRobinG'), [x1, y1] = at.robin;
         g.classList.add('sb-fly');
         await kit.tween(1500, k => { const e = 1 - Math.pow(1 - k, 2); g.setAttribute('transform', `translate(${(-20 + (x1 + 20) * e).toFixed(1)} ${(70 + (y1 - 70) * e - Math.sin(Math.PI * k) * 14).toFixed(1)}) scale(1.6)`) });
         g.classList.remove('sb-fly');
@@ -542,14 +553,14 @@ ${SNOW}
         g.classList.remove('sb-fly'); g.setAttribute('transform', 'translate(-200 0)');
       },
       async () => { // a present falls from the sky, bounces in the snow next to the tree, and melts away
-        const g = q('#sbGift'), x = 248, y = 204;
+        const g = q('#sbGift'), [x, y] = at.gift;
         g.removeAttribute('opacity');
         await kit.tween(1300, k => { const b = k < .8 ? (k / .8) ** 2 : 1 - Math.sin(Math.PI * (k - .8) / .2) * .06; g.setAttribute('transform', `translate(${(x - 10 + 10 * k).toFixed(1)} ${(20 + (y - 20) * b).toFixed(1)}) rotate(${(Math.sin(k * 14) * 18 * (1 - k)).toFixed(1)}) scale(1.1)`) });
         await wait(2600);
         await kit.tween(600, k => g.setAttribute('opacity', (1 - k).toFixed(2)));
         g.setAttribute('transform', 'translate(-200 0)'); g.removeAttribute('opacity');
       }
-    ];
+    ].filter((_, i) => i !== 1 || at.robin);
     let last = -1;
     await wait(6000 + Math.random() * 4000);
     while (alive()) {
@@ -565,4 +576,101 @@ ${SNOW}
   }
 
   Reward.register('sneeuwbal', { name: 'Sneeuwballengevecht', season: KERST_PERIODE, create });
+  /* ---- the Christmas race (wortelkerst): rabbit.js's race with a Christmas look ---- */
+  const RACE_CSS = `
+.kPaw{opacity:.9}
+.carrot .kLt{transform-box:fill-box;transform-origin:50% 50%;animation:sbTw 1.3s ease-in-out infinite alternate}
+.carrot .kLt.t2{animation-delay:-.65s}
+.carrot.eaten .kBow{display:none}
+.sb-lit .kGar .h{opacity:.55}
+`;
+  function addRaceCss() {
+    addCss();
+    if (document.getElementById('wortelkerst-css')) return;
+    const s = document.createElement('style'); s.id = 'wortelkerst-css'; s.textContent = RACE_CSS; document.head.appendChild(s);
+  }
+  const RACE = {
+    defs: DEFS + `
+  <pattern id="kCandy" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="3" height="6" fill="#e2483d"/></pattern>`,
+    /* the winter world, a snowy meadow and the track: a path trodden in the snow with a bank of snow along both edges */
+    land: BACK(pine(98, 186, .9) + pine(214, 181, .8) + pine(228, 184, .65)) + `
+<path d="M-10,192 C80,184 170,190 240,186 C310,182 360,188 410,184 L410,300 L-10,300Z" fill="url(#sbField)"/>
+<g id="deco"></g>
+<g id="sbGift" transform="translate(-200 0)">${PRESENT}</g>
+<path d="M-10,205 C100,202 300,207 410,204 L410,225 C300,228 100,222 -10,225Z" style="fill:light-dark(#cddcee,#53659b)"/>
+<path d="M-10,212 C100,209 300,214 410,211 M-10,219 C100,216 300,221 410,218" fill="none" style="stroke:var(--sbShade)" stroke-width="1" opacity=".55"/>
+<path d="M-10,206 C20,201 40,206 70,203 C100,200 120,206 150,204 C190,201 210,207 250,205 C290,202 320,208 350,205 C380,202 395,206 410,204 L410,201 C300,197 100,199 -10,201Z" style="fill:var(--sbSnow1)"/>
+<path d="M-10,224 C30,228 60,223 100,226 C140,229 170,223 210,226 C250,229 290,224 330,227 C360,229 390,224 410,225 L410,230 C300,232 100,230 -10,230Z" style="fill:var(--sbSnow1)"/>`,
+    /* little snow humps and sparkles in the meadow */
+    deco: (x, y, i, k) => k < .55 ? `<path d="M${(x - 4).toFixed(1)},${y.toFixed(1)} q4,-3.4 8,0" fill="none" stroke-width="1.1" stroke-linecap="round" style="stroke:var(--sbShade)" opacity=".7"/>`
+      : k < .8 ? `<use href="#star5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.3)" fill="#fff" opacity=".95"/>` : '',
+    /* the finish: a candy-cane line between two decorated trees, a string of lights between them (on at the end) */
+    finish: (() => {
+      const a = [-12, -44], c = [24, -22], b = [61, -44], n = 9;
+      let bulbs = '';
+      for (let i = 1; i < n; i++) {
+        const t = i / n, x = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], y = (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1], col = LCOL[i % 5];
+        bulbs += `<g class="sbLt${i % 2 ? ' t2' : ''}"><circle class="h" cx="${x.toFixed(1)}" cy="${(y + 2.6).toFixed(1)}" r="4.4" fill="${col}"/><circle class="b" cx="${x.toFixed(1)}" cy="${(y + 2.6).toFixed(1)}" r="1.9" fill="${col}"/></g>`;
+      }
+      return `
+  <g transform="translate(-12 -9) scale(.56)">${TREE}</g>
+  <g transform="translate(61 -9) scale(.56)">${TREE}</g>
+  <rect x="-4" y="-11" width="8" height="21" fill="url(#kCandy)" opacity=".95"/>
+  <g class="kGar"><path d="M${a} Q${c} ${b}" fill="none" stroke="#2e7d55" stroke-width="1.2"/>${bulbs}</g>`;
+    })(),
+    trail: '<g id="kTrail" class="kPaw" style="fill:var(--sbShade)"></g>',
+    /* Santa hat on the rabbit's head (the front ear pokes out through it), the white brim and pompom after that ear */
+    hat: `<path d="M-1,-29.8 C-1.4,-37.4 3.6,-42 9,-41.6 C14.4,-41.2 17.2,-36.6 16.4,-30.2Z" fill="#e2483d"/>
+    <path d="M5,-41.4 C-1,-43.6 -6.6,-40.6 -8.4,-34.6 L-4.6,-33.8 C-3.4,-37 0,-38.6 4,-37.6Z" fill="#c9362c"/>`,
+    brim: `<rect x="-2" y="-34.2" width="19.4" height="4.6" rx="2.3" fill="#fff" stroke="#dde6f0" stroke-width=".5" transform="rotate(4 8 -32)"/>
+    <circle cx="-7.6" cy="-34.4" r="3" fill="#fff" stroke="#dde6f0" stroke-width=".5"/>`,
+    /* red and white scarf round the neck, one end flapping behind */
+    scarf: `<g transform="translate(-1,-19)"><path class="sbScarf" d="M0,0 L-4.6,10 L-.6,11 L2.6,0Z" fill="#e2483d"/></g>
+  <path d="M-2,-21.6 Q6,-16.6 13.6,-20 L14,-16.2 Q6,-12.6 -2.4,-17.6Z" fill="#e2483d"/>
+  <path d="M2,-19 L2.4,-15 M6.6,-17.6 L6.8,-13.8 M11,-18.4 L11.2,-14.6" stroke="#fff" stroke-width="1.4"/>`,
+    /* woolly hat on the fox, his ears poking out, a pompom between them */
+    foxHat: `<path d="M-6.6,-5 Q-6.8,-15 .2,-15 Q7.2,-15 7,-5Z" fill="#7b5cd6"/>
+    <path d="M-6.2,-8.4 L6.6,-8.4 M-5,-11.6 L5.4,-11.6" stroke="#ffd23f" stroke-width="1.4"/>
+    <path d="M-5.8,-9.6 L-7.4,-18 L-2.6,-13.2Z" fill="#d9601a"/><path d="M-5.6,-12 L-6.2,-16 L-4,-13.6Z" fill="#4a2e22"/>
+    <path d="M2.6,-13.4 L6,-18.6 L6.8,-10Z" fill="#f07a2a"/><path d="M4,-13.2 L5.6,-16.2 L6,-11.6Z" fill="#4a2e22"/>
+    <circle cx=".2" cy="-16" r="2.8" fill="#ffd23f"/><circle cx="-.6" cy="-16.8" r=".9" fill="#fff" opacity=".6"/>
+    <rect x="-7.2" y="-7.6" width="14.6" height="3" rx="1.5" fill="#5b3fb8"/>`,
+    /* a carrot in a heap of snow, with a red bow (odd) or a little light (even); the golden one gets both and a glow */
+    carrot: (gold, i) => `
+<path d="M-8.6,1.4 Q-7.6,-3.6 -3,-3 Q0,-5 3.4,-3 Q8,-3.6 8.6,1.4Z" style="fill:var(--sbShade)" opacity=".8"/>
+${gold ? '<circle cy="-8" r="11" fill="#ffe680" opacity=".35"/>' : ''}
+<g class="ck">
+  <g class="leaf" fill="none" stroke="${gold ? '#2aa84a' : '#3fae3a'}" stroke-width="2.2" stroke-linecap="round"><path d="M-1,-8 Q-5,-13 -3.4,-18"/><path d="M0,-8.6 Q0.6,-15 1.4,-20.6"/><path d="M1,-8 Q4.6,-12 5.6,-16"/></g>
+  <path d="M-4.8,-7.6 Q0,-10.4 4.8,-7.6 L3,1.4 L-3,1.4Z" fill="${gold ? '#ffc928' : '#ff8a1f'}"/>
+  <path d="M-3.2,-4.6 L-1,-4.8 M1.4,-2 L3.4,-2.2" stroke="${gold ? '#e0a400' : '#d9650c'}" stroke-width=".8" stroke-linecap="round"/>
+  ${gold || i % 2 ? `<g class="kBow"><path d="M0,-8.4 C-4.6,-12.6 -6,-6.2 0,-8.4 C6,-6.2 4.6,-12.6 0,-8.4Z" fill="#e2483d" stroke="#a82820" stroke-width=".4"/><path d="M-.4,-8.2 L-2.4,-4.6 M.4,-8.2 L2.4,-4.6" stroke="#e2483d" stroke-width="1.1" stroke-linecap="round"/><circle cy="-8.4" r="1.1" fill="#c9362c"/></g>` : ''}
+  ${gold || !(i % 2) ? `<path d="M-4.4,-6.2 Q0,-3.6 4,-6.4" fill="none" stroke="#2e7d55" stroke-width=".6"/><circle class="kLt" cx="-2.2" cy="-4.8" r="1.2" fill="${LCOL[i % 5]}"/><circle class="kLt t2" cx="1.8" cy="-4.9" r="1.2" fill="${LCOL[(i + 2) % 5]}"/>` : ''}
+</g>
+<g class="crumbs" fill="${gold ? '#ffc928' : '#ff8a1f'}"><circle cx="-2" cy="-6" r="1" style="--x:-7px;--y:-6px"/><circle cx="1" cy="-7" r=".9" style="--x:3px;--y:-9px"/><circle cx="3" cy="-5" r="1.1" style="--x:8px;--y:-4px"/></g>
+<path d="M-9.4,2.4 Q-9,-2.2 -5,-1.6 Q-3,-4 0,-2.2 Q3,-4.2 5.4,-1.8 Q9.2,-2 9.4,2.4 Q0,4 -9.4,2.4Z" style="fill:var(--sbWall);stroke:var(--sbShade)" stroke-width=".5"/>`,
+    after: SNOW,
+    /* paw prints in the snow from the start to just behind the rabbit */
+    step(svg, pos, steps, xAt, ground) {
+      const g = svg.querySelector('#kTrail'), end = xAt(pos) - 14;
+      let h = '';
+      for (let x = xAt(0) + 6, n = 0; x < end; x += 11, n++) {
+        const y = ground + 5 + (n % 2 ? 1.6 : 0);
+        h += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.4" ry="1.1"/><ellipse cx="${(x + 1).toFixed(1)}" cy="${(y + 2.6).toFixed(1)}" rx="2.4" ry="1.1"/><circle cx="${(x - 4.4).toFixed(1)}" cy="${(y + .6).toFixed(1)}" r=".9"/><circle cx="${(x - 4).toFixed(1)}" cy="${(y + 2.2).toFixed(1)}" r=".9"/>`;
+      }
+      g.innerHTML = h;
+    },
+    win: svg => svg.classList.add('sb-lit'),   // the lights on the trees and the string go on
+    reset: svg => svg.classList.remove('sb-lit')
+  };
+  const raceScene = Reward.scene && Reward.scene('rabbit');
+  if (raceScene && raceScene.race) Reward.register('wortelkerst', {
+    name: 'Kerstrace', season: KERST_PERIODE,
+    create(host, opts, kit) {
+      addRaceCss();
+      const api = raceScene.race(host, opts, kit, RACE);
+      surprises(host.querySelector('svg'), host, kit, { id: 'wortelkerst', gift: [176, 197] });
+      return api;
+    }
+  });
+
 })();
