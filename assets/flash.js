@@ -13,6 +13,10 @@ const GAME=['letters','words','math','colors','count'].includes(document.body.da
 const SLUG={letters:'letters',words:'woorden',math:'rekenen',colors:'kleuren',count:'tellen'},PAGE={letters:'letters.html',words:'woorden.html',math:'rekenen.html',colors:'kleuren.html',count:'tellen.html'};
 const KLEIN=GAME==='letters'&&new URLSearchParams(location.search).get('leeftijd')==='3';
 const KEY='klimslim-'+SLUG[GAME]+(KLEIN?'-klein':'');
+/* Uitdaging (uitdaging.html, assets/uitdaging.js): ?uitdaging=spel plays this game as one round of a challenge (the winter scene,
+   the challenge's options and length, snowballs instead of a score), ?uitdaging=kies only picks the options of one round.
+   Either way this device's own settings, saved exercises and scores stay untouched. null: the normal game */
+const CH=window.Uitdaging?Uitdaging.flash(GAME,KLEIN):null;
 const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
 const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
 const ALL=[...ABC,...DUO];
@@ -131,7 +135,7 @@ const save=()=>{if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(cfg
   if((GAME==='letters'&&!KLEIN)||(GAME==='words'&&cfg.src==='gen'))localStorage.setItem(LSET,JSON.stringify(GAME==='letters'?cfg.letters:cfg.gen))}catch(e){}};
 
 const app=$('app'),card=$('card'),letter=$('letter'),hint=$('hint'),yes=$('yes'),no=$('no');
-const hill=Reward($('hill'),{steps:cfg.steps});
+const hill=Reward($('hill'),CH?{steps:cfg.steps,game:'sneeuwbal'}:{steps:cfg.steps}); // the challenge plays in its winter world, whatever the date
 let busy=false,ready=false,last='',timer=0;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -280,6 +284,8 @@ const LSET='klimslim-letterset';
     if(GAME==='words'){const m=cfg.must.filter(l=>set.includes(l));if(genWords(set,cfg.maxLen,m).length>=2){cfg.gen=set;cfg.must=m}}
   }
 }
+/* a challenge round: its own options (through norm(), like a shared link), never saved; always "Naar de finish" */
+if(CH){cfg=norm(Object.assign({},cfg,CH.c?oldMax(Object.assign({},CH.c)):{}));cfg.play='steps';if(CH.steps)cfg.steps=CH.steps;shared=true}
 let genCache=null;
 const words=()=>{if(cfg.src!=='gen')return cfg.words;const k=cfg.gen.join()+'|'+cfg.maxLen+'|'+cfg.must.join();if(!genCache||genCache.k!==k)genCache={k,w:genWords(cfg.gen,cfg.maxLen,cfg.must)};return genCache.w.length>=2?genCache.w:cfg.words}; // too few words: the own words
 /* Tellen: every number once as a number and once as things (or only one of the two) before any repeats */
@@ -344,7 +350,7 @@ let missed=false;
 async function walk(){
   if(speed()){if(!ready||!run)return;ready=false;setBtns(false);score.right++;goal=Math.min(hill.steps,goal+1);move(()=>hill.up());tick();timer=setTimeout(spin,60);return}
   if(!ready)return;ready=false;setBtns(false);if(!score.t0)score.t0=Date.now();score.right++;missed=false;
-  goal=Math.min(hill.steps,goal+1);const done=move(()=>hill.up());
+  goal=Math.min(hill.steps,goal+1);if(CH)CH.step(goal);const done=move(()=>hill.up());
   if(goal>=hill.steps){await done;win()}else next(typing()?'Goed zo!':undefined);
 }
 /* a Fout: counted, the card comes back later; true when it cost no step (a Fout right after a Fout) */
@@ -401,8 +407,10 @@ function endRun(){
 }
 const go=()=>speed()?startRun():spin(); // Start and Nog eens: the first card comes right away
 function win(){
-  if(window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
-  app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!')}
+  if(!CH&&window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
+  app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!');
+  if(CH)CH.done({right:score.right,wrong:score.wrong,ms:score.t0?Date.now()-score.t0:0,info:info()}); // a challenge round: its snowballs (the challenge logs once, at its end)
+}
 function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
 
 /* settings */
@@ -496,7 +504,7 @@ function openSheet(){
   drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
 }
 $('gear').addEventListener('click',openSheet);
-function closeSheet(){$('sheet').classList.remove('on');$('gear').focus();auto()}
+function closeSheet(){if(CH&&CH.kies)return CH.cancel();$('sheet').classList.remove('on');$('gear').focus();auto()}
 function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
@@ -548,7 +556,9 @@ $('saveBtn').addEventListener('click',async()=>{
     closeSheet();last='';deck=[];reset();hint.textContent=`Bewaard als „${r.name}”. Tik om te ${speed()?'starten':'draaien'}`;
   }catch(e){$('shareMsg').textContent='Bewaren lukte niet. Is het toestel vol?'}
 });
-$('done').addEventListener('click',()=>{if($('done').disabled)return;apply();save();closeSheet();last='';deck=[];reset();go()});
+$('done').addEventListener('click',()=>{if($('done').disabled)return;
+  if(CH&&CH.kies){const c=norm(JSON.parse(JSON.stringify(cfg)));apply(c);const n=norm(c);CH.keep(shareable(n),info(n));return} // a challenge round's options: only there
+  apply();save();closeSheet();last='';deck=[];reset();go()});
 $('keepBtn').addEventListener('click',()=>{
   if($('done').disabled)return;shared=false;savedEx=null;$('keepRow').hidden=true;document.title=`${NAME[GAME]} · Huiswerk Konijn`;apply();save();
   history.replaceState(null,'',location.pathname); // the link (or ?bewaard=) is no longer needed
@@ -556,12 +566,12 @@ $('keepBtn').addEventListener('click',()=>{
 });
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-card.addEventListener('click',()=>speed()?startRun():spin());yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',()=>{reset();go()});
+card.addEventListener('click',()=>speed()?startRun():spin());yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',()=>{if(CH)return CH.next();reset();go()});
 addEventListener('resize',()=>{if(!busy)setL(shown())});
 app.classList.toggle('typing',typing());reset();
 /* opened from a shared link: play it, without touching this device's own saved settings.
    Links made before the split all open letters.html; send them on to the right game. */
-const fromLink=Share.fromHash(); // #d= (Delen, locked online) or an old #h= link (the bytes in the link itself)
+const fromLink=CH?null:Share.fromHash(); // #d= (Delen, locked online) or an old #h= link (the bytes in the link itself)
 const LINK_ERR={gone:'Deze gedeelde oefening is verlopen. Tik om te draaien',offline:'Gedeelde oefening niet opgehaald: ben je online?',
   full:'Gedeelde oefeningen openen lukt vandaag niet meer. Probeer het morgen opnieuw. Tik om te draaien',
   busy:'Even te veel tegelijk geopend. Probeer het over een minuutje opnieuw.'};
@@ -575,7 +585,7 @@ if(fromLink)(fromLink.bytes?Promise.resolve(fromLink.bytes):Share.download(fromL
   hint.textContent='Gedeelde oefening. Tik om te draaien';openSheet();
 }).catch(e=>{hint.textContent=LINK_ERR[e&&e.message]||'Gedeelde link kapot. Tik om te draaien'});
 /* opened from Bewaard (?bewaard=<id>): play that saved exercise, the same way as a shared link */
-const savedId=!fromLink&&new URLSearchParams(location.search).get('bewaard');
+const savedId=!fromLink&&!CH&&new URLSearchParams(location.search).get('bewaard');
 if(savedId&&window.Saves)Saves.get(savedId).then(g=>{
   if(!g||!g.cfg||typeof g.cfg!=='object'||!PAGE[g.kind])throw 0;
   if(g.kind!==GAME){location.replace(PAGE[g.kind]+location.search);return}
@@ -583,6 +593,7 @@ if(savedId&&window.Saves)Saves.get(savedId).then(g=>{
   hint.textContent=`Bewaarde oefening: ${g.name}. Tik om te draaien`;openSheet();
 }).catch(()=>{hint.textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.';openSheet()});
 /* the page opens with the settings: check them, tap Start, play (a link or saved exercise opens them once it is loaded) */
-if(!fromLink&&!savedId)openSheet();
+if(CH)CH.start(go,openSheet); // a challenge: its round starts after the card between rounds (or its options sheet opens)
+else if(!fromLink&&!savedId)openSheet();
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(shown())});
 }

@@ -4,7 +4,8 @@
             ph is the index in photos, or -1 for a cut-out only exercise (opened from a shared link) that keeps its picture in pic;
           a flash-card exercise (kind letters | words | math | colors | count, assets/flash.js): cfg (that game's settings, as Delen sends them; no photos, no thumb).
    plays: {id, game, name, kind, at, ms, right, wrong, skip, info}
-          game is a saved exercise id, 'verbind' for one that was not saved, or 'letters' | 'woorden' | 'rekenen' | 'kleuren' | 'tellen' | 'telverbind' (a round not played from a saved exercise). */
+          game is a saved exercise id, 'verbind' for one that was not saved, or 'letters' | 'woorden' | 'rekenen' | 'kleuren' | 'tellen' | 'telverbind' (a round not played from a saved exercise),
+          or 'uitdaging' (kind 'uitdaging': a whole challenge, logged once at its end by uitdaging.html; right and wrong are of all its rounds). */
 window.Saves=(()=>{
 let dbp=null;
 function db(){

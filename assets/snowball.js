@@ -24,7 +24,7 @@
   const NIGHT = 'calc(var(--stars) / .9)', DAY = 'calc(1 - var(--stars) / .9)';
 
   const CSS = `
-.scene:is([data-reward=sneeuwbal],[data-reward=wortelkerst]){--sbSky1:light-dark(#79b4e4,#050b22);--sbSky2:light-dark(#d4eaf9,#22346c);
+.scene:is([data-reward=sneeuwbal],[data-reward=wortelkerst]),.sb-world{--sbSky1:light-dark(#79b4e4,#050b22);--sbSky2:light-dark(#d4eaf9,#22346c);
   --sbFar:light-dark(#d7e6f4,#33487e);--sbMid:light-dark(#e9f2fb,#4a5f97);--sbSnow1:light-dark(#ffffff,#c3d1ee);--sbSnow2:light-dark(#dbe8f6,#8497c9);
   --sbShade:light-dark(#b8cde6,#6c80b5);--sbWall:light-dark(#fbfdff,#dbe4f6);--sbPine1:light-dark(#2e7d55,#1b4a3d);--sbPine2:light-dark(#3f9768,#255e4b);
   --sbCloud:light-dark(#f4f8fc,#2c3c6c);--sbMoon:light-dark(#fffdf2,#fff4cf)}
@@ -673,4 +673,7 @@ ${gold ? '<circle cy="-8" r="11" fill="#ffe680" opacity=".35"/>' : ''}
     }
   });
 
+  /* the winter world for the fox hunt of the challenge (assets/jacht.js), whatever the date: the drawings, the defs
+     (with star5), the falling snow and the CSS (its colours are on .sb-world as well as on the scenes) */
+  window.Sneeuw = { addCss, DEFS: '<path id="star5" d="M0,-5 1.5,-1.6 5,-1.5 2.3,.9 3.1,4.5 0,2.5 -3.1,4.5 -2.3,.9 -5,-1.5 -1.5,-1.6Z"/>' + DEFS, RABBIT, FOX, CABIN, SNOW, SPLASH, FLAKE };
 })();

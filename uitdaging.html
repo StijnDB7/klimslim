@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uitdaging · Huiswerk Konijn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* Uitdaging: put rounds together (#setup), go on with one (#resume), the fox hunt (#jacht) and the final score (#eind).
+   One view at a time (the others are hidden). */
+.view[hidden]{display:none!important}
+.view{display:flex;flex-direction:column;gap:12px}
+.bar h1 .beta{font-size:11px}
+.intro{padding:14px 16px;font-size:16px;line-height:1.4}
+.intro b{color:var(--link)}
+/* one round: its number, the game, its options, remove */
+.rnd{padding:12px 12px 12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:22px}
+.rnd .n{width:34px;height:34px;border-radius:50%;background:#1b6fd8;color:#fff;display:grid;place-items:center;font:700 18px var(--ui)}
+.rnd select{width:100%;font:600 19px var(--ui);padding:8px 10px;border-radius:14px;min-height:48px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.rnd .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--noInk);display:grid;place-items:center;cursor:pointer}
+.rnd .x svg{width:20px;height:20px}.rnd .x:disabled{opacity:.3;cursor:default}
+.rnd .opt{grid-column:2/4;display:flex;align-items:center;gap:8px}
+.rnd .opt span{flex:1;color:var(--muted);font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.rnd .opt button{flex:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;background:var(--soft);color:var(--ink);font:600 15px var(--ui);cursor:pointer}
+#add{align-self:center;border:2px dashed var(--line);border-radius:999px;padding:10px 18px;min-height:48px;background:transparent;color:var(--ink);font:600 17px var(--ui);cursor:pointer}
+#add:disabled{opacity:.4;cursor:default}
+.lenBox{padding:12px 14px}
+.lenBox h2{margin:0 0 8px;font:600 17px var(--ui)}
+#start{margin-top:4px}
+.recLine{text-align:center;color:var(--muted);font-size:15px;margin:0}
+/* Verder spelen? */
+#resume .card{padding:20px 18px;display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center}
+#resume h2{margin:0;font:700 28px var(--ui)}
+#resume p{margin:0;color:var(--muted);font-size:17px}
+#resume .big{width:100%}
+.link{border:0;background:none;color:var(--link);font:600 17px var(--ui);min-height:48px;padding:8px 14px;cursor:pointer}
+/* the hunt: score and basket on top, the scene as wide as the column (edge to edge on a phone) */
+.hud{display:flex;align-items:center;gap:10px}
+.hud .pts{flex:1;text-align:center;font:700 22px/1 var(--ui)}
+.hud .pts small{display:block;font:500 13px var(--ui);color:var(--muted);margin-top:3px}
+.hud .raak{font:600 16px var(--ui);background:var(--card);border-radius:23px;height:46px;display:flex;align-items:center;padding:0 14px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.mand.giant b::after{content:" · reuzebal!";font-size:14px;color:var(--noInk)}
+#hunt{margin:0 -16px;height:clamp(min(128vw,62svh),100svh - 270px,140vw);max-height:680px;border-radius:0}
+@media (min-width:553px){#hunt{margin:0;border-radius:24px}}
+#jHint{text-align:center;margin:0;font:500 18px var(--ui);color:var(--muted);min-height:1.4em}
+.jIntro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,20,35,.35);z-index:3}
+.jIntro[hidden]{display:none}
+.jIntro .card{max-width:340px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);cursor:default}
+.jIntro h2{margin:0;font:700 28px var(--ui)}
+.jIntro p{margin:0;font-size:16px;line-height:1.4}
+.jIntro ul{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted);line-height:1.5}
+/* the final score */
+#eind .card{padding:18px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood)}
+#eind h2{margin:0;font:700 30px var(--ui)}
+.score{font:700 64px/1 var(--ui);color:var(--ink)}
+.score small{display:block;font:500 15px var(--ui);color:var(--muted);margin-top:4px}
+.stars{display:flex;gap:6px}
+.stars svg{width:52px;height:52px}
+.stars .off path{fill:var(--soft);stroke:var(--line)}
+.stars .on{animation:starIn .45s cubic-bezier(.2,1.6,.4,1) backwards}
+.stars .on:nth-child(2){animation-delay:.25s}.stars .on:nth-child(3){animation-delay:.5s}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg)}}
+.rec{font:600 17px var(--ui);color:var(--yesInk)}
+.rec.old{color:var(--muted);font-weight:500}
+.perRound{width:100%;margin:4px 0 0;padding:0;list-style:none;display:grid;gap:6px;text-align:left}
+.perRound li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:8px 12px;border-radius:14px;background:var(--soft);font:600 16px var(--ui)}
+.perRound li i{font-style:normal;white-space:nowrap}
+.perRound li span{grid-column:1/-1;color:var(--muted);font:400 13.5px/1.3 var(--ui);overflow-wrap:anywhere}
+#eind .btns{display:grid;grid-template-columns:1fr;gap:6px;margin-top:4px}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="bar">
+    <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1 id="title">Uitdaging <span class="beta">beta</span></h1>
+    <button class="icon q" data-help="uitdaging" aria-label="Uitleg">?</button>
+    <span id="barEnd" style="width:46px;flex:none"></span>
+  </div>
+
+  <section class="view" id="setup" hidden>
+    <div class="card intro">Kies de rondes. Elk goed antwoord is een <b>sneeuwbal</b>. Op het einde gooit je kind ze allemaal naar de vos!</div>
+    <div id="rounds" class="view"></div>
+    <button id="add">+ Nog een ronde</button>
+    <div class="card lenBox"><h2 id="lenLbl">Goede antwoorden per ronde</h2><div class="seg" id="len" role="group" aria-labelledby="lenLbl"></div></div>
+    <button class="big" id="start">Start</button>
+    <p class="recLine" id="recLine"></p>
+  </section>
+
+  <section class="view" id="resume" hidden>
+    <div class="card"><h2>Verder spelen?</h2><p id="resumeTxt"></p>
+      <button class="big" id="resumeGo">Verder spelen</button>
+      <button class="link" id="resumeNew">Nieuwe uitdaging</button></div>
+  </section>
+
+  <section class="view" id="jacht" hidden>
+    <div class="hud"><span class="raak" id="raak">0 raak</span><span class="pts" id="pts">0<small>punten</small></span><span id="mandBox"></span></div>
+    <div id="huntWrap" style="position:relative">
+      <div id="hunt"></div>
+      <div class="jIntro" id="jIntro"><div class="card"><h2>Vossenjacht!</h2><p id="jIntroTxt"></p>
+        <ul><li>Vos: 10 punten · rennende vos: 20</li><li>Gouden vos: 50 punten!</li><li>3 keer raak op een rij: 10 extra</li><li>Niet het konijn raken…</li></ul>
+        <button class="big" id="jGo">Gooien maar!</button></div></div>
+    </div>
+    <p id="jHint" aria-live="polite"></p>
+  </section>
+
+  <section class="view" id="eind" hidden>
+    <div class="card"><h2>Hoera!</h2>
+      <div class="score" id="score" aria-live="polite">0<small>punten</small></div>
+      <div class="stars" id="stars" role="img"></div>
+      <div id="hits"></div>
+      <div class="rec" id="rec"></div>
+      <ul class="perRound" id="perRound"></ul>
+    </div>
+    <div class="btns"><button class="big warm" id="again">Nog eens!</button><button class="link" id="other">Andere uitdaging</button></div>
+  </section>
+</main>
+
+<script src="assets/reward.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/fight.js"></script>
+<script src="assets/snowball.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/help.js"></script>
+<script src="assets/uitdaging.js"></script>
+<script src="assets/jacht.js"></script>
+<script>
+/* Uitdaging: the page. No Delen (a challenge is not shared, see AGENTS.md), so no share.js.
+   ?leeftijd=3: the 3-4 view (Letters, Kleuren, Tellen; a slower hunt). ?jacht=1: straight to the hunt (after the last round). */
+{
+const $=id=>document.getElementById(id),U=Uitdaging,esc=U.esc;
+const params=new URLSearchParams(location.search),AGE=U.ageOf(params.get('leeftijd'));
+let S=U.setup(AGE),hunt=null,endTimer=0;
+const views=['setup','resume','jacht','eind'];
+function show(v,title){for(const x of views)$(x).hidden=x!==v;$('title').innerHTML=title||'Uitdaging <span class="beta">beta</span>';scrollTo(0,0)}
+const name=g=>U.GAMES[g].name;
+const balls=n=>`${n} ${n===1?'sneeuwbal':'sneeuwballen'}`;
+
+/* 1. put the challenge together: 2 to 5 rounds, each a game with its options; one length for all. Kept at once (the last challenge) */
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function drawSetup(){
+  S=U.setup(AGE);
+  $('rounds').innerHTML=S.rounds.map((r,i)=>`<div class="card rnd" data-i="${i}">
+    <span class="n" aria-hidden="true">${i+1}</span>
+    <select aria-label="Ronde ${i+1}: spel">${U.OFFER[AGE].map(g=>`<option value="${g}"${g===r.g?' selected':''}>${esc(name(g))}</option>`).join('')}</select>
+    <button class="x" aria-label="Ronde ${i+1} weghalen"${S.rounds.length<=U.MIN?' disabled':''}>${X}</button>
+    <div class="opt"><span>${r.c?esc(r.info||'Eigen keuze'):`Zoals ${esc(name(r.g))} op dit toestel staat`}</span><button data-kies>Aanpassen</button></div>
+  </div>`).join('');
+  $('add').disabled=S.rounds.length>=U.MAX;
+  $('len').innerHTML=U.LENS.map(n=>`<button data-n="${n}" class="${n===S.len?'on':''}" aria-pressed="${n===S.len}">${n}</button>`).join('');
+  const rec=U.record({age:AGE,rounds:S.rounds,len:S.len});
+  $('recLine').textContent=rec?`Record voor ${S.rounds.length} rondes van ${S.len}: ${rec} punten`:'';
+}
+const saveS=()=>{U.saveSetup(AGE,S);drawSetup()};
+$('rounds').addEventListener('change',e=>{const c=e.target.closest('.rnd');if(!c)return;S.rounds[+c.dataset.i]={g:e.target.value,c:null,info:null};saveS()});
+$('rounds').addEventListener('click',e=>{
+  const c=e.target.closest('.rnd');if(!c)return;const i=+c.dataset.i;
+  if(e.target.closest('.x')&&S.rounds.length>U.MIN){S.rounds.splice(i,1);saveS()}
+  if(e.target.closest('[data-kies]'))location.href=U.kiesPage(AGE,i,S.rounds[i].g); // the game's own settings sheet, only for this round
+});
+$('add').addEventListener('click',()=>{if(S.rounds.length>=U.MAX)return;
+  const used=S.rounds.map(r=>r.g),g=U.OFFER[AGE].find(x=>!used.includes(x))||U.OFFER[AGE][0];
+  S.rounds.push({g,c:null,info:null});saveS()});
+$('len').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.len=+b.dataset.n;saveS()});
+function begin(){U.saveSetup(AGE,S);const r=U.newRun(AGE);location.href=U.page(r)}
+$('start').addEventListener('click',begin);
+
+/* 2. a challenge was left halfway: go on (finished rounds and their snowballs are kept), or start a new one */
+function offer(r){
+  const n=U.balls(r);
+  $('resumeTxt').textContent=r.at<r.rounds.length?`Je was bij ronde ${r.at+1} van ${r.rounds.length} (${name(r.rounds[r.at].g)}), met ${balls(n)}.`
+    :r.hunt?`Je was op vossenjacht, met nog ${balls(r.hunt.left)} en ${r.hunt.score} punten.`:`Alle rondes zijn klaar: ${balls(n)} voor de vossenjacht.`;
+  show('resume');
+  $('resumeGo').onclick=()=>{if(r.at<r.rounds.length)location.href=U.page(r);else startHunt(r)};
+  $('resumeNew').onclick=()=>{U.saveRun(null);drawSetup();show('setup')};
+}
+
+/* 3. the fox hunt */
+U.css();const bk=U.basket('over');$('mandBox').appendChild(bk.el);
+function hud(st){
+  bk.set(st.left);bk.el.classList.toggle('giant',st.left===1);
+  $('pts').innerHTML=`${st.score}<small>punten</small>`;$('raak').textContent=`${st.hits} raak`;
+}
+function startHunt(r){
+  const total=U.balls(r);
+  if(!r.hunt){r.hunt={left:total,score:0,throws:0,hits:0,streak:0};U.saveRun(r)}
+  show('jacht','Vossenjacht');
+  if(hunt)hunt.destroy();
+  hunt=Jacht.create($('hunt'),{age:r.age,total,state:r.hunt,
+    change(st,o){r.hunt={left:st.left,score:st.score,throws:st.throws,hits:st.hits,streak:st.streak};U.saveRun(r);hud(st);
+      $('jHint').textContent=st.left===1?'Laatste sneeuwbal: een reuzebal! Dubbele punten.':st.left?'Tik waar je wil gooien!':'Alle sneeuwballen zijn op!'},
+    sleep(on){$('jHint').textContent=on?'Tik om verder te gooien.':'Tik waar je wil gooien!'},
+    end(st){finish(r,st)}});
+  hud(r.hunt);
+  if(r.hunt.left<=0){hunt.start();return} // it was over already: on to the score
+  const go=r.hunt.throws>0; // after a reload: straight on, no intro
+  $('jIntroTxt').textContent=`Je hebt ${balls(r.hunt.left)}. Tik waar je wil gooien. De laatste is een reuzebal!`;
+  $('jIntro').hidden=go;$('jHint').textContent=go?'Tik waar je wil gooien!':'';
+  if(go)hunt.start();
+}
+$('jGo').addEventListener('click',()=>{$('jIntro').hidden=true;$('jHint').textContent='Tik waar je wil gooien!';hunt&&hunt.start()});
+$('jIntro').addEventListener('pointerdown',e=>e.stopPropagation());
+
+/* 4. the final score: counts up, 1 to 3 stars (always at least one), hits out of throws, the record, the snowballs per round */
+const STAR='<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0,-10 3,-3.2 10,-3 4.6,1.8 6.2,9 0,5 -6.2,9 -4.6,1.8 -10,-3 -3,-3.2Z" fill="#ffd23f" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const starsFor=st=>{const avg=st.throws?st.score/st.throws:0;return avg>=12?3:avg>=6?2:1};
+function finish(r,st){
+  const rec=U.record(r),stars=starsFor(st),isNew=st.score>rec;
+  if(isNew)U.setRecord(r,st.score);
+  /* one line in the history (Bewaard), once */
+  if(!r.logged){r.logged=true;U.saveRun(r);
+    const right=r.got.reduce((n,x)=>n+x.right,0),wrong=r.got.reduce((n,x)=>n+x.wrong,0);
+    if(window.Saves)Saves.addPlay({game:'uitdaging',name:null,kind:'uitdaging',ms:Math.max(0,Date.now()-r.t0),right,wrong,skip:0,
+      info:`${r.rounds.map(x=>name(x.g)).join(', ')} · ${balls(U.balls(r))} · ${st.hits} van ${st.throws} raak · ${st.score} punten`}).catch(()=>{});
+  }
+  U.saveRun(null); // done: next time the page opens with the challenge itself
+  show('eind','Uitdaging <span class="beta">beta</span>');
+  $('stars').innerHTML=[1,2,3].map(i=>`<span class="${i<=stars?'on':'off'}">${STAR}</span>`).join('');
+  $('stars').setAttribute('aria-label',`${stars} van 3 sterren`);
+  $('hits').textContent=`${st.hits} van ${st.throws} ${st.throws===1?'worp':'worpen'} raak`;
+  $('rec').className='rec'+(isNew?'':' old');
+  $('rec').textContent=isNew?(rec?`Nieuw record! Vorige keer ${rec}.`:'Je eerste record!'):`Record: ${rec} punten`;
+  $('perRound').innerHTML=r.got.map((x,i)=>`<li>${i+1}. ${esc(name(r.rounds[i].g))}<i>${x.balls}${x.bonus?` + ${x.bonus} extra`:''} ❄</i>${x.info?`<span>${esc(x.info)}</span>`:''}</li>`).join('');
+  const el=$('score'),to=st.score,sm='<small>punten</small>';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)el.innerHTML=to+sm;
+  else{const t0=performance.now(),d=Math.min(1600,400+to*4);const f=t=>{const k=Math.min(1,(t-t0)/d);el.innerHTML=Math.round(to*(1-Math.pow(1-k,3)))+sm;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+  clearTimeout(endTimer);endTimer=setTimeout(()=>Reward.party($('eind'),isNew&&rec?'Record!':'Hoera!'),900);
+}
+$('again').addEventListener('click',()=>{Reward.clearParty($('eind'));begin()}); // the same challenge again
+$('other').addEventListener('click',()=>{Reward.clearParty($('eind'));drawSetup();show('setup')});
+
+/* what to show: the hunt after the last round, else "go on?" for a challenge left halfway, else the challenge itself */
+function open(){
+  const r=U.run();
+  if(r&&r.age!==AGE){location.replace(U.home(r.age)+(params.get('jacht')?(r.age===3?'&':'?')+'jacht=1':''));return}
+  if(r&&r.at>=r.rounds.length&&params.get('jacht')){startHunt(r);return}
+  if(r){offer(r);return}
+  drawSetup();show('setup');
+}
+open();
+/* back from a round's options (the browser keeps this page): read the stored challenge again */
+addEventListener('pageshow',e=>{if(e.persisted&&!$('setup').hidden)drawSetup()});
+}
+</script>
+</body>
+</html>

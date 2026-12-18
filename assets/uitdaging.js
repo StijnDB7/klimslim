@@ -1,0 +1,238 @@
+/* Uitdaging (challenge): the parent puts 2 to 5 rounds together (uitdaging.html), each a flash-card game with its own options.
+   Every right answer that gets the child further than before in a round earns a snowball; at the end the child throws them
+   at the fox (assets/jacht.js). This file is the part both sides share:
+   - the stored challenge ('klimslim-uitdaging': per age view {len, rounds:[{g, c, info}]}, the last one put together),
+     the challenge being played ('klimslim-uitdaging-spel', so a closed or reloaded page can go on) and the records
+     ('klimslim-uitdaging-record', per age view, number of rounds and length: a longer challenge is not compared with a shorter one);
+   - the hook for flash.js (Uitdaging.flash): letters.html?uitdaging=spel plays the current round, ?uitdaging=kies&ronde=<i>
+     only picks the options of one round. Neither touches the game's own settings, saves or scores.
+   A round's options c are what that game's Delen sends (flash.js shareable()); null means "as this game is set on this device".
+   They always go through the game's own norm() in flash.js. Nothing here leaves the device; a challenge has no Delen. */
+window.Uitdaging = (() => {
+  const SETUP = 'klimslim-uitdaging', RUN = 'klimslim-uitdaging-spel', REC = 'klimslim-uitdaging-record';
+  /* the games a round can be (flash.js GAME ids), their page and their entry in Help.GAMES */
+  const GAMES = {
+    letters: { name: 'Letters', page: 'letters.html', help: 'letters' },
+    words: { name: 'Woorden', page: 'woorden.html', help: 'woorden' },
+    math: { name: 'Rekenen', page: 'rekenen.html', help: 'rekenen' },
+    colors: { name: 'Kleuren', page: 'kleuren.html', help: 'kleuren' },
+    count: { name: 'Tellen', page: 'tellen.html', help: 'tellen' }
+  };
+  const OFFER = { 3: ['letters', 'colors', 'count'], 5: ['letters', 'words', 'math', 'colors', 'count'] };
+  const START = { 3: ['colors', 'count', 'letters'], 5: ['letters', 'words', 'math'] };
+  const LENS = [5, 8, 10], MIN = 2, MAX = 5;
+  const BONUS = wrong => wrong === 0 ? 3 : wrong <= 2 ? 1 : 0; // a round without mistakes: +3, with one or two: +1
+
+  const load = k => { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch (e) { return null } };
+  const keep = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const text = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;
+  const ageOf = v => +v === 3 ? 3 : 5;
+
+  /* one round: a game this age view offers, its options (checked again by flash.js norm()) and a line to recognise them */
+  function normRound(r, age) {
+    if (!r || typeof r !== 'object' || !OFFER[age].includes(r.g)) return null;
+    let c = r.c && typeof r.c === 'object' && !Array.isArray(r.c) ? r.c : null;
+    try { if (c && JSON.stringify(c).length > 20000) c = null } catch (e) { c = null }
+    return { g: r.g, c, info: c ? text(r.info, 160) : null };
+  }
+  function normSetup(s, age) {
+    const o = s && typeof s === 'object' ? s : {};
+    let rounds = Array.isArray(o.rounds) ? o.rounds.map(r => normRound(r, age)).filter(Boolean).slice(0, MAX) : [];
+    if (rounds.length < MIN) rounds = START[age].map(g => ({ g, c: null, info: null }));
+    return { len: LENS.includes(o.len) ? o.len : 5, rounds };
+  }
+  const setup = age => normSetup((load(SETUP) || {})[age], age);
+  const saveSetup = (age, s) => { const all = load(SETUP); const o = all && typeof all === 'object' && !Array.isArray(all) ? all : {}; o[age] = normSetup(s, age); keep(SETUP, o) };
+
+  /* the challenge being played: at = the round now (rounds.length: the fox hunt), got = what each finished round earned,
+     hunt = the fox hunt so far (null before it starts) */
+  function normRun(r) {
+    if (!r || typeof r !== 'object' || r.v !== 1) return null;
+    const age = ageOf(r.age), s = normSetup({ len: r.len, rounds: r.rounds }, age);
+    if (!Array.isArray(r.rounds) || s.rounds.length !== r.rounds.length) return null;
+    const got = Array.isArray(r.got) ? r.got.slice(0, s.rounds.length).map(x => x && typeof x === 'object' ? {
+      balls: int(x.balls, 0, 10) ? x.balls : 0, bonus: int(x.bonus, 0, 3) ? x.bonus : 0,
+      right: int(x.right, 0, 9999) ? x.right : 0, wrong: int(x.wrong, 0, 9999) ? x.wrong : 0, ms: int(x.ms, 0, 864e5) ? x.ms : 0, info: text(x.info, 160) || ''
+    } : null) : [];
+    if (got.some(x => !x) || !int(r.at, 0, s.rounds.length) || got.length !== r.at) return null;
+    const total = got.reduce((n, x) => n + x.balls + x.bonus, 0);
+    let hunt = null;
+    if (r.at === s.rounds.length && r.hunt && typeof r.hunt === 'object') {
+      const h = r.hunt;
+      hunt = { left: int(h.left, 0, total) ? h.left : total, score: int(h.score, 0, 1e6) ? h.score : 0, throws: int(h.throws, 0, total) ? h.throws : 0,
+        hits: int(h.hits, 0, total) ? h.hits : 0, streak: int(h.streak, 0, total) ? h.streak : 0 };
+    }
+    return { v: 1, age, len: s.len, rounds: s.rounds, at: r.at, got, hunt, t0: int(r.t0, 0, 9e15) ? r.t0 : Date.now(), logged: r.logged === true };
+  }
+  const run = () => normRun(load(RUN));
+  const saveRun = r => keep(RUN, r);
+  const newRun = age => { const s = setup(age); const r = { v: 1, age, len: s.len, rounds: s.rounds, at: 0, got: [], hunt: null, t0: Date.now(), logged: false }; saveRun(r); return r };
+  const balls = r => r.got.reduce((n, x) => n + x.balls + x.bonus, 0);
+
+  const q = n => n === 3 ? '?leeftijd=3' : '';
+  const home = age => 'uitdaging.html' + q(age);
+  /* the page of the round now; letters for the 3-4 view is Letters with its own easy letters (letters.html?leeftijd=3) */
+  const page = r => { const g = r.rounds[r.at].g; return GAMES[g].page + (r.age === 3 ? '?leeftijd=3&' : '?') + 'uitdaging=spel' };
+  const kiesPage = (age, i, g) => GAMES[g].page + (age === 3 ? '?leeftijd=3&' : '?') + 'uitdaging=kies&ronde=' + i;
+
+  /* the record of this kind of challenge (age view, number of rounds and length) */
+  const recKey = r => `${r.age}-${r.rounds.length}x${r.len}`;
+  const record = r => { const o = load(REC); const n = o && typeof o === 'object' ? o[recKey(r)] : 0; return int(n, 1, 1e6) ? n : 0 };
+  const setRecord = (r, n) => { const o = load(REC); const x = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; x[recKey(r)] = n; keep(REC, x) };
+
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+  /* the snowball basket: always in view while a challenge is played, with a counter */
+  const BASKET = `<svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="1.4"><circle cx="13" cy="11" r="6.5" fill="#fff"/><circle cx="26" cy="10" r="7" fill="#fff"/><circle cx="20" cy="6.5" r="6" fill="#fff"/></g>
+    <path d="M3 13h34l-4 18H7z" fill="#c98a4b" stroke="#1d2b3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.6 19h28.8M6.8 25h26.4M13 13l1 18M20 13v18M27 13l-1 18" stroke="#8a5a35" stroke-width="1.4" fill="none"/><path d="M3 13h34" stroke="#1d2b3a" stroke-width="2.4"/></svg>`;
+  const BALL = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="8.6" fill="#fff" stroke="#9fb6d4" stroke-width="1.4"/><circle cx="-2.6" cy="-2.6" r="2.6" fill="#e3eefa"/></svg>';
+  const CSS = `
+.mand{display:flex;align-items:center;gap:3px;height:46px;padding:0 11px 0 7px;border-radius:23px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.08);font:700 21px/1 var(--ui);flex:none}
+.mand svg{width:34px;height:29px;flex:none}
+.mand.bump{animation:mandBump .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes mandBump{40%{transform:scale(1.18)}}
+.uit-bal{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:25;pointer-events:none}
+.uit-bal svg{width:100%;height:100%;display:block}
+.uit #gear{display:none}
+.uit .bar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uit .bar h1 small{display:block;font:500 13px/1.2 var(--ui);color:var(--muted)}
+@media (max-width:379px){.uit .bar{gap:6px}.uit .bar .icon{width:42px;height:42px}.uit .bar h1{font-size:18px}.mand{padding:0 8px 0 5px;height:42px;font-size:18px}.mand svg{width:26px;height:22px}}
+.uit-kies #app{visibility:hidden}
+.uit-kies #lenRow,.uit-kies #saveBtn,.uit-kies #shareBtn,.uit-kies #shareMsg,.uit-kies #keepRow,.uit-kies #play,.uit-kies #playLbl,.uit-kies #playHelp{display:none!important}
+.uit-kies .uit-note{color:var(--ink);background:var(--soft);border-radius:14px;padding:8px 12px}
+/* between two rounds: a card with the round, the game and the snowballs so far */
+.tussen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,35,.55)}
+.tussen[hidden]{display:none}
+.tussen .card{width:100%;max-width:400px;padding:22px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2.5px solid var(--wood);box-shadow:0 6px 0 var(--wood)}
+.tussen .rn{font:600 17px var(--ui);color:var(--muted)}
+.tussen .ic{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;color:#fff;font:700 30px var(--read)}
+.tussen .ic svg{width:46px;height:46px}
+.tussen h2{margin:0;font:700 30px/1.1 var(--ui)}
+.tussen p{margin:0;color:var(--muted);font-size:16px}
+.tussen .got{display:flex;align-items:center;gap:6px;font:600 19px var(--ui);color:var(--ink)}
+.tussen .got svg{width:34px;height:29px}
+.tussen .big{width:100%;margin-top:8px}`;
+  function css() {
+    if (document.getElementById('uitdaging-css')) return;
+    const s = document.createElement('style'); s.id = 'uitdaging-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  /* a basket element; set(n) shows the count, bump() makes it jump when a snowball lands */
+  function basket(label) {
+    const el = document.createElement('div');
+    el.className = 'mand'; el.setAttribute('role', 'status'); el.innerHTML = BASKET + '<b>0</b>';
+    let n = 0;
+    const show = () => { el.querySelector('b').textContent = n; el.setAttribute('aria-label', `${n} ${n === 1 ? 'sneeuwbal' : 'sneeuwballen'}${label ? ' ' + label : ''}`) };
+    show();
+    return {
+      el, get n() { return n },
+      set(v) { n = v; show() },
+      bump() { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump') }
+    };
+  }
+  /* a snowball flies in an arc from a point on the screen into the basket; resolves when it lands (at once with reduced motion) */
+  function fly(x0, y0, target, delay) {
+    return new Promise(res => {
+      const r = target.getBoundingClientRect(), x1 = r.left + 22, y1 = r.top + r.height / 2;
+      if (reduce() || !document.body.animate) { res(); return }
+      const b = document.createElement('i'); b.className = 'uit-bal'; b.innerHTML = BALL; document.body.appendChild(b);
+      const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 90;
+      const a = b.animate([
+        { transform: `translate(${x0}px,${y0}px) scale(.6)`, opacity: 0 },
+        { transform: `translate(${x0}px,${y0}px) scale(1.1)`, opacity: 1, offset: .12 },
+        { transform: `translate(${mx}px,${my}px) scale(1.25)`, offset: .55 },
+        { transform: `translate(${x1}px,${y1}px) scale(.7)`, opacity: 1 }
+      ], { duration: 720, delay: delay || 0, easing: 'cubic-bezier(.35,.1,.5,1)', fill: 'backwards' });
+      a.onfinish = a.oncancel = () => { b.remove(); res() };
+    });
+  }
+
+  /* flash.js asks this once (before its settings sheet opens). null: a normal game. Otherwise an object for the round
+     (play) or for picking a round's options (kies). On a page that does not fit the challenge it moves on and gives a stub. */
+  function flash(game, klein) {
+    const p = new URLSearchParams(location.search), mode = p.get('uitdaging');
+    if (mode !== 'spel' && mode !== 'kies') return null;
+    css();
+    const stub = to => { location.replace(to); return { stub: true, c: null, steps: 0, start() { }, step() { }, done() { }, next() { } } };
+    const $ = id => document.getElementById(id);
+    if (mode === 'kies') {
+      const age = ageOf(p.get('leeftijd')), s = setup(age), i = +p.get('ronde'), r = s.rounds[i];
+      if (!r || r.g !== game) return stub(home(age));
+      document.body.classList.add('uit', 'uit-kies');
+      /* back to the challenge: the browser's own page when we came from there (it re-reads the stored challenge) */
+      const back = () => {
+        let ref = null; try { ref = new URL(document.referrer) } catch (e) { }
+        if (ref && ref.origin === location.origin && /\/uitdaging(\.html)?$/.test(ref.pathname) && history.length > 1) history.back();
+        else location.replace(home(age));
+      };
+      return {
+        kies: true, c: r.c, steps: 0,
+        start(go, openSheet) {
+          openSheet();
+          $('st').textContent = `Ronde ${i + 1}: ${GAMES[game].name}`;
+          $('done').textContent = 'Klaar';
+          const n = document.createElement('p'); n.className = 'uit-note';
+          n.textContent = `Dit geldt alleen voor deze uitdaging. Je eigen instellingen van ${GAMES[game].name} blijven zoals ze waren.`;
+          $('st').after(n);
+        },
+        keep(c, info) { const t = setup(age); if (t.rounds[i] && t.rounds[i].g === game) { t.rounds[i] = { g: game, c, info }; saveSetup(age, t) } back() },
+        cancel: back
+      };
+    }
+    const r = run();
+    if (!r || r.at >= r.rounds.length) return stub(r ? home(r.age) + (r.age === 3 ? '&' : '?') + 'jacht=1' : home(klein ? 3 : 5));
+    if (r.rounds[r.at].g !== game || (game === 'letters' && klein !== (r.age === 3))) return stub(page(r));
+    document.body.classList.add('uit', 'uit-spel');
+    const N = r.rounds.length, R = r.at, before = balls(r);
+    let best = 0, ended = false;
+    /* the bar: back to the challenge (it offers to go on), the round under the title, the basket instead of the settings */
+    const bar = document.querySelector('.bar'), h1 = bar.querySelector('h1'), back = bar.querySelector('a.icon');
+    back.setAttribute('href', home(r.age)); back.setAttribute('aria-label', 'Terug naar de uitdaging');
+    h1.innerHTML = `${esc(GAMES[game].name)}<small>ronde ${R + 1}/${N}</small>`; h1.setAttribute('aria-label', `${GAMES[game].name}, ronde ${R + 1} van ${N}`);
+    const bk = basket('in de mand'); bk.set(before); $('gear').after(bk.el);
+    document.title = `Uitdaging: ${GAMES[game].name} · Huiswerk Konijn`;
+    /* the card between rounds (also the first one, and after a reload: the round starts again, earlier rounds are kept) */
+    const g = window.Help && Help.GAMES[GAMES[game].help] || {};
+    const ov = document.createElement('div'); ov.className = 'tussen'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'tussenT');
+    ov.innerHTML = `<div class="card"><span class="rn">Ronde ${R + 1} van ${N}</span>
+      <span class="ic" style="background:${g.color || 'var(--g1)'}" aria-hidden="true">${g.icon || ''}</span>
+      <h2 id="tussenT">${esc(GAMES[game].name)}</h2>
+      ${R ? `<span class="got">${BASKET}${before} ${before === 1 ? 'sneeuwbal' : 'sneeuwballen'} tot nu</span>` : `<p>Elk goed antwoord is een sneeuwbal. Op het einde gooi je ze naar de vos!</p>`}
+      <button class="big" id="tussenGo">Start</button></div>`;
+    document.body.appendChild(ov);
+    const fromScene = () => { const h = $('hill').getBoundingClientRect(); return [h.left + h.width * .25, h.top + h.height * .55] };
+    const msg = t => { const h = $('hint'); if (h) h.textContent = t };
+    return {
+      c: r.rounds[R].c, steps: r.len,
+      start(go) {
+        $('tussenGo').addEventListener('click', () => { ov.hidden = true; go() }, { once: true });
+        $('tussenGo').focus({ preventScroll: true });
+      },
+      /* the scene is goal steps far: a snowball only when that is further than before in this round */
+      step(goal) {
+        if (ended || goal <= best) return;
+        best = goal; const n = before + best;
+        const [x, y] = fromScene();
+        fly(x, y, bk.el, 380).then(() => { bk.set(Math.max(bk.n, n)); bk.bump() });
+      },
+      /* the finish: the round gives its steps in snowballs, plus a bonus for few mistakes; kept at once */
+      done(res) {
+        if (ended) return; ended = true;
+        const t = run(); if (!t || t.at !== R) return;
+        const bonus = BONUS(res.wrong);
+        t.got.push({ balls: t.len, bonus, right: res.right, wrong: res.wrong, ms: res.ms, info: String(res.info || '').slice(0, 160) });
+        t.at++; saveRun(t);
+        const last = t.at >= N, all = before + t.len + bonus;
+        $('again').textContent = last ? 'Op vossenjacht!' : 'Volgende ronde';
+        msg(bonus === 3 ? 'Geen enkele fout: 3 sneeuwballen extra!' : bonus ? '1 sneeuwbal extra voor bijna geen fouten!' : `${t.len} sneeuwballen verdiend!`);
+        const [x, y] = fromScene();
+        const extra = []; for (let k = 0; k < bonus; k++)extra.push(fly(x, y, bk.el, 900 + k * 260).then(() => { bk.set(Math.min(all, bk.n + 1)); bk.bump() }));
+        Promise.all(extra).then(() => bk.set(all));
+      },
+      next() { const t = run(); location.replace(!t ? home(r.age) : t.at < t.rounds.length ? page(t) : home(t.age) + (t.age === 3 ? '&' : '?') + 'jacht=1') }
+    };
+  }
+
+  return { GAMES, OFFER, LENS, MIN, MAX, BONUS, setup, saveSetup, run, saveRun, newRun, balls, page, kiesPage, home, record, setRecord, flash, basket, fly, css, esc, ageOf, BASKET };
+})();

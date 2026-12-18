@@ -8,6 +8,7 @@
      intro  one sentence: what is it
      steps  what you do, in order (short sentences)
      tip    for the parent (optional)
+     beta   true: a beta badge on its home sign (new and unfinished)
      example, exampleMode   (thumb: other picture name for -klein.jpg)  an example sheet in voorbeelden/, and the kind to open it as (?m=, optional)
    Write **word** for bold. The same text is used by the "?" pop-up (Help.open('letters'))
    and by the help page (hulp.html, Help.page(element)). */
@@ -100,6 +101,23 @@ window.Help = (() => {
         'Juist: de lijn blijft staan en het konijn springt een stap verder. Fout: allebei schudden even, en je kind probeert nog eens.'
       ],
       tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft niet op Juist of Fout te tikken. Het konijn gaat hier nooit een stap terug. Tel samen hardop en laat je kind elk ding aanwijzen.'
+    },
+    /* a few flash-card rounds after each other, then a fox hunt with the snowballs they earned (uitdaging.html, assets/uitdaging.js, assets/jacht.js) */
+    uitdaging: {
+      group: 'lezen', tag: 'Rondes spelen, sneeuwballen verdienen en de vos bekogelen',
+      href: 'uitdaging.html', klein: 'uitdaging.html?leeftijd=3', color: 'var(--teal)', beta: true,
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff" stroke="#0b6f6b" stroke-width="1.3"><circle cx="7.2" cy="16.6" r="4.6"/><circle cx="16.8" cy="16.6" r="4.6"/><circle cx="12" cy="8.6" r="4.6"/></g><g fill="#d6eefc"><circle cx="5.8" cy="15.2" r="1.4"/><circle cx="15.4" cy="15.2" r="1.4"/><circle cx="10.6" cy="7.2" r="1.4"/></g></svg>',
+      name: 'Uitdaging',
+      intro: 'Een paar rondes na elkaar. Elk goed antwoord is een sneeuwbal, en op het einde gooit je kind ze naar de vos.',
+      steps: [
+        'Kies 2 tot 5 rondes: per ronde een spel (Letters, Woorden, Rekenen, Kleuren of Tellen; voor 3–4 jaar Letters, Kleuren en Tellen). Hetzelfde spel twee keer kan ook, bv. met andere letters.',
+        'Tik **Aanpassen** om de letters, sommen of kleuren van die ronde te kiezen. Dat geldt alleen voor de uitdaging: het spel zelf blijft zoals het was.',
+        'Kies hoeveel goede antwoorden een ronde duurt (5, 8 of 10) en tik **Start**. De rondes volgen elkaar vanzelf op.',
+        'Elke stap verder is een sneeuwbal in de mand. Een stap terug kost niets, en zonder fouten krijg je er 3 bij (1 bij één of twee foutjes).',
+        'Dan de **vossenjacht**: de vos piept achter de muurtjes, de boom, het huisje en de schoorsteen, of rent voorbij. Tik waar je wil gooien. Elke worp kost een sneeuwbal; de laatste is een reuzebal met dubbele punten.',
+        'Vos 10 punten, rennende vos 20, de gouden vos 50, 3 keer raak op een rij 10 extra. Het konijn raken telt niet: "Hé!"'
+      ],
+      tip: 'De laatste uitdaging wordt onthouden: de volgende keer is het één tik op **Start**. Per soort uitdaging (aantal rondes en lengte) is er een record op dit toestel. Per ongeluk weggeklikt? Open Uitdaging opnieuw en tik **Verder spelen**: de klare rondes en hun sneeuwballen blijven. De scores staan bij Bewaard.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',
@@ -276,7 +294,7 @@ window.Help = (() => {
   function tiles(el, group) {
     const small = group === 'klein';
     el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group === group || (small && g.klein)).map(([id, g]) =>
-      `<a class="sign" href="${small && g.klein || g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b></span><span class="post"></span></a>`).join('');
+      `<a class="sign" href="${small && g.klein || g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b>${g.beta ? '<span class="beta">beta</span>' : ''}</span><span class="post"></span></a>`).join('');
   }
   /* the help page, part 1: every game in one line, with a button to play it */
   function overview(el) {

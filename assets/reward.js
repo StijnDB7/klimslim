@@ -14,6 +14,7 @@
    A choice made in the period is kept apart (localStorage 'beloning-<season id>', with the year the period started),
    so the choice from before ('beloning') stays untouched and comes back by itself after the period.
    The page gets the class thema-<id> on <html> while it is on (the home page dresses up).
+   Reward.party(host, text) / Reward.clearParty(host): the party without a scene (the end of a challenge).
    For testing: ?thema=<id> forces a theme on, ?thema=uit forces every theme off (kept for this tab in sessionStorage). */
 (function () {
   const KEY = 'beloning', DEFAULT = 'rabbit';
@@ -210,6 +211,9 @@
   Reward.list = () => offered().map(id => ({ id, name: games[id].name }));
   Reward.get = chosen;
   Reward.set = id => { if (!offered().includes(id)) return; try { if (season) localStorage.setItem(seasonKey(), id + '@' + seasonYear(season.s)); else localStorage.setItem(KEY, id) } catch (e) { } };
+  /* the party (confetti, banner, a buzz) without a scene, for a page's own finish (the end of a challenge, uitdaging.html) */
+  Reward.party = (host, text) => party(host, text);
+  Reward.clearParty = host => clearParty(host);
   /* the theme that is on now ('kerst'), or null */
   Reward.theme = () => season ? season.s.id : null;
   /* ms since the last touch: something that plays by itself and takes a while starts only when it can finish before the rest */
