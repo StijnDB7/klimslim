@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tel en verbind · Huiswerk Konijn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* things on the left, numbers on the right, the lines in the svg between them */
+#board{position:relative;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);column-gap:72px;row-gap:10px;padding:12px;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);touch-action:none}
+#board>button{position:relative;height:min(82px,10.2svh);min-height:58px;padding:5px;border:3px solid var(--line);border-radius:18px;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:none}
+#board>button.l{grid-column:1}#board>button.r{grid-column:2;font:700 clamp(36px,11vw,48px)/1 var(--read)}
+#board .dingen{width:100%;height:100%;display:block;min-height:0;position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+#board>button.on{border-color:#1b6fd8;box-shadow:0 0 0 3px #1b6fd8}
+#board>button.ok{border-color:var(--yes);cursor:default}
+#board>button.nope{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+#lines path{fill:none;stroke:var(--yes);stroke-width:7;stroke-linecap:round}
+#lines #drag{stroke:#1b6fd8}
+#hint{margin:0;text-align:center;font:500 18px var(--ui);color:var(--muted)}
+#again{display:none;margin-top:auto}.won #again{display:flex}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="bar">
+    <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1>Tel en verbind</h1>
+    <button class="icon q" data-help="telverbind" aria-label="Uitleg">?</button>
+    <button class="icon" id="gear" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+
+  <div id="board" class="card" role="group" aria-label="Verbind wat bij elkaar hoort"></div>
+  <p id="hint" aria-live="polite">Tel en trek een lijn naar het getal.</p>
+
+  <div id="hill"></div>
+
+  <button class="big warm" id="again">Nog eens!</button>
+</main>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><div class="panel">
+  <h2 id="st">Instellingen</h2>
+  <div id="keepRow" hidden><p>Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p></div>
+  <h3 id="totLbl">Tot hoeveel?</h3>
+  <div class="seg" id="tot" role="group" aria-labelledby="totLbl"><button data-n="3">3</button><button data-n="5">5</button><button data-n="10">10</button></div>
+  <div class="row"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
+  <div class="warn" id="warn"></div>
+  <button class="done" id="done">Start</button>
+  <div class="pills" style="justify-content:center;margin-top:14px"><button id="shareBtn">Delen</button></div>
+</div></div>
+
+<script src="assets/reward.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/fight.js"></script>
+<script src="assets/share.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/help.js"></script>
+<script src="assets/dingen.js"></script>
+<script>
+/* Tel en verbind, for the youngest: count the things on the left and connect them to their number on the right.
+   Drag a line, or tap one and then the other. The game checks itself (no Juist/Fout).
+   Two differences from the game contract, because the players are 3 or 4: a wrong line only shakes, the rabbit never steps back
+   (so the round always ends when every pair is connected), and there is no Bewaren, there is too little to set. */
+{
+const $=id=>document.getElementById(id);
+const KEY='klimslim-telverbind',DEF={tot:5,steps:5};
+const norm=s=>{const c=Object.assign({},DEF,s&&typeof s==='object'?s:{});return {tot:[3,5,10].includes(c.tot)?c.tot:DEF.tot,steps:[5,8,10,15].includes(c.steps)?c.steps:DEF.steps}};
+let cfg,shared=false;try{cfg=norm(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){cfg=norm(null)}
+const app=$('app'),board=$('board'),hint=$('hint'),reward=Reward($('hill'),{steps:cfg.steps});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ASK='Tel en trek een lijn naar het getal.';
+
+let sheets=[],left=0,sel=null,links=[],missed=new Set(),lastSet='',score,chain=Promise.resolve(),timer=0;
+/* the steps spread over sheets of at most 4 pairs (3 with numbers up to 3): 5 is 3 + 2, 10 is 4 + 3 + 3 */
+function split(n){const max=Math.min(4,cfg.tot),k=Math.ceil(n/max);return Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0))}
+function deal(){
+  const n=sheets.shift(),all=Array.from({length:cfg.tot},(_,i)=>i+1);let set;
+  for(let i=0;i<5;i++){set=shuffle(all).slice(0,n);if(set.slice().sort().join()!==lastSet)break}
+  lastSet=set.slice().sort().join();left=n;sel=null;links=[];missed=new Set();
+  let nums=shuffle(set);if(nums.join()===set.join())nums.push(nums.shift()); // never all lines straight across
+  const odd=Math.random()<.3?Math.floor(Math.random()*n):-1; // droppings: at most one group, on about 1 sheet in 3
+  board.innerHTML=set.map((v,i)=>`<button class="l" data-v="${v}" style="grid-row:${i+1}">${Dingen.svg(i===odd?'drol':Dingen.random(false),v)}</button><button class="r" data-v="${nums[i]}" style="grid-row:${i+1}">${nums[i]}</button>`).join('')
+    +'<svg id="lines" aria-hidden="true"></svg>';
+  hint.textContent=ASK;
+}
+function start(){clearTimeout(timer);app.classList.remove('won');reward.setSteps(cfg.steps);reward.reset();chain=Promise.resolve();score={right:0,wrong:0,t0:0};sheets=split(cfg.steps);deal()}
+
+/* lines: from the inner edge of the things to the inner edge of the number */
+const side=b=>b.classList.contains('l')?'l':'r';
+function anchor(b){const o=board.getBoundingClientRect(),r=b.getBoundingClientRect();return [(side(b)==='l'?r.right:r.left)-o.left-board.clientLeft,r.top+r.height/2-o.top-board.clientTop]}
+function draw(drag){
+  const p=([x1,y1],[x2,y2],id='')=>{const m=(x1+x2)/2;return `<path${id} d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`};
+  $('lines').innerHTML=links.map(([a,b])=>p(anchor(a),anchor(b))).join('')+(drag?p(anchor(drag.b),drag.to,' id="drag"'):'');
+}
+function pick(b){if(sel)sel.classList.remove('on');sel=b;if(b)b.classList.add('on')}
+function join(a,b){
+  pick(null);if(!score.t0)score.t0=Date.now();
+  const [l,r]=side(a)==='l'?[a,b]:[b,a];
+  if(l.dataset.v!==r.dataset.v){
+    if(!missed.has(l)){missed.add(l);score.wrong++} // counted once per group of things
+    for(const x of [l,r]){x.classList.remove('nope');void x.offsetWidth;x.classList.add('nope')}
+    hint.textContent='Tel nog eens, en probeer opnieuw.';draw();return;
+  }
+  for(const x of [l,r]){x.classList.add('ok');x.setAttribute('aria-disabled','true')}
+  links.push([l,r]);draw();score.right++;left--;
+  hint.textContent=`Goed zo! ${l.dataset.v}!`;
+  const end=!left&&!sheets.length;chain=chain.then(()=>reward.up()).catch(()=>{});
+  if(end){const c=chain;c.then(()=>{if(c===chain)win()})}else if(!left)timer=setTimeout(deal,1300);
+}
+function win(){
+  Saves.addPlay({game:'telverbind',name:null,kind:'countlink',ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:'tot '+cfg.tot}).catch(()=>{});
+  app.classList.add('won');hint.textContent='Je bent er!';reward.win('Hoera!');
+}
+
+/* one finger: press on a tile and drag to the other side, or tap two tiles */
+let drag=null;
+const free=b=>b&&!b.classList.contains('ok');
+const tileAt=(x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest('#board>button');return free(b)?b:null};
+board.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button');if(drag||!free(b)||e.button)return;
+  if(sel&&sel!==b&&side(sel)!==side(b)){join(sel,b);return}
+  drag={b,id:e.pointerId,x:e.clientX,y:e.clientY,was:sel===b,moved:false};pick(b);
+  try{board.setPointerCapture(e.pointerId)}catch(x){}
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;
+  drag.moved=true;const o=board.getBoundingClientRect();drag.to=[e.clientX-o.left-board.clientLeft,e.clientY-o.top-board.clientTop];draw(drag);
+});
+function drop(e){
+  if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;draw();
+  if(!g.moved){if(g.was)pick(null);return} // a tap: stays chosen (a second tap lets go)
+  const t=e.type==='pointerup'?tileAt(e.clientX,e.clientY):null;
+  if(t&&side(t)!==side(g.b))join(g.b,t);else if(t!==g.b)pick(null);
+}
+board.addEventListener('pointerup',drop);board.addEventListener('pointercancel',drop);
+/* keyboard (and a screen reader): a click without a pointer */
+board.addEventListener('click',e=>{const b=e.target.closest('button');if(e.detail||!free(b))return;if(sel&&side(sel)!==side(b))join(sel,b);else pick(sel===b?null:b)});
+addEventListener('resize',()=>draw());
+
+/* settings */
+let d={};
+const drawSheet=()=>{for(const b of $('tot').children){const on=+b.dataset.n===d.tot;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
+function openSheet(){d={...cfg};$('len').value=String(cfg.steps);$('warn').textContent='';drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true})}
+function closeSheet(){$('sheet').classList.remove('on');$('gear').focus()}
+$('gear').addEventListener('click',openSheet);
+$('tot').addEventListener('click',e=>{const b=e.target.closest('button');if(b){d.tot=+b.dataset.n;drawSheet()}});
+$('done').addEventListener('click',()=>{cfg=norm({tot:d.tot,steps:+$('len').value});if(!shared)try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}closeSheet();lastSet='';start()});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+$('again').addEventListener('click',start);
+$('shareBtn').addEventListener('click',async()=>{
+  const b=$('shareBtn');b.disabled=true;b.textContent='Even…';$('warn').textContent='';
+  try{const {url,days}=await Share.upload(await Share.pack({a:'telverbind',c:norm({tot:d.tot,steps:+$('len').value})}),location.pathname);Share.dialog(url,days)}
+  catch(e){$('warn').textContent=Share.message(e)}finally{b.disabled=false;b.textContent='Delen'}
+});
+start();openSheet();
+/* a shared link (Delen): play it without touching this device's own settings */
+const link=Share.fromHash();
+if(link)(link.bytes?Promise.resolve(link.bytes):Share.download(link)).then(Share.unpack).then(({meta})=>{
+  if(meta.a!=='telverbind')throw 0;
+  shared=true;$('keepRow').hidden=false;cfg=norm(meta.c);start();openSheet();
+}).catch(()=>{$('warn').textContent='Deze gedeelde oefening openen lukte niet. Je kunt wel gewoon spelen.'});
+}
+</script>
+</body>
+</html>

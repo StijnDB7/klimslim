@@ -3,7 +3,7 @@
 (The project was called KlimSlim before December 2026: the repo, the workers.dev address and the internal storage names
 `klimslim-*` / IndexedDB `klimslim` keep that old name on purpose, so nobody loses saved exercises or settings. Never rename them.)
 
-Small homework games for young children (about 4 to 8), played on a parent's phone or tablet.
+Small homework games for young children (about 3 to 8), played on a parent's phone or tablet.
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
 Live on Cloudflare Workers at **https://huiswerkkonijn.com** (custom domain; the old klimslim.stijndb7.workers.dev address forwards its pages there, `OLD_HOST` in `worker/index.js`), connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off.
 Use huiswerkkonijn.com for every absolute link (e.g. `og:image` in `over.html`).
@@ -30,8 +30,9 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the page is a landscape (sky, reward scene (tap it to switch rabbit race / karate), meadow with one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
-| `letters.html`, `woorden.html`, `rekenen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math">` |
+| `index.html` | Home: the page is a landscape (sky, reward scene (tap it to switch rabbit race / karate), meadow with the age switch (3–4 or 5 and older, `klimslim-leeftijd`, default 5; `?leeftijd=3` opens the 3–4 view) and one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
+| `letters.html`, `woorden.html`, `rekenen.html`, `kleuren.html`, `tellen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math\|colors\|count">`. Kleuren (by Kaj Van der Hallen) and Tellen (name a number, count things) are for 3–4. `letters.html?leeftijd=3` is Letters with its own settings (`klimslim-letters-klein`), apart from the shared letter set |
+| `telverbind.html` | Tel en verbind, for 3–4: count the things and draw a line to the number. Checks itself; a wrong line only shakes, the rabbit never steps back |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect: mark the things, draw lines between them, `links`; the child taps two things on the photo and the game checks itself. Old exercises with two groups and no `links` keep the old two-gallery mode), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`), Aanwijzen (point, `?m=point`: the same boxes as Verbergen, the game checks itself). A ready-made sheet (`?voorbeeld=`) opens straight into play without the editor's marks (`ready`). Verbinden and Aanwijzen play rounds of N answers (`pickRound`, N per device in `klimslim-verbind`) |
 | `bewaard.html` | Saved exercises (photo games and flash-card settings) and score history |
 | `hulp.html` | Help page: every game in one line, then the full explanation |
@@ -47,6 +48,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
 | `worker/index.js` | The only server code: `/api/share` stores and returns encrypted exercises in Workers KV (30 days). Everything else is the static files |
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare settings (static files from this folder, the Worker for `/api/*`, the KV store `klimslim-delen` in the EU, an upload limit; branch previews use their own store `klimslim-delen-preview`); files that are not part of the site |
+| `assets/dingen.js` | `Dingen`: the drawings to count (carrots, rabbits, now and then droppings), used by Tellen and Tel en verbind |
 | `assets/detect.js` | Finds pictures and boxes on a worksheet photo, on the device |
 | `assets/woorden-nl.js` | 1484 Dutch words with age of acquisition (source and licence in the file header) |
 | `assets/weetjes.js` | The "Wist je dat?" facts for the ready-made sheets: `window.WEETJES[sheet id][box number] = ['fact', ...]`, a comment with the name next to each number. Loaded in `verbind.html` only; `weetje()` there shows one at random in a floating card after a right answer (never on own photos or shared exercises). Extend it by editing this file only |
@@ -138,7 +140,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Games with user-made content (photos, circles) may save to `Saves.put` with a name. Changing the IndexedDB layout needs a version bump with `onupgradeneeded`.
 
 ### 7. Home and docs
-- Add one entry to `GAMES` in `assets/help.js` (group, tag, href, token colour, icon, name, intro, steps, tip, and `example` for a game with an example sheet): the home tile, the help page and the "?" pop-up come from it.
+- Add one entry to `GAMES` in `assets/help.js` (group: `klein` for 3–4, or `klein: '<address>'` on a 5+ game that should also show there; tag, href, token colour, icon, name, intro, steps, tip, and `example` for a game with an example sheet): the home tile, the help page and the "?" pop-up come from it.
 - Add a line to `README.md` (Dutch) and to the file table above.
 
 ### 8. Accessibility and quality

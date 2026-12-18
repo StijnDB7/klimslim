@@ -1,10 +1,18 @@
-/* Flash-card games (letters, woorden, rekenen): spin a card, the parent taps Juist or Fout. */
+/* Flash-card games (letters, woorden, rekenen, kleuren, tellen): spin a card, the parent taps Juist or Fout. */
 :root{--h:min(clamp(170px,48vw,240px),27svh)}
 /* the card is a wooden-framed board, like the signs on the home page */
 #card{border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 0 12px;width:100%}
 #letter{font-family:var(--read);font-weight:700;height:var(--h);display:block;overflow:hidden;width:100%;white-space:nowrap;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
 .reel{will-change:transform}
 .reel div{height:var(--h);display:flex;align-items:center;justify-content:center;line-height:1.25}
+/* Kleuren: a blob of paint instead of text. The thin neutral edge keeps wit and zwart visible on the card in light and dark mode */
+.blob{display:block;height:66%;aspect-ratio:1;border-radius:47% 53% 55% 45%/54% 46% 54% 46%;border:3px solid light-dark(rgba(0,0,0,.22),rgba(255,255,255,.4))}
+.chips.col{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.chips.col button{display:flex;align-items:center;gap:8px;padding:0 10px;font:600 17px var(--ui)}
+.chips.col i{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid light-dark(rgba(0,0,0,.22),rgba(255,255,255,.4))}
+.chips.col button.on i{border-color:#fff}
+/* Tellen: the things to count */
+.reel .dingen{height:78%;width:88%;display:block}
 #letter.land .reel div:last-child{animation:pop .25s ease-out}
 @keyframes pop{40%{transform:scale(1.12)}}
 #hint{font:500 18px var(--ui);color:var(--muted)}

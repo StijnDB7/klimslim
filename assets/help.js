@@ -1,6 +1,7 @@
 /* All games and their help, in one place: the home page, the help page and every "?" pop-up are built from it.
    To add a game or change its help: edit GAMES below. Each game has
-     group  'lezen', 'foto' or 'demir': the section on the home page
+     group  'lezen', 'foto' or 'demir': the section on the home page (5+); 'klein': the view for 3 and 4 year olds
+     klein  a link: this game is also in the 3-4 view, opened with this address (optional)
      tag    a short line, the tooltip of its sign on the home page
      href, color, icon   where it opens and how it looks (color: a token from base.css; icon: text or an <svg>)
      name   shown as the title
@@ -16,7 +17,7 @@ window.Help = (() => {
       name: 'Hoe werkt Huiswerk Konijn?',
       intro: 'Oefen samen met je kind: je kind leest, rekent of benoemt, en jij zegt of het klopt.',
       steps: [
-        'Kies een spel op de startpagina.',
+        'Kies bovenaan de leeftijd: **3–4 jaar** of **5 jaar en ouder**. Huiswerk Konijn onthoudt het. Tik dan op een spel.',
         'Je kind antwoordt hardop. Jij tikt **Juist** of **Fout**.',
         'Bij Juist springt het konijn een stap verder, bij Fout gaat het een stapje terug.',
         'Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staan Juist en Fout bovenaan, rechtop voor jou. Nog eens tikken zet ze terug.',
@@ -27,7 +28,7 @@ window.Help = (() => {
     },
     letters: {
       group: 'lezen', tag: 'Letters en klanken',
-      href: 'letters.html', color: 'var(--g1)', icon: 'b d',
+      href: 'letters.html', klein: 'letters.html?leeftijd=3', color: 'var(--g1)', icon: 'b d',
       name: 'Letters',
       intro: 'Letters en klanken herkennen.',
       steps: [
@@ -61,6 +62,43 @@ window.Help = (() => {
         'Huiswerk Konijn kijkt zelf na. Is het fout, dan mag je kind nog eens proberen.'
       ],
       tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Zet **Toon het antwoord klein** aan als je zelf even wil spieken. Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+    },
+    /* for the youngest (3-4) */
+    kleuren: {
+      group: 'klein', tag: 'Kleuren benoemen',
+      href: 'kleuren.html', color: 'var(--pur)', icon: '<svg viewBox="0 0 24 24" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="8" r="5.5" style="fill:var(--no)"/><circle cx="7.5" cy="15.5" r="5.5" style="fill:var(--g1)"/><circle cx="16.5" cy="15.5" r="5.5" style="fill:var(--yes)"/></svg>',
+      name: 'Kleuren',
+      intro: 'Kleuren herkennen en benoemen.',
+      steps: [
+        'Kies de kleuren en tik **Start**. De kaart draait en stopt op een kleur.',
+        'Je kind zegt welke kleur het is.',
+        'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
+      ],
+      tip: 'Bij het tandwiel kies je welke kleuren meedoen: begin met een paar en voeg er later bij. Zet **Toon de naam klein** aan als je de naam van de kleur erbij wil zien. Met **Bewaren** hou je deze oefening bij, met **Delen** stuur je ze naar iemand anders.'
+    },
+    tellen: {
+      group: 'klein', tag: 'Getallen en tellen',
+      href: 'tellen.html', color: 'var(--yes)', icon: '123',
+      name: 'Tellen',
+      intro: 'Getallen herkennen, en wortels en konijnen tellen.',
+      steps: [
+        'Kies tot hoeveel je wil tellen en tik **Start**.',
+        'Staat er een getal? Je kind zegt welk getal het is. Staan er wortels of konijnen? Je kind telt ze.',
+        'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
+      ],
+      tip: 'Laat je kind elk ding aanwijzen bij het tellen. Begin met tot 3 en ga dan naar 5 en 10. Bij het tandwiel kies je ook of je alleen **Getallen**, alleen **Tellen** of **Allebei** oefent. Heel soms heeft het konijn iets anders achtergelaten om te tellen.'
+    },
+    telverbind: {
+      group: 'klein', tag: 'Hoeveel zijn er? Verbind met het getal',
+      href: 'telverbind.html', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.500" cy="7" r="1.600" fill="#fff"/><circle cx="4.500" cy="13" r="1.600" fill="#fff"/><path d="M9 10h5M17.500 8.500q.3-2 2.200-2 2 0 2 1.800 0 1.200-4.200 5.200h4.500"/></svg>',
+      name: 'Tel en verbind',
+      intro: 'Tellen hoeveel er zijn en een lijn trekken naar het juiste getal.',
+      steps: [
+        'Kies tot hoeveel je wil tellen en tik **Start**.',
+        'Links staan wortels en konijnen, rechts getallen. Je kind telt en trekt met de vinger een lijn naar het juiste getal. Eerst op het ene tikken en dan op het andere kan ook.',
+        'Juist: de lijn blijft staan en het konijn springt een stap verder. Fout: allebei schudden even, en je kind probeert nog eens.'
+      ],
+      tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft niet op Juist of Fout te tikken. Het konijn gaat hier nooit een stap terug. Tel samen hardop en laat je kind elk ding aanwijzen.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',
@@ -235,8 +273,9 @@ window.Help = (() => {
   function close() { sheet.classList.remove('on'); if (back && back.focus) back.focus() }
   /* the home page: one wooden sign per game in a group (its help is behind the "?" inside the game) */
   function tiles(el, group) {
-    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group === group).map(([id, g]) =>
-      `<a class="sign" href="${g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b></span><span class="post"></span></a>`).join('');
+    const small = group === 'klein';
+    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group === group || (small && g.klein)).map(([id, g]) =>
+      `<a class="sign" href="${small && g.klein || g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b></span><span class="post"></span></a>`).join('');
   }
   /* the help page, part 1: every game in one line, with a button to play it */
   function overview(el) {

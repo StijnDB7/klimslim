@@ -7,10 +7,10 @@
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
 const CACHE='klimslim-sw-1';
-const FILES=['./','letters.html','woorden.html','rekenen.html','verbind.html','bewaard.html','hulp.html','over.html','manifest.json',
+const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/demir.js','assets/share.js','assets/saves.js','assets/help.js',
-  'assets/flash.js','assets/detect.js','assets/woorden-nl.js','assets/weetjes.js',
+  'assets/flash.js','assets/detect.js','assets/woorden-nl.js','assets/weetjes.js','assets/dingen.js',
   'assets/fonts/andika-400.woff2','assets/fonts/andika-700.woff2','assets/fonts/fredoka.woff2',
   'assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png'];
 
