@@ -41,8 +41,8 @@
 .step button:disabled{opacity:.4;cursor:default}
 .step output{min-width:2.2ch;text-align:center;font:700 34px/1 var(--read)}
 #nHelp{font-family:var(--read)}
-/* the gap in 3 + □ = 7 */
-.gap{display:inline-block;min-width:.72em;height:.86em;border:.07em solid currentColor;border-radius:.14em;vertical-align:-.1em;box-sizing:border-box;line-height:.72em;text-align:center;padding:0 .06em}
+/* the place after the = of a sum: no drawn box, the typed answer just appears there (the space is kept, so the sum does not move) */
+.gap{display:inline-block;min-width:.62em;margin-left:.28em;text-align:left}
 
 /* Rekenen, Kind typt: the number pad replaces Juist and Fout; the typed answer fills the empty box */
 #pad{display:none;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:auto}

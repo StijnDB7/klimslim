@@ -149,7 +149,7 @@ function tree(t){
   const [n,l,r]=t.slice(1).split('|'),box=(x,y,w,h,v)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${v==='_'?'tb gapbox':'tb'}"/>`+`<text x="${x+w/2}" y="${y+h/2}"${v==='_'?' class="typed">':`>${esc(v)}`}</text>`;
   return `<svg class="tree" viewBox="0 0 300 210" role="img" aria-label="${esc(n)} splitsen in ${l==='_'?'iets':esc(l)} en ${r==='_'?'iets':esc(r)}"><path d="M130 82L70 128M170 82L230 128" class="tl"/>${box(105,6,90,76,n)}${box(18,128,104,76,l)}${box(178,128,104,76,r)}</svg>`;
 }
-/* Kind typt: a plain sum gets "= □", so the typed answer has a place on the card (the splitsbeen has its empty box) */
+/* Kind typt: a plain sum gets "= □", the (invisible) place on the card where the typed answer appears (the splitsbeen has its empty box) */
 const pad=$('pad'),typing=()=>GAME==='math'&&!!pad;
 /* 1 minuut lezen (Woorden): words come without the spinning reel; Juist counts and moves the scene, Fout only shows the next word.
    The finish of the scene is the record on this device ('klimslim-woorden-record'): reaching it means the record is matched. */
