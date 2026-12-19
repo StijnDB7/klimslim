@@ -37,6 +37,8 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 .bar h1{flex:1;margin:0;font:600 22px/1.1 var(--ui);text-align:center}
 .icon{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);text-decoration:none;flex:none}
 .icon svg{width:24px;height:24px}
+/* the bar (built by help.js): a space as wide as a button at the end keeps the title in the middle */
+.bar .end{width:46px;flex:none}
 .card{background:var(--card);border-radius:28px;box-shadow:0 7px 0 rgba(20,50,90,.08),0 22px 40px -24px rgba(0,40,80,.45)}
 .scene{position:relative;width:100%;aspect-ratio:400/280;border-radius:24px;overflow:hidden;box-shadow:0 7px 0 rgba(20,50,90,.08)}
 .scene.compact{aspect-ratio:400/180}
@@ -182,5 +184,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v81 · 19-12-2026"}
+:root{--ver:"v82 · 19-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

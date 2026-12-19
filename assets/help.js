@@ -310,22 +310,52 @@ window.Help = (() => {
   }
   /* any element with data-help="id" opens that help */
   document.addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) { e.preventDefault(); open(b.dataset.help) } });
+  /* The top bar of every page but home, built here so it is the same everywhere (one place to add something next to the "?").
+     A page writes only its own part: <div class="bar" data-q="letters" data-end="gear"><h1>Letters</h1></div>.
+     What is inside stays (the title, and in verbind.html the lamp of the facts); around it come the back link (Terug, to home),
+     the parent's turn button (#across, on a page with Juist and Fout), the "?" (#helpBtn, data-q: an id in GAMES; no "?" without it; not data-help, which makes the whole element open the help)
+     and at the end the settings button #gear (data-end="gear"), nothing (data-end="none") or, by default, a space as wide as
+     a button, so the title stays in the middle.
+     The settings screen (.sheet.full) has its own bar: <div class="sTop" data-q="letters"><div class="sCol"><h2 id="st" ...>
+     gets the "?" and the close button #sClose from top() (by itself for one in the page, flash.js calls Help.top for the one it builds). */
+  const ICON = {
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    turn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>'
+  };
+  const q = id => `<button class="icon q" data-help="${esc(id)}" aria-label="Uitleg">?</button>`;
+  const built = new WeakSet();
+  function bar(el) {
+    if (built.has(el)) return; built.add(el);
+    el.insertAdjacentHTML('afterbegin', `<a class="icon" href="./" aria-label="Terug">${ICON.back}</a>`);
+    if (el.dataset.q) { el.insertAdjacentHTML('beforeend', q(el.dataset.q)); el.lastElementChild.id = 'helpBtn' }
+    const end = el.dataset.end;
+    if (end === 'gear') el.insertAdjacentHTML('beforeend', `<button class="icon" id="gear" aria-label="Instellingen">${ICON.gear}</button>`);
+    else if (end !== 'none') el.insertAdjacentHTML('beforeend', '<span class="end"></span>');
+    const help = el.querySelector('.q');
+    if (help && document.getElementById('yes') && !document.getElementById('across')) help.before(across());
+  }
+  function top(el) {
+    if (built.has(el)) return; built.add(el);
+    (el.querySelector('.sCol') || el).insertAdjacentHTML('beforeend', q(el.dataset.q || 'klimslim') + `<button class="icon" id="sClose" aria-label="Sluiten">${ICON.close}</button>`);
+  }
   /* Ouder aan de overkant: on a page with Juist and Fout (#yes), a button left of "?" moves them to the top edge, turned 180°,
      for a parent sitting across the table; the card and the scene keep facing the child (CSS: .across in base.css).
      One choice for every game on this device ('klimslim-overkant'); a page hides #across where its game checks itself. */
-  const q = document.querySelector('.bar .q');
-  if (q && document.getElementById('yes')) {
+  function across() {
     const b = document.createElement('button'), KEY = 'klimslim-overkant';
     let on = false; try { on = localStorage.getItem(KEY) === '1' } catch (x) {}
     const set = () => { document.documentElement.classList.toggle('across', on); b.setAttribute('aria-pressed', on) };
     b.className = 'icon'; b.id = 'across'; b.setAttribute('aria-label', 'Ouder aan de overkant: Juist en Fout omdraaien');
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>';
+    b.innerHTML = ICON.turn;
     b.addEventListener('click', () => { on = !on; set(); try { localStorage.setItem(KEY, on ? '1' : '0') } catch (x) {} });
-    set(); q.before(b);
+    set(); return b;
   }
+  document.querySelectorAll('.bar').forEach(bar);
+  document.querySelectorAll('.sTop[data-q]').forEach(top);
   /* "Terug" (href="./"): when we came from home, go back in history instead of loading home again,
-     so the browser shows the page it kept (no reload, no flash, the scene where it was).
-     The same block is in help.js and saves.js (bewaard.html loads only saves.js); defaultPrevented stops a double back. */
+     so the browser shows the page it kept (no reload, no flash, the scene where it was). */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="./"]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -334,5 +364,5 @@ window.Help = (() => {
     if (ref.origin !== home.origin || ref.pathname !== home.pathname || history.length < 2) return;
     e.preventDefault(); history.back();
   });
-  return { open, page, overview, tiles, GAMES };
+  return { open, page, overview, tiles, bar, top, GAMES };
 })();

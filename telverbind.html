@@ -34,12 +34,7 @@
 </head>
 <body>
 <main id="app">
-  <div class="bar">
-    <a class="icon" href="./" aria-label="Terug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
-    <h1>Tel en verbind</h1>
-    <button class="icon q" data-help="telverbind" aria-label="Uitleg">?</button>
-    <button class="icon" id="gear" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  </div>
+  <div class="bar" data-q="telverbind" data-end="gear"><h1>Tel en verbind</h1></div>
 
   <div id="board" class="card" role="group" aria-label="Verbind wat bij elkaar hoort"></div>
   <p id="hint" aria-live="polite">Tel en trek een lijn naar het getal.</p>
@@ -51,9 +46,7 @@
 
 <!-- the settings: a full screen (.sheet.full in base.css) -->
 <div id="sheet" class="sheet full" role="dialog" aria-modal="true" aria-labelledby="st"><div class="panel">
-  <div class="sTop"><div class="sCol"><h2 id="st" tabindex="-1">Tel en verbind</h2>
-    <button class="icon q" data-help="telverbind" aria-label="Uitleg">?</button>
-    <button class="icon" id="sClose" aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+  <div class="sTop" data-q="telverbind"><div class="sCol"><h2 id="st" tabindex="-1">Tel en verbind</h2></div></div>
   <div class="sBody" id="sBody"><div class="sCol">
   <div id="keepRow" hidden><p>Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p></div>
   <h3 id="totLbl" style="margin-top:4px">Tot hoeveel?</h3>

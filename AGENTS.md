@@ -47,7 +47,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/fight.js` | Reward scene `karate`: the rabbit and the fox in karate bandanas fight on a mat, two health bars, POW bursts, a K.O. at the finish. Chosen by tapping the scene on home (`Reward.next()`, kept per device) |
 | `assets/snowball.js` | The two Christmas theme scenes. `sneeuwbal`: a snowball fight in the snow, the rabbit (Santa hat) against the fox (woolly hat) behind snow walls; the fox's wall crumbles step by step, at the finish he becomes a snowman. `wortelkerst` ('Kerstrace'): the race of `rabbit.js` with a Christmas look (same winter world, hats and scarf, carrots in snow heaps, paw prints, the finish between two trees whose lights go on at the end). Both only offered in their period (`KERST_PERIODE`, 1 December to 6 January); see "Theme scenes" in section 9. Home then gets `thema-kerst` on `<html>` (snowy meadow and signs, Santa hat in the logo) | It also exports `window.Sneeuw` (drawings, defs with star5, snow, CSS; colours also on `.sb-world`), which the fox hunt of the challenge (`assets/jacht.js`) uses all year.
 | `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
-| `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up. Also adds the parent's turn button `#across` left of "?" on a page with `#yes` (Juist/Fout to the top edge, turned 180°, for a parent across the table; `localStorage['klimslim-overkant']`, the CSS is `.across` in `base.css`) |
+| `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up. Also builds the top bar of every page (`Help.bar`, from `<div class="bar" data-q=… data-end=…>`) and the "?" and X of a settings screen's `.sTop` (`Help.top`), with the parent's turn button `#across` left of "?" on a page with `#yes` (Juist/Fout to the top edge, turned 180°, for a parent across the table; `localStorage['klimslim-overkant']`, the CSS is `.across` in `base.css`) |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
 | `assets/round.js` | `Round.end({app, reward, cheer, play, logged, wait, after})`: the one end of a round for every game: logs the score (`Saves.addPlay`), adds `won` to `#app` and starts the reward's party. Anything every finished round should do goes here |
 | `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
@@ -84,7 +84,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
   waits for `Reward.awake()`; a timer that ticks stops on `visibilitychange`.
 - **Words:** Dutch, short, encouraging: "Goed zo!", "Probeer nog eens.", "Hoera!". Tell the parent what to do next in a `.tip` line.
 - **New and unfinished things** get the `beta` badge (`<span class="beta">beta</span>`).
-- **Settings are a full screen** (`.sheet.full` in `base.css`), not a sheet over the game: a fixed bar on top (`.sTop`: title `#st`, the game's "?" and a close X `#sClose`, `aria-label="Sluiten"`),
+- **Settings are a full screen** (`.sheet.full` in `base.css`), not a sheet over the game: a fixed bar on top (`.sTop`: title `#st`, the game's "?" and a close X `#sClose`, `aria-label="Sluiten"`;
+  write `<div class="sTop" data-q="<id>"><div class="sCol"><h2 id="st" tabindex="-1">…</h2></div></div>`, `Help.top` adds the "?" and the X),
   the content in `.sBody` (the only part that scrolls, in the 520px column), and `.sFoot` with the `.warn` line and the main button (Start or Klaar).
   Opaque, square corners. The small pop-ups (the "?" help, Delen, the name when saving) stay plain `.sheet`.
 - **Settings text: a label is enough.** No sentence under a control unless the screen cannot be understood without it;
@@ -101,7 +102,11 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
   A new page or asset also goes in `FILES` in `sw.js`, or it will not open offline.
 - Scripts in this order: `reward.js`, `rabbit.js`, `fight.js`, `snowball.js` (every scene), `share.js`, `saves.js`, `round.js`, `help.js`, then the game's own script.
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
-- Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer; `help.js` adds the turn button `#across` before the "?" by itself when the page has `#yes`: hide it with CSS in modes where the game checks itself, e.g. `.typing #across`),
+- Skeleton: `main#app` with a `.bar`, written as `<div class="bar" data-q="<id in Help.GAMES>" data-end="gear"><h1>Naam</h1></div>`: `help.js` builds the rest of the bar,
+  the same on every page (`Help.bar`): the back link (`href="./"`, `aria-label="Terug"`), the turn button `#across` (only on a page with `#yes`; hide it with CSS in modes where
+  the game checks itself, e.g. `.typing #across`), the "?" `#helpBtn` (`data-help` from `data-q`; leave `data-q` out for no "?") and the end: `#gear` (`data-end="gear"`),
+  nothing (`data-end="none"`) or a 46px space (default). What the page puts inside the bar stays (the title, `verbind.html`'s lamp). Never write the back link, "?" or gear yourself:
+  something that belongs in every bar (the player's name next to the "?") is added in `Help.bar`. Do not put `data-help` on the bar itself: any click inside it would open the help.
   the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.
 - Settings go in a full-screen `.sheet.full` > `.panel` > `.sTop` / `.sBody` / `.sFoot` (see Design), with a `.warn` line and a `.done` Start/Klaar button that is disabled while the settings are invalid.
   The X, Escape and the Android back button close it without changing anything: opening pushes a history state (`{ksSheet:1}`), closing goes back, `popstate` closes

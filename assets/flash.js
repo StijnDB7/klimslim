@@ -74,12 +74,10 @@ count:`<h3 id="totLbl" style="margin-top:4px">Tot hoeveel?</h3>
   <div class="seg" id="tot" role="group" aria-labelledby="totLbl">${TOT.map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
   <h3 id="watLbl">Wat oefenen we?</h3>
   <div class="seg" id="wat" role="group" aria-labelledby="watLbl"><button data-w="both">Allebei</button><button data-w="num">Getallen</button><button data-w="count">Tellen</button></div>`};
-const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const helpId=(document.querySelector('.bar .q')||{dataset:{}}).dataset.help||'klimslim';
 $('sheet').classList.add('full');
 $('sheet').innerHTML=`<div class="panel">
-  <div class="sTop"><div class="sCol"><h2 id="st" tabindex="-1">${esc(document.querySelector('.bar h1').textContent)}</h2>
-    <button class="icon q" data-help="${helpId}" aria-label="Uitleg">?</button><button class="icon" id="sClose" aria-label="Sluiten">${X}</button></div></div>
+  <div class="sTop" data-q="${esc(helpId)}"><div class="sCol"><h2 id="st" tabindex="-1">${esc(document.querySelector('.bar h1').textContent)}</h2></div></div>
   <div class="sBody" id="sBody"><div class="sCol">
   <div id="keepRow" hidden><p id="keepTxt">Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p>
     <div class="pills" style="margin-top:0"><button id="keepBtn">Bewaar als mijn instellingen</button></div></div>
@@ -94,6 +92,7 @@ $('sheet').innerHTML=`<div class="panel">
   </div></div>
   <div class="sFoot"><div class="sCol"><div class="warn" id="warn" role="alert"></div><button class="done" id="done">Start</button></div></div>
 </div>`;
+Help.top($('sheet').querySelector('.sTop')); // its "?" and close button, as on every settings screen (assets/help.js)
 
 /* Rekenen used to have "Uitkomst van min tot max" (until v25); now one number the + and − sums are built on.
    Old settings and old links carry max: that becomes the number (2 to 20). */
