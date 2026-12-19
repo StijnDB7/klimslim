@@ -166,7 +166,7 @@ addEventListener('pageshow',e=>{if(e.persisted)savedCount()}); // back from a ga
 <script>
 {
 const host=document.getElementById('hill');
-const h=Reward(host,{steps:6,whole:true}); // tap the scene for the next one: rabbit race, karate (and in the Christmas period the snowball fight); no corner button
+const h=Reward(host,{steps:6}); // tap the scene for the next one: rabbit race, karate (and in the Christmas period the snowball fight); no corner button
 host.tabIndex=0;host.setAttribute('role','button');
 const lbl=()=>host.setAttribute('aria-label','Beloning: '+(Reward.list().find(r=>r.id===h.game)||{}).name+'. Tik om te wisselen.');lbl();
 host.addEventListener('click',()=>{h.next();lbl()});

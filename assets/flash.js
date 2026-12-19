@@ -185,18 +185,11 @@ function cased(t){if(GAME==='colors')return t;if(GAME==='count')return t[0]==='�
    - 'tot' (Tot 7): plain sums where no number is above 7: 2 + 3, 6 − 4. The result (+) or start (−) is spread evenly
      over 3 to 7 (2 to N when N is below 5), so 1 + 1 never comes when N is 5 or more. No gaps: a □ on N looked just like Splitsen.
    There used to be a third choice, 'mix' (Gemengd); it felt the same as Splitsen and was removed: norm() reads it as 'split'.
-   The sums of N come from a shuffled deck: each once before any repeats; never the same sum twice in a row,
-   not 4 + 3 right after 3 + 4. A Fout comes back later (retry in pick()). */
+   Never the same sum twice in a row, not 4 + 3 right after 3 + 4. A Fout comes back later (retry in pick()). */
 const pmOps=()=>cfg.ops.filter(o=>o==='+'||o==='−'),tbOps=()=>cfg.ops.filter(o=>o==='×'||o==='÷');
 const split=(op,n,a)=>op==='+'?{t:`${a} + ${n-a}`,r:n,a,b:n-a,op,n}:{t:`${n} − ${a}`,r:n-a,a,b:n-a,op,n};
 function table(){const op=tbOps()[ri(0,tbOps().length-1)],n=cfg.tabs[ri(0,cfg.tabs.length-1)],k=ri(1,10);return op==='×'?{t:`${n} × ${k}`,r:n*k}:{t:`${n*k} ÷ ${n}`,r:k}}
 function anySum(n=cfg.getal){const o=pmOps();return split(o[ri(0,o.length-1)],n,ri(1,n-1))}
-function gap(x){
-  if(x.op==='+')return Math.random()<.5?{t:`${x.a} + □ = ${x.n}`,r:x.b}:{t:`□ + ${x.b} = ${x.n}`,r:x.a};
-  return {t:`${x.n} − □ = ${x.b}`,r:x.a};
-}
-/* a gap card on N itself: for + sometimes the splitshuis (7 = 3 + □) */
-function gapN(x){return x.op==='+'&&Math.random()<1/3?{t:`${x.n} = ${x.a} + □`,r:x.b}:gap(x)}
 /* Tot N: a sum with no number above N; the result (+) or start (−) evenly from lo to N */
 function totSum(){
   const N=cfg.getal,o=pmOps(),lo=N>=5?3:2,hi=N;
@@ -209,17 +202,7 @@ function totSum(){
   }
   return split(o[0],hi,ri(1,hi-1));
 }
-let sums=[],dealt=0;const recent=[];
-function fromDeck(){
-  for(let n=0;n<3;n++){
-    if(!sums.length)sums=shuffle(pmOps().flatMap(op=>Array.from({length:cfg.getal-1},(_,i)=>split(op,cfg.getal,i+1))));
-    const x=sums.shift(),p=recent[recent.length-1];
-    // not the same sum twice in a row, and not 4 + 3 right after 3 + 4
-    if(sums.length&&p&&(x.t===p.t||(x.op==='+'&&p.op==='+'&&x.a===p.b))){sums.push(x);continue}
-    return x;
-  }
-  return sums.shift()||anySum();
-}
+const recent=[];
 /* Splitsen: a splitsbeen on N, one part given (left or right), the child says the other part */
 let trees=[];
 function splitTree(){
@@ -235,8 +218,7 @@ function splitTree(){
 function sum(){
   const tb=tbOps().length,pm=pmOps().length;
   if(!pm||(tb&&Math.random()<tb/(tb+pm)))return table();
-  const roll=Math.random(),early=dealt<2;let x;
-  x=cfg.mix==='tot'?totSum():splitTree(); // Tot N: only plain sums (a □ on N looked just like splitsen)
+  const x=cfg.mix==='tot'?totSum():splitTree(); // Tot N: only plain sums (a □ on N looked just like splitsen)
   recent.push(x);if(recent.length>4)recent.shift();
   return x;
 }
@@ -301,7 +283,7 @@ function pick(){
   for(const r of retry)r.wait--;
   const due=retry.findIndex(r=>r.wait<=0);
   if(due>=0)x=retry.splice(due,1)[0].x;
-  else if(GAME==='math'){let n=0;do{x=sum()}while(x.t.toLowerCase()===last&&++n<4);dealt++}
+  else if(GAME==='math'){let n=0;do{x=sum()}while(x.t.toLowerCase()===last&&++n<4)}
   else{
     if(!deck.length){deck=shuffle(pool());if(deck.length>1&&deck[0].toLowerCase()===last)deck.push(deck.shift())}
     x={t:cased(deck.shift())};
@@ -409,7 +391,7 @@ function win(){
   setL('Hoera!');hint.textContent='Je bent er!';
   if(CH)CH.done({right:score.right,wrong:score.wrong,ms:score.t0?Date.now()-score.t0:0,info:info()}); // a challenge round: its snowballs (the challenge logs once, at its end)
 }
-function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
+function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
 
 /* settings */
 let d={};

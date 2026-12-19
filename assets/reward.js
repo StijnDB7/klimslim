@@ -1,9 +1,8 @@
 /* Reward scenes: the little game that moves forward on a right answer and back on a wrong one.
    Each scene registers itself (see rabbit.js) and returns the same small API:
      pos, steps, busy, up() -> Promise<reachedEnd>, down() -> Promise, win(text), reset(), setSteps(n), idleWalk()
-   Usage on a page: const r = Reward(el, {steps: 8, compact: false, flip: false})  // builds the scene chosen on this device;
-   flip: true adds a corner button that switches to the next scene (off by default: a child mid-round taps it;
-   the reward is chosen on the home page and in each game's settings)
+   Usage on a page: const r = Reward(el, {steps: 8, compact: false})  // builds the scene chosen on this device
+   (the reward is chosen on the home page only, by tapping its scene: r.next())
    The choice is kept per device in localStorage ('beloning').
    A scene registered with hidden: true (demir.js) is never offered or remembered: only a page that asks for it with
    opts.game gets it (the Demir sheets, a small surprise).
@@ -147,10 +146,8 @@
     return list.includes(v) ? v : (list.includes(DEFAULT) ? DEFAULT : list[0]);
   }
 
-  const FLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>';
-
   /* build the chosen scene (or opts.game) in host. The returned object stays the same when the
-     scene is flipped (button in the corner, or use(id)), so pages can keep one reference. */
+     scene is switched (next() or use(id)), so pages can keep one reference. */
   const Reward = function (host, opts) {
     opts = opts || {};
     let id, inner, wonText = null, pending = null, waiting = 0;
@@ -159,15 +156,6 @@
       host.className = 'scene' + (opts.compact ? ' compact' : '');
       host.dataset.reward = id;
       inner = games[id].create(host, Object.assign({}, opts, { pos, steps }), kit);
-      const list = offered();
-      if (list.length > 1 && opts.flip === true) {
-        const b = document.createElement('button');
-        b.className = 'flip'; b.type = 'button'; b.innerHTML = FLIP;
-        const nx = games[list[(list.indexOf(id) + 1) % list.length]];
-        b.setAttribute('aria-label', 'Andere beloning: ' + nx.name); b.title = nx.name;
-        b.addEventListener('click', e => { e.stopPropagation(); api.next() });
-        host.appendChild(b);
-      }
     }
     const api = {
       get pos() { return inner.pos }, get steps() { return inner.steps }, get busy() { return inner.busy },

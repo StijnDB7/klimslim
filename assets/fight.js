@@ -20,7 +20,6 @@
 .fx-vs{font:700 15px/1 var(--ui);color:#ffb020;text-shadow:0 2px 0 #1d2b3a,1px 0 0 #1d2b3a,-1px 0 0 #1d2b3a,0 -1px 0 #1d2b3a;padding-bottom:1px}
 .scene.compact .fx-side b{display:none}
 .scene.compact .fx-side i{height:9px}
-.scene[data-reward=karate]>.flip{top:auto;bottom:8px}
 .fx-bob{animation:fxBob .5s ease-in-out infinite alternate}
 #fxFox .fx-bob{animation-delay:-.25s}
 @keyframes fxBob{to{transform:translateY(1.8px)}}

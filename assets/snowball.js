@@ -28,7 +28,6 @@
   --sbFar:light-dark(#d7e6f4,#33487e);--sbMid:light-dark(#e9f2fb,#4a5f97);--sbSnow1:light-dark(#ffffff,#c3d1ee);--sbSnow2:light-dark(#dbe8f6,#8497c9);
   --sbShade:light-dark(#b8cde6,#6c80b5);--sbWall:light-dark(#fbfdff,#dbe4f6);--sbPine1:light-dark(#2e7d55,#1b4a3d);--sbPine2:light-dark(#3f9768,#255e4b);
   --sbCloud:light-dark(#f4f8fc,#2c3c6c);--sbMoon:light-dark(#fffdf2,#fff4cf)}
-.scene[data-reward=sneeuwbal]>.flip{top:auto;bottom:8px}
 .scene:is([data-reward=sneeuwbal],[data-reward=wortelkerst]) .count{z-index:2}
 .sb-hud{position:absolute;left:10px;right:10px;top:8px;display:flex;align-items:flex-end;gap:6px;pointer-events:none;z-index:2}
 .sb-side{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}

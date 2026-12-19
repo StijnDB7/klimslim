@@ -1,16 +1,15 @@
 /* VOICE: warm picture-book, playful but tidy
-   IDEA: a storybook page — a paper card above an illustrated hillside
-   PICTURE: layered hills, winding path with stepping stones, a little beanie hero
-   COLOUR and TYPE: sky blue, meadow greens, tomato coat, cobalt hat; Fredoka for UI, Andika for reading
+   IDEA: a storybook page — a paper card above an illustrated scene
+   PICTURE: a meadow with a path, the rabbit and the fox (rabbit.js, fight.js, snowball.js)
+   COLOUR and TYPE: sky blue, meadow greens; Fredoka for UI, Andika for reading
    LAYOUT: header, card, scene, chunky thumb buttons */
 :root{color-scheme:light dark;
   --bg:light-dark(#e3f4ff,#0e1830);--ink:light-dark(#1d2b3a,#eef3ff);--muted:light-dark(#5a6b7d,#a9b6cf);
   --card:light-dark(#fffdf8,#1b2946);--line:light-dark(#d8e3ee,#33476d);--soft:light-dark(#eef5fb,#25365a);
   --sky1:light-dark(#79c6f4,#0b1531);--sky2:light-dark(#dcf2ff,#2a3c6a);--sun:light-dark(#ffd23f,#f3edc8);--glow:light-dark(#fff3b0,#9aa9d8);
-  --far1:light-dark(#b9e0cf,#22405c);--mid:light-dark(#95d37e,#2b5b47);--tree1:light-dark(#4daa4a,#2f6e45);--tree2:light-dark(#69c25a,#3c8352);
+  --far1:light-dark(#b9e0cf,#22405c);--tree1:light-dark(#4daa4a,#2f6e45);--tree2:light-dark(#69c25a,#3c8352);
   --hillTop:light-dark(#86db62,#3f8e47);--hillBot:light-dark(#3e9d3a,#1d5230);--hillLight:light-dark(#c4f59a,#6dbb72);--tuft:light-dark(#2f8a35,#173f26);
-  --cloud:light-dark(#ffffff,#8592b8);--stars:0;--dirt:light-dark(#efd6a0,#7d6a4b);--stone:light-dark(#ffffff,#c9d3e6);
-  --coat:#ff6b3d;--coatD:#d9502a;--hat:#2d7ff9;--hatL:#7fb2ff;--pants:#2b3a67;--skin:#ffd6b0;--scarf:#ffc928;
+  --cloud:light-dark(#ffffff,#8592b8);--stars:0;--dirt:light-dark(#efd6a0,#7d6a4b);
   --yes:#1fa553;--yesD:#157a3b;--no:#f0533f;--noD:#c23a28;--g1:#2d7ff9;--g2:#ff8a1f;
   --pur:#8b5cf6;--pink:#e5489a;--teal:#0e9f9a;
   --yesInk:light-dark(#157a3b,#4cc97a);--noInk:light-dark(#c23a28,#ff7a66); /* text in the Juist and Fout colours */
@@ -44,7 +43,6 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 .scene.compact{aspect-ratio:400/180}
 /* fit short screens: scenes give up sky (they are anchored at the bottom), buttons get slimmer */
 .scene{max-height:32svh}.scene.compact{max-height:22svh}
-.scene.compact[data-reward=hill]{aspect-ratio:400/222;max-height:27svh}
 @media (max-height:760px){
   main{gap:8px;padding-top:8px;padding-bottom:10px}
   .big{font-size:19px;padding:10px 8px 9px;gap:3px;border-radius:18px;box-shadow:0 4px 0 var(--d)}
@@ -52,11 +50,6 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
   .icon{width:44px;height:44px}
 }
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.scene>.flip{position:absolute;left:8px;top:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#1d2b3a;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12);z-index:2}
-.scene>.flip svg{width:22px;height:22px}
-/* the rabbit starts on the left, under the corner: its button goes right (the hill's flag is top right) */
-.scene[data-reward=rabbit] .flip{left:auto;right:8px}
-.scene>.flip:active{transform:scale(.92)}
 .count{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.85);color:#1d2b3a;font:600 15px var(--ui);padding:3px 10px;border-radius:99px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
 .big{--c:var(--yes);--d:var(--yesD);font:600 22px/1.1 var(--ui);border:0;border-radius:22px;padding:16px 8px 14px;background:var(--c);color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--d);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .08s,box-shadow .08s,opacity .2s}
@@ -73,30 +66,13 @@ main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:c
 /* a narrow phone (320px) has room for the title next to four round buttons only when they are a bit closer */
 @media (max-width:359px){.bar:has(#across){gap:6px}.bar:has(#across) .icon{width:44px;height:44px}.bar:has(#across) h1{font-size:18px}}
 button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:4px solid #1b6fd8;outline-offset:3px}
-/* hero parts */
-.hero-walk #heroBody{animation:bob .25s ease-in-out infinite alternate}
-.hero-walk .legA,.hero-walk .armB{animation:sw .25s ease-in-out infinite alternate}
-.hero-walk .legB,.hero-walk .armA{animation:sw .25s ease-in-out infinite alternate-reverse}
-@keyframes sw{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
-@keyframes bob{to{transform:translateY(-1.6px)}}
-#heroBody{transition:transform .24s cubic-bezier(.5,0,.8,.4)}
-.hero-fall #heroBody{transform:rotate(-82deg)}
-.legA,.legB,.armA,.armB{transition:transform .25s}
+/* the scenes: blinking eyes, clouds, the finish flag, the sun at the party */
 .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-.m-sad,.m-big{display:none}
-.hero-fall .m-smile,.hero-party .m-smile{display:none}.hero-fall .m-sad{display:inline}.hero-party .m-big{display:inline}
-#dizzy{opacity:0;transition:opacity .2s}.hero-fall #dizzy{opacity:1}
-#dizzy g{animation:orbit 1s linear infinite}
-@keyframes orbit{to{transform:rotate(360deg)}}
-.hero-party #heroBody{animation:jump .42s cubic-bezier(.3,0,.5,1) infinite alternate}
-.hero-party .armA{transform:rotate(150deg)}.hero-party .armB{transform:rotate(-150deg)}
-@keyframes jump{to{transform:translateY(-15px)}}
 .cloud{animation:drift 40s linear infinite alternate}
 .cloud.c2{animation-duration:55s;animation-direction:alternate-reverse}
 @keyframes drift{to{transform:translateX(40px)}}
 #flagCloth{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.4s ease-in-out infinite alternate}
-.won #flagCloth{animation-duration:.3s}
 @keyframes wave{to{transform:scaleX(.82) skewY(6deg)}}
 #sunG{transform-box:fill-box;transform-origin:center}
 .won #sunG{animation:sunny 2.5s linear infinite}
@@ -130,8 +106,6 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .row label{font-weight:600}
 .row select,.row input{font:600 18px var(--ui);padding:8px 10px;border-radius:12px;min-height:44px;border:2px solid var(--line);background:transparent;color:var(--ink);user-select:text}
 .row input{width:120px}
-.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}
-.check input{width:24px;height:24px}
 .done{display:block;width:100%;margin-top:18px;border:0;border-radius:18px;padding:16px;background:var(--yes);box-shadow:0 5px 0 var(--yesD);color:#fff;font:600 21px var(--ui);cursor:pointer}
 .done:disabled{opacity:.4}
 .warn{color:var(--noInk);font-size:15px;min-height:1.2em;margin-top:8px}
@@ -184,5 +158,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v83 · 19-12-2026"}
+:root{--ver:"v84 · 19-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}
