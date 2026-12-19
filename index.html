@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Huiswerk Konijn</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
@@ -24,7 +24,10 @@ main.home{max-width:none;padding:0;gap:0}
 .band{padding-inline:max(16px,calc((100% - 488px)/2))}
 .top{display:flex;align-items:center;gap:10px;background:var(--skyTop);padding-top:14px;padding-bottom:8px}
 .top h1{flex:1;margin:0;font:700 clamp(32px,9vw,42px)/1.05 var(--ui);letter-spacing:-.01em}
-.top .icon{box-shadow:0 3px 0 rgba(20,60,100,.18)}
+.top .icon,.top .wb{box-shadow:0 3px 0 rgba(20,60,100,.18)}
+/* the logo (7.5em wide) makes room for the player and wortels next to the "?" (.wb, assets/spelers.js; 104px wide at most, 70px on a phone) */
+.top h1{font-size:clamp(24px,calc((100vw - 202px)/7.5),42px)}
+@media (max-width:399px){.top{gap:8px}.top h1{font-size:clamp(22px,calc((100vw - 166px)/7.5),42px)}}
 /* the scene takes the height that is left (a tall phone gets a bigger hill, no empty sand); the sand only fits its content.
    min-height: never lower than the whole path (start to flag, about 225 of the 400 wide picture), so nothing is cut off */
 .land{flex:1 0 auto;display:flex;flex-direction:column}
@@ -140,8 +143,11 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 <script src="assets/fight.js"></script>
 <script src="assets/snowball.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
 <script src="assets/help.js"></script>
 <script>
+document.querySelector('.top .q').before(Spelers.badge({pick:true})); // who plays and their wortels; only home can switch (assets/spelers.js)
 Help.tiles(document.getElementById('gLezen'),'lezen');Help.tiles(document.getElementById('gFoto'),'foto');Help.tiles(document.getElementById('gDemir'),'demir');Help.tiles(document.getElementById('gKlein'),'klein');
 /* the age: 3 (3-4) or 5 (5 and older, the default). ?leeftijd=3 opens that view, e.g. from a bookmark */
 {

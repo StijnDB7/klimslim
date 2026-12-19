@@ -24,9 +24,11 @@ window.Help = (() => {
         'Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staan Juist en Fout bovenaan, rechtop voor jou. Nog eens tikken zet ze terug.',
         'Liever een karategevecht? Tik op de startpagina op het tafereel: dan vecht het konijn tegen de vos. Bij Juist deelt het konijn een klap uit, bij Fout de vos. Tik nog eens om terug te wisselen.',
         'Van 1 december tot 6 januari is het kerst: dan zijn er twee kersttaferelen. Huiswerk Konijn begint met een **sneeuwballengevecht**: bij Juist gooit het konijn een sneeuwbal naar de vos, bij Fout gooit de vos terug. Tik op het tafereel voor de **kerstrace**: het konijn met een kerstmuts huppelt door de sneeuw naar de kerstbomen. Na de kerstperiode komt je oude keuze vanzelf terug.',
-        'Aan de finish is het feest!'
+        'Aan de finish is het feest! Elke ronde die je uitspeelt, geeft **wortels**: 10 voor een ronde van 5 stappen zonder fouten, meer voor een langere ronde. De helft is voor het uitspelen, dus ook met fouten verdien je er veel.',
+        'Bovenaan staat wie er speelt en hoeveel wortels er al zijn. Tik op de startpagina op de naam om te kiezen wie speelt, of tik **Nieuwe speler**. Met het potloodje verander of wis je een naam.',
+        'Kies daar ook **Samen** (één familiepot: bovenaan staan de wortels van iedereen samen) of **Elk apart** (bovenaan staan de wortels van wie speelt). Wisselen verandert niets aan de wortels zelf.'
       ],
-      tip: 'Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'
+      tip: 'Namen en wortels blijven op dit toestel en gaan nooit mee met een gedeelde link. Wortels van voor er een naam was, gaan naar de eerste speler. Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'
     },
     letters: {
       group: 'lezen', tag: 'Letters en klanken',
@@ -117,7 +119,7 @@ window.Help = (() => {
         'Dan de **vossenjacht**: de vos piept achter de muurtjes, de boom, het huisje en de schoorsteen, of rent voorbij. Tik waar je wil gooien. Elke worp kost een sneeuwbal; de laatste is een reuzebal met dubbele punten.',
         'Vos 10 punten, rennende vos 20, de gouden vos 50, 3 keer raak op een rij 10 extra. Het konijn raken telt niet: "Hé!"'
       ],
-      tip: 'De laatste uitdaging wordt onthouden: de volgende keer is het één tik op **Start**. Per soort uitdaging (aantal rondes en lengte) is er een record op dit toestel. Per ongeluk weggeklikt? Open Uitdaging opnieuw en tik **Verder spelen**: de klare rondes en hun sneeuwballen blijven. De scores staan bij Bewaard.'
+      tip: 'De laatste uitdaging wordt onthouden: de volgende keer is het één tik op **Start**. Per soort uitdaging (aantal rondes en lengte) is er een record op dit toestel. Per ongeluk weggeklikt? Open Uitdaging opnieuw en tik **Verder spelen**: de klare rondes en hun sneeuwballen blijven. De scores staan bij Bewaard. De **wortels** komen op het einde: elke ronde telt zoals een gewone ronde, plus 2 wortels per ster. De punten van de vossenjacht zijn geen wortels.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',
@@ -314,7 +316,7 @@ window.Help = (() => {
   /* The top bar of every page but home, built here so it is the same everywhere (one place to add something next to the "?").
      A page writes only its own part: <div class="bar" data-q="letters" data-end="gear"><h1>Letters</h1></div>.
      What is inside stays (the title, and in verbind.html the lamp of the facts); around it come the back link (Terug, to home),
-     the parent's turn button (#across, on a page with Juist and Fout), the "?" (#helpBtn, data-q: an id in GAMES; no "?" without it; not data-help, which makes the whole element open the help)
+     the parent's turn button (#across, on a page with Juist and Fout), the player and their wortels (.wb, from assets/spelers.js), the "?" (#helpBtn, data-q: an id in GAMES; no "?" without it; not data-help, which makes the whole element open the help)
      and at the end the settings button #gear (data-end="gear"), nothing (data-end="none") or, by default, a space as wide as
      a button, so the title stays in the middle.
      The settings screen (.sheet.full) has its own bar: <div class="sTop" data-q="letters"><div class="sCol"><h2 id="st" ...>
@@ -335,7 +337,10 @@ window.Help = (() => {
     if (end === 'gear') el.insertAdjacentHTML('beforeend', `<button class="icon" id="gear" aria-label="Instellingen">${ICON.gear}</button>`);
     else if (end !== 'none') el.insertAdjacentHTML('beforeend', '<span class="end"></span>');
     const help = el.querySelector('.q');
-    if (help && document.getElementById('yes') && !document.getElementById('across')) help.before(across());
+    /* who plays and their wortels, right next to the "?" (assets/spelers.js; only on a page that loads it, and here it only shows) */
+    const wb = help && window.Spelers ? Spelers.badge() : null;
+    if (wb) help.before(wb);
+    if (help && document.getElementById('yes') && !document.getElementById('across')) (wb || help).before(across());
   }
   function top(el) {
     if (built.has(el)) return; built.add(el);

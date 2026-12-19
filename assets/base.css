@@ -152,11 +152,48 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .hRow b{font:600 17px var(--ui)}
 .hRow .t span{color:var(--muted);font:400 14px/1.3 var(--ui)}
 .icon.q{font:700 22px var(--ui)}
+/* Wie speelt er? (assets/spelers.js): the player and the wortels next to the "?" (two short lines, so the bar fits at 360px),
+   the '+n' of a finished round that flies to it, and the list on the home page (tap the name there) */
+.wb{flex:0 1 auto;max-width:104px;height:46px;padding:2px 12px 2px 10px;border-radius:23px;border:0;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font:600 13px/1.15 var(--ui)}
+.wb.wbPick{cursor:pointer}
+.wbName{max-width:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbNum{display:flex;align-items:center;gap:4px;font:700 18px/1.1 var(--ui)}
+.wb .wc{width:10px;height:19px;flex:none;transform:rotate(28deg)}
+.wb.bump .wbNum{animation:wbBump .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wbBump{40%{transform:scale(1.3)}}
+.bar h1{min-width:0}
+/* a phone: closer together, a smaller title (it may take two lines), a long name gets '…' sooner */
+@media (max-width:399px){.bar:has(.wb){gap:5px}.bar:has(.wb) .icon{width:44px;height:44px}.bar:has(.wb) h1{font-size:18px;overflow:hidden}.wb{max-width:70px;padding:2px 8px}}
+@media (max-width:379px){.bar:has(.wb) h1{font-size:17px}}
+.wPlus{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:22;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 20px 8px 18px;border-radius:999px;background:var(--card);color:var(--ink);border:3px solid var(--wood);box-shadow:0 5px 0 var(--wood);font:700 36px/1 var(--ui);white-space:nowrap}
+.wPlus .wc{width:16px;height:31px;transform:rotate(28deg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sp h3{margin:18px 0 6px}
+.spList{display:grid;gap:8px}
+.spRow{display:flex;align-items:center;gap:8px}
+.spPick{flex:1;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 14px;border-radius:16px;border:3px solid transparent;background:var(--soft);color:var(--ink);font:600 19px var(--ui);text-align:left;cursor:pointer}
+.spPick[aria-pressed=true]{background:var(--card);border-color:#1b6fd8}
+.spN{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spW{display:inline-flex;align-items:center;gap:5px;flex:none;font:700 18px var(--ui);color:var(--ink)}
+.spW .wc{width:10px;height:19px;transform:rotate(28deg)}
+.sp .spEdit{background:var(--soft);box-shadow:none}
+.sp .spNone,.sp .spSum{margin:4px 0 0;color:var(--muted);font-size:16px}
+.sp .spSum{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;padding-right:62px}
+.spNew{display:block;margin:12px auto 0;border:2px dashed var(--line);border-radius:999px;padding:10px 18px;min-height:48px;background:transparent;color:var(--ink);font:600 17px var(--ui);cursor:pointer}
+.spForm label{display:block;font-weight:600;margin-bottom:6px}
+.spForm input{width:100%;font:600 20px var(--ui);padding:10px 12px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);user-select:text}
+.spBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.spBtn{min-height:50px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:600 18px var(--ui);cursor:pointer}
+.spBtn.ok{background:var(--yes);color:#fff;box-shadow:0 4px 0 var(--yesD)}
+.spBtn.no{background:var(--no);color:#fff;box-shadow:0 4px 0 var(--noD)}
+.spDel{display:block;margin:14px auto 0;border:0;background:none;color:var(--noInk);font:600 17px var(--ui);min-height:44px;padding:0 12px;cursor:pointer}
+.sp .spAsk p{color:var(--ink);font-size:17px;margin-bottom:12px}
+.sp.form h3,.sp.form #spPot,.sp.form .done{display:none}
 /* new and unfinished things */
 .beta{display:inline-block;font:600 12px/1.4 var(--ui);background:#ffb020;color:#2a1d00;padding:1px 8px;border-radius:99px;vertical-align:middle;margin-left:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#banner.go{transform:translate(-50%,-50%) scale(1)}}
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v87 · 19-12-2026"}
+:root{--ver:"v88 · 19-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

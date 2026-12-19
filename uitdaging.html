@@ -126,6 +126,8 @@ iframe.kies.on{visibility:visible;animation:kiesIn .14s ease-out}
 <script src="assets/fight.js"></script>
 <script src="assets/snowball.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/woorden-nl.js"></script>
@@ -239,11 +241,13 @@ const starsFor=st=>{const avg=st.throws?st.score/st.throws:0;return avg>=12?3:av
 function finish(r,st){
   const rec=U.record(r),stars=starsFor(st),isNew=st.score>rec;
   if(isNew)U.setRecord(r,st.score);
-  /* one line in the history (Bewaard), once */
+  /* one line in the history (Bewaard) and the wortels, once: logged is stored before, so a reload never pays twice.
+     Each round pays as any round (assets/wortels.js), plus Wortels.STER per star; the points of the hunt are not wortels */
   if(!r.logged){r.logged=true;U.saveRun(r);
     const right=r.got.reduce((n,x)=>n+x.right,0),wrong=r.got.reduce((n,x)=>n+x.wrong,0);
+    const pay=window.Wortels?r.got.reduce((n,x)=>n+Wortels.ronde({steps:r.len,right:x.right,wrong:x.wrong}),0)+Wortels.STER*stars:0;
     Round.end({play:{game:'uitdaging',name:null,kind:'uitdaging',ms:Math.max(0,Date.now()-r.t0),right,wrong,skip:0,
-      info:`${r.rounds.map(x=>name(x.g)).join(', ')} · ${balls(U.balls(r))} · ${st.hits} van ${st.throws} raak · ${st.score} punten`}}); // assets/round.js; the party is on the score card below
+      info:`${r.rounds.map(x=>name(x.g)).join(', ')} · ${balls(U.balls(r))} · ${st.hits} van ${st.throws} raak · ${st.score} punten`},pay}); // assets/round.js; the party is on the score card below
   }
   U.saveRun(null); // done: next time the page opens with the challenge itself
   show('eind','Uitdaging <span class="beta">beta</span>');

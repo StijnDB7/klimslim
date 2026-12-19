@@ -63,6 +63,8 @@
 <script src="assets/snowball.js"></script>
 <script src="assets/share.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/dingen.js"></script>
@@ -119,7 +121,7 @@ function join(a,b){
 }
 /* the finish: logged and the party (assets/round.js) */
 function win(){
-  Round.end({app,reward,play:{game:'telverbind',name:null,kind:'countlink',ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:'tot '+cfg.tot}});
+  Round.end({app,reward,play:{game:'telverbind',name:null,kind:'countlink',ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:'tot '+cfg.tot},pay:{steps:cfg.steps,right:score.right,wrong:score.wrong}});
   hint.textContent='Je bent er!';
 }
 

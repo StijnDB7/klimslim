@@ -160,6 +160,7 @@ window.Uitdaging = (() => {
 .uit .bar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uit .bar h1 small{display:block;font:500 13px/1.2 var(--ui);color:var(--muted)}
 @media (max-width:379px){.uit .bar{gap:6px}.uit .bar .icon{width:42px;height:42px}.uit .bar h1{font-size:18px}.mand{padding:0 8px 0 5px;height:42px;font-size:18px}.mand svg{width:26px;height:22px}}
+@media (max-width:399px){.uit-spel .wb{display:none}} /* a phone: the basket takes the place of the wortels (assets/spelers.js; a round pays nothing of its own) */
 .uit-kies #app{visibility:hidden}
 .uit-kies #lenRow,.uit-kies #keepPills,.uit-kies #shareMsg,.uit-kies #keepRow,.uit-kies #play,.uit-kies #playLbl,.uit-kies #playRec{display:none!important}
 /* between two rounds: a card with the round, the game and the snowballs so far */

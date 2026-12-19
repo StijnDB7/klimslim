@@ -297,6 +297,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/share.js"></script>
 <script src="assets/detect.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/weetjes.js"></script>
@@ -847,7 +849,10 @@ async function finish(){
   // the end of the round (assets/round.js): logged at once, won and the party after the scene's last hops to the finish
   // Opnieuw or Nog eens during those hops starts a new round (round): the old one stops hopping and gets no party
   const r=round,hops=(async()=>{while(r===round&&hill.pos<hill.steps)await hill.up()})();
-  await Round.end({app,reward:hill,cheer:'Super!',play:playLine(),logged:id=>{if(!saveId)unsaved.push(id)},wait:hops,alive:()=>r===round});
+  // wortels (assets/wortels.js): S is the number of items in this round (the steps of the scene), paid once with the line for the history
+  const play=playLine();
+  await Round.end({app,reward:hill,cheer:'Super!',play,logged:id=>{if(!saveId)unsaved.push(id)},wait:hops,alive:()=>r===round,
+    pay:play?{steps:hill.steps,right:play.right,wrong:play.wrong}:null});
 }
 /* the round for the history, once (score.t0 is cleared) */
 function playLine(){

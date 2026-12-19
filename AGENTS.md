@@ -30,7 +30,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 
 | File | What it is |
 |---|---|
-| `index.html` | Home: the page is a landscape (sky, reward scene (tap it to switch rabbit race / karate; in the Christmas period only its own 2 scenes, snowball fight / Christmas race), meadow with the age switch (3–4 or 5 and older, `klimslim-leeftijd`, default 5; `?leeftijd=3` opens the 3–4 view) and one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
+| `index.html` | Home: the page is a landscape (sky with the logo, the player and wortels (tap: who plays, `Spelers.badge({pick:true})`) and the "?", reward scene (tap it to switch rabbit race / karate; in the Christmas period only its own 2 scenes, snowball fight / Christmas race), meadow with the age switch (3–4 or 5 and older, `klimslim-leeftijd`, default 5; `?leeftijd=3` opens the 3–4 view) and one wooden sign per game built from `help.js`, sandy path with Bewaard and a footer link to the GitHub repo) |
 | `letters.html`, `woorden.html`, `rekenen.html`, `kleuren.html`, `tellen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math\|colors\|count">`. Kleuren (by Kaj Van der Hallen) and Tellen (name a number, count things) are for 3–4. `letters.html?leeftijd=3` is Letters with its own settings (`klimslim-letters-klein`), apart from the shared letter set |
 | `telverbind.html` | Tel en verbind, for 3–4: count the things and draw a line to the number. Checks itself; a wrong line only shakes, the rabbit never steps back |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect: mark the things, draw lines between them, `links`; the child taps two things on the photo and the game checks itself. Old exercises with two groups and no `links` keep the old two-gallery mode), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`), Aanwijzen (point, `?m=point`: the same boxes as Verbergen, the game checks itself). A ready-made sheet (`?voorbeeld=`) opens straight into play without the editor's marks (`ready`). Verbinden and Aanwijzen play rounds of N answers (`pickRound`, N per device in `klimslim-verbind`). The Wereldkaart (`?voorbeeld=wereldkaart`, any `&m=`) is Aanwijzen on a map instead of a photo: `startMap` with `assets/kaart.js` |
@@ -49,7 +49,9 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up. Also builds the top bar of every page (`Help.bar`, from `<div class="bar" data-q=… data-end=…>`) and the "?" and X of a settings screen's `.sTop` (`Help.top`), with the parent's turn button `#across` left of "?" on a page with `#yes` (Juist/Fout to the top edge, turned 180°, for a parent across the table; `localStorage['klimslim-overkant']`, the CSS is `.across` in `base.css`) |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
-| `assets/round.js` | `Round.end({app, reward, cheer, play, logged, wait, after})`: the one end of a round for every game: logs the score (`Saves.addPlay`), adds `won` to `#app` and starts the reward's party. Anything every finished round should do goes here |
+| `assets/round.js` | `Round.end({app, reward, cheer, play, logged, wait, after, alive, pay})`: the one end of a round for every game: logs the score (`Saves.addPlay`), pays the wortels (`pay`), adds `won` to `#app` and starts the reward's party. Anything every finished round should do goes here |
+| `assets/wortels.js` | `Wortels`: the wortels (carrots) formula, `RONDE` (10, also the winkel's price unit) and `STER` (2 per challenge star), and the players and their wortels in `localStorage['klimslim-spelers']` (`{v, list:[{id,name,w}], cur, pot:'samen'\|'apart', loose}`; always per player, the family pot is the sum, `loose` = earned before the first name). `earn`, `spend` (for the winkel), `add`, `rename`, `remove`, `choose`, `setPot`; fires `wortels` on window. No DOM, `node`-testable |
+| `assets/spelers.js` | `Spelers`: the name and wortels next to the "?" (`.wb`, put in every bar by `Help.bar`; on home `Spelers.badge({pick:true})`, the only place to switch), the home list (choose, Nieuwe speler, change, delete with a confirmation, Samen / Elk apart) and `gain(n)`, the '+n' that flies to the counter (called by `Round.end`). CSS in `base.css` |
 | `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
 | `worker/index.js` | The only server code: `/api/share` stores and returns encrypted exercises in Workers KV (30 days). Everything else is the static files |
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare settings (static files from this folder, the Worker for `/api/*`, the KV store `klimslim-delen` in the EU, an upload limit; branch previews use their own store `klimslim-delen-preview`); files that are not part of the site |
@@ -101,13 +103,13 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Loads `assets/fonts.css` and `assets/base.css`, then its own CSS.
 - Its head has the same app lines as `index.html`: `manifest.json`, `apple-touch-icon`, the two `theme-color` metas and the one-line `sw.js` registration.
   A new page or asset also goes in `FILES` in `sw.js`, or it will not open offline.
-- Scripts in this order: `reward.js`, `rabbit.js`, `fight.js`, `snowball.js` (every scene), `share.js`, `saves.js`, `round.js`, `help.js`, then the game's own script.
+- Scripts in this order: `reward.js`, `rabbit.js`, `fight.js`, `snowball.js` (every scene), `share.js`, `saves.js`, `wortels.js`, `spelers.js`, `round.js`, `help.js`, then the game's own script.
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
 - Skeleton: `main#app` with a `.bar`, written as `<div class="bar" data-q="<id in Help.GAMES>" data-end="gear"><h1>Naam</h1></div>`: `help.js` builds the rest of the bar,
   the same on every page (`Help.bar`): the back link (`href="./"`, `aria-label="Terug"`), the turn button `#across` (only on a page with `#yes`; hide it with CSS in modes where
-  the game checks itself, e.g. `.typing #across`), the "?" `#helpBtn` (`data-help` from `data-q`; leave `data-q` out for no "?") and the end: `#gear` (`data-end="gear"`),
+  the game checks itself, e.g. `.typing #across`), the player's name and wortels (`.wb`, only on a page that loads `spelers.js`), the "?" `#helpBtn` (`data-help` from `data-q`; leave `data-q` out for no "?") and the end: `#gear` (`data-end="gear"`),
   nothing (`data-end="none"`) or a 46px space (default). What the page puts inside the bar stays (the title, `verbind.html`'s lamp). Never write the back link, "?" or gear yourself:
-  something that belongs in every bar (the player's name next to the "?") is added in `Help.bar`. Do not put `data-help` on the bar itself: any click inside it would open the help.
+  something that belongs in every bar (like the player's name and wortels next to the "?") is added in `Help.bar`. Do not put `data-help` on the bar itself: any click inside it would open the help.
   the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.
 - Settings go in a full-screen `.sheet.full` > `.panel` > `.sTop` / `.sBody` / `.sFoot` (see Design), with a `.warn` line and a `.done` Start/Klaar button that is disabled while the settings are invalid.
   The X, Escape and the Android back button close it without changing anything: opening pushes a history state (`{ksSheet:1}`), closing goes back, `popstate` closes
@@ -119,8 +121,13 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - `const reward = Reward($('hill'), {steps})`. Juist calls `await reward.up()`; it resolves `true` at the finish. Fout calls `await reward.down()`.
 - Never start a move while `reward.busy`: queue moves one after another (see `move()` in `flash.js`). The next exercise may already
   appear while the scene still moves, so the pace stays quick; disable Juist/Fout only until the next answer can be judged.
-- At the finish: call `Round.end({app, reward, play})` (`assets/round.js`, with `cheer` for another short word than 'Hoera!'): it logs the score (rule 4),
-  adds class `won` to `#app` and calls `reward.win`. Never do these three yourself: things that belong to every finished round are added in `round.js`.
+- At the finish: call `Round.end({app, reward, play, pay})` (`assets/round.js`, with `cheer` for another short word than 'Hoera!'): it logs the score (rule 4),
+  pays the wortels, adds class `won` to `#app` and calls `reward.win`. Never do these yourself: things that belong to every finished round are added in `round.js`.
+- **Wortels:** every game pays with the one formula in `assets/wortels.js`, never its own numbers: `pay: {steps: S, right, wrong}`,
+  S = the length of the round (its steps, or the number of items in a fixed-set round; a round without steps, like '1 minuut lezen', uses 5), not the number of right answers.
+  Only a finished round pays, once. A challenge round (`?uitdaging=spel`) pays nothing itself: `uitdaging.html` pays the whole challenge once at its end
+  (each round with the formula, plus `Wortels.STER` per star; the hunt's points are not wortels), guarded by the `logged` flag of the stored challenge.
+  Names and wortels stay on the device (`klimslim-spelers`) and never go into Delen.
 - "Nog eens!" starts a new round with the same settings. A wrong answer puts the item back in the queue (a few items later); it never ends the round.
 - A round with a step count (not a fixed set) must stay finishable for a child who gets half wrong: a Fout right after a Fout costs no step
   (see `fall()` in `flash.js`). Fixed-set rounds end when every item is done, so they step back on every Fout.

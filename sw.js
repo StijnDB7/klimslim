@@ -9,7 +9,7 @@
 const CACHE='klimslim-sw-1';
 const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','uitdaging.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
-  'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/round.js','assets/help.js',
+  'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/wortels.js','assets/spelers.js','assets/round.js','assets/help.js',
   'assets/flash.js','assets/uitdaging.js','assets/jacht.js','assets/detect.js','assets/woorden-nl.js','assets/weetjes.js','assets/dingen.js','assets/kaart.js',
   'voorbeelden/wereldkaart.svg',
   'assets/fonts/andika-400.woff2','assets/fonts/andika-700.woff2','assets/fonts/fredoka.woff2',
