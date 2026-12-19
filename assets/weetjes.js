@@ -6,6 +6,7 @@
    - <sheet id> is the name in EXAMPLES in verbind.html (the ?voorbeeld= name).
    - <number of the box> counts the boxes of that sheet from 0, in the order of its `s` list in EXAMPLES
      (the same order as the sheet's THINGS or labels in voorbeelden/bron). The name is in a comment next to each number.
+     The Wereldkaart has no boxes: its numbers are the places in its map file (the list PL in voorbeelden/bron/kaart.py).
    - Several facts for one box: one is picked at random, preferring one not shown yet this round.
    - A box without facts shows nothing. Own photos and shared exercises never get facts.
 
@@ -52,7 +53,14 @@ window.WEETJES={
     9:['België is een klein land.','In België maken ze beroemde chocolade en wafels.'], // België
     10:['De Nijl is een van de langste rivieren van de wereld.'], // de Nijl
     11:['De Amazone is de rivier met het meeste water van de wereld.'], // de Amazone
-    12:['Mount Everest is de hoogste berg van de wereld.','De top van Mount Everest ligt bijna negen kilometer hoog.'] // Mount Everest
+    12:['Mount Everest is de hoogste berg van de wereld.','De top van Mount Everest ligt bijna negen kilometer hoog.'], // Mount Everest
+    13:['In China leven reuzenpanda\'s. Ze eten bijna alleen bamboe.','De Chinese Muur is een heel lange muur, duizenden kilometers lang.'], // China
+    14:['Japan bestaat uit duizenden eilanden.','In Japan eten veel mensen met stokjes.'], // Japan
+    15:['Canada is het op een na grootste land van de wereld.','Op de vlag van Canada staat een rood esdoornblad.'], // Canada
+    16:['In India leven tijgers en olifanten.','In India wonen meer mensen dan in elk ander land.'], // India
+    17:['In Brazilië ligt het grootste deel van het Amazonewoud.','In Brazilië is voetbal heel populair.'], // Brazilië
+    18:['De Verenigde Staten bestaan uit vijftig staten.','In de Verenigde Staten staat het Vrijheidsbeeld.'], // de Verenigde Staten
+    19:['Rusland is het grootste land van de wereld.','Rusland ligt in Europa én in Azië.'] // Rusland
   },
   tijdlijn:{
     0:F.dinoei, // dino-ei

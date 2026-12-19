@@ -186,6 +186,16 @@
 .play.lines #nRow.any,.play.point #nRow.any{display:flex}
 #nSel{min-height:44px;border-radius:999px;border:0;padding:0 14px;background:var(--card);color:var(--ink);font:600 16px var(--ui);box-shadow:0 3px 0 rgba(0,0,0,.08);cursor:pointer}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* the Wereldkaart (EXAMPLES.wereldkaart.map): Aanwijzen on a real map (assets/kaart.js). On top what to find, then the map in a wooden frame.
+   No photo, no covers: the map stays visible, a few dots are the choice */
+#mapBox{display:none;flex-direction:column;gap:8px}
+.mapmode.play #mapBox{display:flex}
+.mapmode #hider,.mapmode #edit{display:none!important}
+#mapQ{margin:0;min-height:1.25em;text-align:center;font:500 22px/1.25 var(--read);color:var(--ink)}
+#mapQ b{font-weight:700;font-size:28px;color:var(--ink)}
+#kaart{border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:17px;background:var(--card)}
+#mapTip{font:600 16px var(--ui);color:var(--muted);text-align:center;min-height:1.3em}
+#weet.low{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translate(-50%,14px)}#weet.low.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -244,6 +254,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <section id="play">
     <p class="tip" id="pTip">Kies links een plaatje en zoek rechts wat erbij hoort.</p>
     <div class="card" id="hider"><div id="clue"><img id="clueImg" alt="Waar hoort dit?"><span id="clueTip" role="status"></span></div><div class="hView"><img id="hImg" alt=""><canvas id="hCv" role="img" aria-label="Werkblad met verstopte stukjes"></canvas><div class="zoom" id="hZoom"><button id="hOut" aria-label="Uitzoomen">−</button><button id="hIn" aria-label="Inzoomen">+</button></div></div><div class="hBar"><button id="hAll">Hele foto</button><span id="hideLeft"></span><button id="hEd" aria-pressed="false">Aanpassen</button></div></div>
+    <div id="mapBox"><p id="mapQ" aria-live="polite"></p><div id="kaart"></div><span id="mapTip" role="status"></span></div>
     <div class="card" id="namer"><img id="nameImg" alt="Wat is dit?"><span id="nameLeft"></span></div>
     <div class="card" id="board">
       <div class="gal" id="gal1">
@@ -289,6 +300,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/weetjes.js"></script>
+<script src="assets/kaart.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -301,6 +313,7 @@ const GEN=DEMIR==='vlaggen'; // its sheet is drawn here for every round (flagShe
 const hill=Reward($('hill'),{compact:true,steps:3,game:DEMIR?'demir':undefined});
 if(DEMIR)app.classList.add('demir');if(GEN)app.classList.add('gen'); // a Demir sheet is never saved, and Delen sends the plain link of the sheet (no upload)
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
+let MAP=null; // the Wereldkaart: the name of its map file (EXAMPLES[..].map), played with assets/kaart.js instead of a photo
 let ready=false; // a ready-made sheet (loadExample): straight into play, drawn without the editor's marks. Own photos and shared links: false
 function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen';if(typeof weetShowBtn==='function')weetShowBtn()}
 
@@ -596,8 +609,8 @@ const single=()=>kind!=='connect'||lmode; // Benoemen, Verbergen, Aanwijzen and 
 const hidey=()=>kind==='hide'||kind==='point'; // Verbergen and Aanwijzen: the same boxes on the whole photo
 const onPhoto=()=>hidey()||lines(); // played on the photo itself (the hider's view)
 let saveId=null,saveName=null,unsaved=[]; // the saved exercise this is, and plays made before it was saved
-const title=()=>{$('ttl').textContent=saveName||TITLE[kind];document.title=(saveName?saveName+' · ':'')+TITLE[kind]+' · Huiswerk Konijn'};
-const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen',point:'aanwijzen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel',point:'wereldkaart&m=point'};
+const title=()=>{const t=MAP?EXAMPLES[DEMIR].title:TITLE[kind];$('ttl').textContent=saveName||t;document.title=(saveName?saveName+' · ':'')+t+' · Huiswerk Konijn'};
+const HELP={connect:'verbinden',name:'benoemen',hide:'verbergen',point:'aanwijzen'},EX_FOR={connect:'verbind',name:'prentjes',hide:'zonnestelsel',point:'zonnestelsel&m=point'};
 function setKind(k){kind=k;$('tryEx').href='verbind.html?voorbeeld='+EX_FOR[k];$('helpBtn').dataset.help=DEMIR&&EXAMPLES[DEMIR].k===k?DEMIR:HELP[k];
   for(const x of $('kind').children){const on=x.dataset.k===k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)}
   app.classList.toggle('name',k==='name');app.classList.toggle('hide',k==='hide'||k==='point');app.classList.toggle('point',k==='point');title();if(single())setTool(1);tools();draw()}
@@ -696,6 +709,7 @@ $('nSel').addEventListener('change',()=>{
 function startGame(){
   round++;weetHide();weetSeen.clear();
   score={right:0,wrong:0,skip:0,t0:Date.now()};
+  if(MAP)return startMap();
   if(hidey())return startHide();
   if(lines()&&GEN)return flagSheet().then(()=>startLines(true),()=>{$('pTip').textContent='Het blad kon niet getekend worden. Ben je online?'});
   if(lines())return startLines();
@@ -765,11 +779,12 @@ function setWeet(on){weetOn=on;try{on?localStorage.removeItem(WEET_KEY):localSto
 function weetShowBtn(){const id=new URLSearchParams(location.search).get('voorbeeld');
   $('weetBtn').hidden=!(ready&&id&&window.WEETJES&&Object.hasOwn(window.WEETJES,id));setWeet(weetOn)}
 function weetHide(){clearTimeout(weetTimer);$('weet').classList.remove('on')}
-function weetje(...items){
+function weetje(...items){weetjeAt(...items.map(it=>shapes.indexOf(it)))}
+function weetjeAt(...idx){ // by number: a box of the sheet, or a place of the map (its place in the map file)
   const id=new URLSearchParams(location.search).get('voorbeeld');
   if(!weetOn||!ready||!id||!window.WEETJES||!Object.hasOwn(window.WEETJES,id))return;
-  for(const it of items){
-    const i=shapes.indexOf(it),list=i<0?null:window.WEETJES[id][i];
+  for(const i of idx){
+    const list=i<0?null:window.WEETJES[id][i];
     if(!Array.isArray(list)||!list.length)continue;
     const facts=list.filter(f=>typeof f==='string'&&f),fresh=facts.filter(f=>!weetSeen.has(id+i+f));
     const pool=fresh.length?fresh:facts;if(!pool.length)continue;
@@ -1197,6 +1212,7 @@ async function pRight(t,tapped){
   if(photoDone){hp++;showHide()}else pNext();
 }
 $('pShow').addEventListener('click',async()=>{
+  if(MAP)return mShow();
   if(lines())return lShow();
   const s=hCur;if(kind!=='point'||!s||hBusy||hEdit||locked())return;
   hBusy=true;
@@ -1291,6 +1307,54 @@ async function lShow(){
   $('pTip').textContent='Kijk: die horen bij elkaar. Tik ze nu zelf aan.';l.flash=true;hDraw();
   await new Promise(r=>setTimeout(r,1800));
   l.flash=false;hBusy=false;if(!locked())hDraw();
+}
+
+/* the Wereldkaart: Aanwijzen on a real map (assets/kaart.js, map voorbeelden/<MAP>.svg). On top the place asked ("Waar ligt Japan?"),
+   on the map at most 8 dots, never a continent with a country in it. The child taps a dot or the place itself; the game checks.
+   Right: the place lights up with its name, a moment later the next question. Wrong: that dot shakes, the question counts once as Fout.
+   Toon shows the place and it comes back later. A round is N places (Stappen tot de finish, pickRound), the rest in the next rounds. */
+let kmapP=null,kmap=null,mQ=[],mCur=null,mBusy=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function startMap(){
+  const r=round;mBusy=false;mCur=null;
+  app.classList.remove('setup','won');app.classList.add('play');
+  $('pTip').textContent='';$('mapTip').textContent='';
+  try{kmap=await(kmapP=kmapP||Kaart.create($('kaart'),{src:'voorbeelden/'+MAP+'.svg',onTap:mTap}))}
+  catch(e){kmapP=null;$('mapQ').textContent='De kaart kon niet geladen worden. Ben je online?';return}
+  if(r!==round)return; // a newer round started while the map was loading
+  mQ=pickRound(kmap.places).map(p=>({p,miss:false}));
+  hill.setSteps(mQ.length);hill.reset();mNext();
+}
+function mNext(){
+  mCur=mQ[0]||null;$('mapTip').textContent='';if(!mCur)return;
+  kmap.ask(mCur.p,8);
+  const {q,name}=mCur.p,i=q.indexOf(name),el=$('mapQ'),b=document.createElement('b');el.textContent='';
+  if(i<0)el.textContent=q;else{b.textContent=name;el.append(q.slice(0,i),b,q.slice(i+name.length))} // the name in bold: "Waar ligt **Japan**?"
+}
+function mTap(p){
+  if(mBusy||!mCur||locked())return;
+  if(p===mCur.p)return mRight();
+  kmap.wrong(p);$('mapTip').textContent='Nog niet. Probeer nog eens!';
+  if(!mCur.miss){mCur.miss=true;score.wrong++;move(()=>hill.down())} // once per question
+}
+async function mRight(){
+  const c=mCur,r=round;mBusy=true;weetHide();
+  if(!c.miss)score.right++;
+  kmap.right(c.p);$('mapTip').textContent='Goed zo!';weetjeAt(c.p.i);
+  mQ.shift();move(()=>hill.up());
+  if(!mQ.length){move(finish);return}
+  await wait(1100); // time to see the place light up and read its name (also with reduced motion)
+  if(r!==round||locked())return;
+  mBusy=false;mNext();
+}
+async function mShow(){
+  if(mBusy||!mCur||locked())return;
+  const c=mCur,r=round;mBusy=true;
+  if(!c.miss){c.miss=true;score.wrong++;move(()=>hill.down())}
+  kmap.hint(c.p);$('mapTip').textContent='Hier is het. Het komt straks nog eens terug.';
+  await wait(1800);
+  if(r!==round||locked())return;
+  mBusy=false;if(mQ.length>1)mQ.push(mQ.shift());mNext();
 }
 
 /* Delen: the exercise is packed (Share.pack), locked on this phone and uploaded (Share.upload); the sheet offers the short link.
@@ -1475,8 +1539,9 @@ const EXAMPLES={
   wanneer:{k:'connect',p:1,l:[[0,12],[1,16],[2,15],[3,14],[4,17],[5,13],[6,12],[7,15],[8,13],[9,17],[10,14],[11,16]],
     s:[[1,.061,.150,.221,.117],[1,.285,.150,.221,.117],[1,.061,.282,.221,.117],[1,.285,.282,.221,.117],[1,.061,.414,.221,.117],[1,.285,.414,.221,.117],[1,.061,.545,.221,.117],[1,.285,.545,.221,.117],[1,.061,.677,.221,.117],[1,.285,.677,.221,.117],[1,.061,.809,.221,.117],[1,.285,.809,.221,.117],
     [2,.677,.140,.261,.129],[2,.677,.269,.261,.129],[2,.677,.398,.261,.129],[2,.677,.526,.261,.129],[2,.677,.655,.261,.147],[2,.677,.802,.261,.129]]},
-  wereldkaart:{k:'hide',s:[[1,.431,.117,.139,.066],[1,.437,.835,.127,.066],[1,.147,.29,.186,.066],[1,.257,.551,.174,.066],[1,.532,.253,.103,.066],[1,.48,.441,.103,.066],[1,.72,.235,.079,.066],
-    [1,.791,.555,.115,.066],[1,.269,.757,.151,.066],[1,.365,.294,.103,.066],[1,.604,.411,.115,.066],[1,.134,.492,.151,.066],[1,.602,.319,.186,.066]]},
+  // the Wereldkaart: no photo but a map to point at (map: voorbeelden/wereldkaart.svg, drawn by voorbeelden/bron/kaart.py; startMap).
+  // Older links with &m=hide or &m=point open it too. Its weetjes are numbered by the places in the map file.
+  wereldkaart:{k:'point',map:'wereldkaart',title:'Wereldkaart'},
   // Aanwijzen (same: boxes of the same time, all interchangeable): the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
   tijdlijn:{k:'point',s:[[1,.039,.118,.149,.166],[1,.194,.118,.149,.166],[1,.194,.627,.149,.166],[1,.348,.118,.149,.166],[1,.348,.627,.149,.166],
     [1,.503,.118,.149,.166],[1,.503,.627,.149,.166],[1,.657,.627,.149,.166],[1,.812,.118,.149,.166],[1,.812,.627,.149,.166]],
@@ -1526,6 +1591,7 @@ async function loadExample(id){
   app.classList.add('loading');
   try{
     if(ex.gen){side=null;lmode=true;app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(ex.k);startGame();return} // drawn per round (flagSheet)
+    if(ex.map){MAP=ex.map;$('weet').classList.add('low');app.classList.remove('loading');app.classList.add('has','mapmode');setReady(true);setKind(ex.k);startGame();return} // the map (startMap): any &m= is ignored
     const ph={url:'voorbeelden/'+(ex.img||id)+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;

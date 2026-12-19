@@ -1,10 +1,11 @@
-# Demir sheet "wereldkaart" (Verbergen): a real world map, landscape A4 at 150 dpi.
+# The old Demir sheet "wereldkaart" (Verbergen, with labels): a real world map, landscape A4 at 150 dpi.
+# Since KLIM-44 (December 2026) the Wereldkaart is a map to point at (kaart.py draws it); the sheet itself is no longer on the site,
+# but its svg (voorbeelden/bron/wereldkaart.svg) stays: kaart.py reads the land shapes from it, because the Natural Earth files are not kept.
 # Map data: Natural Earth (naturalearthdata.com), public domain: ne_110m_admin_0_countries, ne_110m_lakes and
 # ne_50m_rivers_lake_centerlines as GeoJSON (github.com/nvkelso/natural-earth-vector, folder geojson). The data is not kept here.
 # Not part of the site (see .assetsignore). From the repo folder:
 #   python3 -I voorbeelden/bron/wereldkaart.py <folder with the three .geojson files> voorbeelden/bron
-# then render.js (see sheets.py) to voorbeelden/wereldkaart.jpg and -klein.jpg (width 424, so the small one is as tall as the others),
-# and copy the boxes from wereldkaart.json (divided by the page size) into EXAMPLES in verbind.html.
+# then run kaart.py again (it does not need the boxes in wereldkaart.json any more).
 import sys,json
 src,out=sys.argv[1],sys.argv[2]
 W,H=1754,1240

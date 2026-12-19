@@ -163,7 +163,7 @@ window.Help = (() => {
     aanwijzen: {
       group: 'foto', tag: 'Waar hoort dit?',
       href: 'verbind.html?m=point', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
-      name: 'Aanwijzen', example: 'wereldkaart', exampleMode: 'point',
+      name: 'Aanwijzen', example: 'zonnestelsel', exampleMode: 'point',
       intro: 'Een stukje van het werkblad zoeken: waar hoort dit woord of plaatje?',
       steps: [
         'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
@@ -200,16 +200,17 @@ window.Help = (() => {
       tip: 'Vraag: wat is het oudst? Wat gebruik jij zelf? Wat had opa of oma vroeger thuis? De tijden en hoe lang geleden blijven altijd zichtbaar; het zijn dezelfde als bij **Wanneer was dat?**.'
     },
     wereldkaart: {
-      group: 'demir', tag: 'Werelddelen, polen, rivieren',
+      group: 'demir', tag: 'Waar ligt Japan?',
       href: 'verbind.html?voorbeeld=wereldkaart', color: 'var(--g1)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3.2 3-3.2 14 0 17M12 3.5c3.2 3 3.2 14 0 17"/></svg>',
       name: 'Wereldkaart', example: 'wereldkaart',
-      intro: 'De echte wereldkaart: de werelddelen, de Noordpool en de Zuidpool, België, de Nijl, de Amazone en de Mount Everest.',
+      intro: 'De echte wereldkaart: zoek de werelddelen, de Noordpool en de Zuidpool, de Nijl, de Amazone, de Mount Everest en landen als België, China, Japan, Canada, India, Brazilië, de Verenigde Staten en Rusland.',
       steps: [
-        'Het werkblad is al klaar: het spel begint meteen.',
-        'Huiswerk Konijn zoomt in op een verstopt woord. Je kind zegt wat eronder zit. Tik erop om te kijken.',
-        'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
+        'De kaart is al klaar: het spel begint meteen.',
+        'Bovenaan staat wat je kind zoekt, bv. **Waar ligt Japan?** Lees het samen. Op de kaart staan een paar rondjes; een rondje naast een lijntje hoort bij de plek waar het lijntje naartoe wijst.',
+        'Je kind tikt op het juiste rondje, of op de plek zelf. Juist: de plek licht op, de naam verschijnt en Demir de mier legt een steen op haar piramide. Fout: het rondje schudt, probeer nog eens.',
+        'Weet je kind het echt niet? Tik **Toon**: Huiswerk Konijn wijst het aan, en die vraag komt later nog eens terug.'
       ],
-      tip: 'Elk werelddeel heeft zijn eigen kleur. België is heel klein: zoek samen het rode rondje. Waar is het koud (de polen), waar is het warm? Heb je thuis een wereldbol? Zoek er dezelfde dingen op.'
+      tip: 'Huiswerk Konijn kijkt zelf na. Een ronde is 5 vragen (kies onder de piramide 5, 8, 10 of 15); **Nog eens!** vraagt andere plekken. Elk werelddeel heeft zijn eigen kleur; de landen hebben een iets andere tint. Een werelddeel en een land erin vraagt Huiswerk Konijn nooit samen. België is heel klein: volg het lijntje. Heb je thuis een wereldbol? Zoek er dezelfde plekken op.'
     },
     planeten: {
       group: 'demir', tag: 'Welke planeet is dit?',
