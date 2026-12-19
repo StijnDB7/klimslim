@@ -830,8 +830,9 @@ async function finish(){
   const {right,wrong,skip}=score;
   $('pTip').textContent=(kind==='name'?'Alles benoemd!':hidey()?'Alles gevonden!':'Alles verbonden!')+` ${right} juist, ${wrong} fout${skip?`, ${skip} gekend`:''}.`;
   // the end of the round (assets/round.js): logged at once, won and the party after the scene's last hops to the finish
-  const hops=(async()=>{while(hill.pos<hill.steps)await hill.up()})();
-  await Round.end({app,reward:hill,cheer:'Super!',play:playLine(),logged:id=>{if(!saveId)unsaved.push(id)},wait:hops});
+  // Opnieuw or Nog eens during those hops starts a new round (round): the old one stops hopping and gets no party
+  const r=round,hops=(async()=>{while(r===round&&hill.pos<hill.steps)await hill.up()})();
+  await Round.end({app,reward:hill,cheer:'Super!',play:playLine(),logged:id=>{if(!saveId)unsaved.push(id)},wait:hops,alive:()=>r===round});
 }
 /* the round for the history, once (score.t0 is cleared) */
 function playLine(){
@@ -1056,7 +1057,7 @@ function hChanged(){hill.setSteps(shapes.filter(x=>!x.out).length);hLeft();quiet
 function hAdd(s){shapes.push(s);hSel=null;hChanged();hDraw()}
 function hRemove(s){
   shapes.splice(shapes.indexOf(s),1);hSel=null;if(hCur===s)hCur=null;hChanged();
-  if(!shapes.some(x=>!x.done)){hEditOff();return finish()}
+  if(!shapes.some(x=>!x.done)){hEditOff();return move(finish)} // in the queue, after the scene's moves (as every other finish)
   if(!hHere().some(x=>!x.done)){hEditOff();hp++;return showHide()}
   hDraw();
 }

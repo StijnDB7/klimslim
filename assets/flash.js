@@ -379,7 +379,8 @@ function endRun(){
   const n=score.right,b=best(),rec=n>b;stopRun();clearTimeout(timer);ready=false;busy=false;setBtns(false);
   if(rec)try{localStorage.setItem(REC,String(n))}catch(e){}
   // the end of the round (assets/round.js); the party waits until the scene has done its last step
-  Round.end({app,reward:hill,cheer:rec?'Record!':'Hoera!',after:chain,
+  const sc=score; // Nog eens before the scene is done: reset() makes a new score, the old minute gets no party
+  Round.end({app,reward:hill,cheer:rec?'Record!':'Hoera!',after:chain,alive:()=>score===sc,
     play:n+score.wrong?{game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:60000,right:n,wrong:score.wrong,skip:0,info:'1 minuut: '+n+' gelezen · '+info()}:null});
   setL(n===1?'1 woord':n+' woorden');
   hint.textContent=rec?(b?`Nieuw record! Vorige keer ${b}.`:'Je eerste record!'):b?`Goed gelezen! Je record is ${b}.`:'Tik op Nog eens om het opnieuw te proberen.';

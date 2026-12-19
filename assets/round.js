@@ -11,7 +11,9 @@
      app     the element that gets the class won (#app); left out: no class (the end of a challenge has its own screen)
      reward  the Reward of the page; its win(cheer) starts the party. cheer: the word on the banner, 'Hoera!' by default
      wait    a promise for what the game still shows first (verbind.html: the last hops to the finish): won and the party wait for it
-     after   a promise only the party waits for (Woorden "1 minuut": the scene may still be moving when the minute is over) */
+     after   a promise only the party waits for (Woorden "1 minuut": the scene may still be moving when the minute is over)
+     alive   with wait or after: a function that says whether this round is still the one on screen; when the parent started
+             a new round (Nog eens, Opnieuw) while waiting, the old round gets no won and no party */
 window.Round = (() => {
   function log(play, logged) {
     if (!play || !window.Saves) return Promise.resolve(null);
@@ -19,10 +21,11 @@ window.Round = (() => {
   }
   async function end(o) {
     log(o.play, o.logged);
-    if (o.wait) await Promise.resolve(o.wait).catch(() => { });
+    const gone = () => o.alive && !o.alive();
+    if (o.wait) { await Promise.resolve(o.wait).catch(() => { }); if (gone()) return }
     if (o.app) o.app.classList.add('won');
     if (o.reward) {
-      if (o.after) await Promise.resolve(o.after).catch(() => { });
+      if (o.after) { await Promise.resolve(o.after).catch(() => { }); if (gone()) return }
       o.reward.win(o.cheer || 'Hoera!');
     }
   }
