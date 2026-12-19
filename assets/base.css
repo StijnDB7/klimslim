@@ -133,6 +133,25 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .done{display:block;width:100%;margin-top:18px;border:0;border-radius:18px;padding:16px;background:var(--yes);box-shadow:0 5px 0 var(--yesD);color:#fff;font:600 21px var(--ui);cursor:pointer}
 .done:disabled{opacity:.4}
 .warn{color:var(--noInk);font-size:15px;min-height:1.2em;margin-top:8px}
+/* settings: a full screen of their own (.sheet.full): a fixed bar with the title, "?" and close (X) on top, the main button
+   (Start or Klaar) with the warning at the bottom, only the part in between scrolls. Opaque, square corners, the 520px column.
+   The small pop-ups (the "?" help, Delen, a name) stay plain .sheet. The height is the page's: with interactive-widget=resizes-content
+   in the viewport meta, Android makes it shorter while the keyboard is open, so the field and Start stay above it */
+.sheet.full{background:var(--card);align-items:stretch}
+.sheet.full .panel{max-width:none;max-height:none;height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.sCol{width:100%;max-width:520px;margin:0 auto;padding:0 16px}
+.sTop{flex:none;border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
+.sTop .sCol{display:flex;align-items:center;gap:8px;min-height:64px}
+.sheet.full .sTop h2{flex:1;margin:0;font:600 22px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sTop h2:focus{outline:none}
+.sTop .icon{background:var(--soft);box-shadow:none}
+.sBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.sBody>.sCol{padding-top:14px;padding-bottom:22px}
+.sFoot{flex:none;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.sFoot .sCol{padding-top:10px;padding-bottom:18px}
+.sFoot .warn{margin:0 0 8px;min-height:0}.sFoot .warn:empty{display:none}
+.sFoot .done{margin-top:0}
+@media (max-height:560px){.sTop .sCol{min-height:54px}.sFoot .done{padding:11px;font-size:19px}.sFoot .sCol{padding-top:8px;padding-bottom:8px}}
 /* help: pop-up from a "?" button, and the help page */
 .help h2{margin-bottom:4px}
 .hIntro{font-size:17px!important;color:var(--ink)!important;margin:0 0 8px!important}
@@ -163,5 +182,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v79 · 18-12-2026"}
+:root{--ver:"v80 · 19-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

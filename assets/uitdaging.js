@@ -5,7 +5,9 @@
      the challenge being played ('klimslim-uitdaging-spel', so a closed or reloaded page can go on) and the records
      ('klimslim-uitdaging-record', per age view, number of rounds and length: a longer challenge is not compared with a shorter one);
    - the hook for flash.js (Uitdaging.flash): letters.html?uitdaging=spel plays the current round, ?uitdaging=kies&ronde=<i>
-     only picks the options of one round. Neither touches the game's own settings, saves or scores.
+     only picks the options of one round (uitdaging.html opens it in a frame over its list, with &in=1: then it tells the list
+     with a message when it is drawn ('open'), kept ('klaar') or closed ('dicht')). Neither touches the game's own settings, saves or scores;
+   - sum(): the one line in the list that says what a round will ask.
    A round's options c are what that game's Delen sends (flash.js shareable()); null means "as this game is set on this device".
    They always go through the game's own norm() in flash.js. Nothing here leaves the device; a challenge has no Delen. */
 window.Uitdaging = (() => {
@@ -73,6 +75,65 @@ window.Uitdaging = (() => {
   const q = n => n === 3 ? '?leeftijd=3' : '';
   const home = age => 'uitdaging.html' + q(age);
   /* the page of the round now; letters for the 3-4 view is Letters with its own easy letters (letters.html?leeftijd=3) */
+  /* sum(g, c, age): one line that says what a round will ask ('b d p q', '+ − · tot 10'): its own options c over this device's
+     settings for that game, as flash.js does, read with the same keys and defaults. Only for showing: flash.js norm() decides */
+  const ALL = [...'abcdefghijklmnopqrstuvwxyz', 'aa', 'ee', 'oo', 'uu', 'ie', 'oe', 'eu', 'ui', 'ij', 'ei', 'ou', 'au'];
+  const OPS = ['+', '−', '×', '÷'], COLS = ['rood', 'blauw', 'geel', 'groen', 'oranje', 'paars', 'roze', 'bruin', 'zwart', 'wit', 'grijs'];
+  const SLUG = { letters: 'letters', words: 'woorden', math: 'rekenen', colors: 'kleuren', count: 'tellen' };
+  function own(g, age) {
+    const klein = g === 'letters' && age === 3;
+    let s = load('klimslim-' + SLUG[g] + (klein ? '-klein' : ''));
+    if (!s && !klein && ['letters', 'words', 'math'].includes(g)) s = load('klimslim-letters') || load('bdhill'); // older versions
+    s = s && typeof s === 'object' && !Array.isArray(s) ? Object.assign({}, s) : {};
+    if (!('getal' in s) && Number.isInteger(s.max)) s.getal = Math.min(20, Math.max(2, s.max));
+    if (s.mode && !s.case) s.case = s.mode;
+    const set = load('klimslim-letterset'); // Letters and Woorden maken share one letter set (LSET in flash.js)
+    if (Array.isArray(set) && !klein) {
+      const l = ALL.filter(x => set.includes(x)), max = [2, 3, 4, 5].includes(s.maxLen) ? s.maxLen : 4, m = Array.isArray(s.must) ? s.must.filter(x => l.includes(x)) : [];
+      if (g === 'letters' && l.length >= 2) s.letters = l;
+      if (g === 'words' && nWords(l, max, m) >= 2) { s.gen = l; s.must = m } // as flash.js: only when the set gives at least 2 words
+    }
+    return s;
+  }
+  /* how many words of assets/woorden-nl.js (loaded on uitdaging.html) Woorden maken finds with these letters; as genWords() in flash.js */
+  function nWords(letters, max, must) {
+    const W = window.WOORDEN_NL; if (!W) return 2; // no word list here: take the set, as most often
+    const known = new Set(letters), duo = ALL.filter(x => x.length > 1); let n = 0;
+    for (const w of Object.keys(W)) {
+      if (w.length > max) continue;
+      let ok = true; const seen = new Set();
+      for (let i = 0; i < w.length && ok;) {
+        const two = w.slice(i, i + 2);
+        if (two === 'ch' || two === 'ng' || two === 'nk') ok = false;
+        else if (duo.includes(two)) { ok = known.has(two); seen.add(two); i += 2 }
+        else { ok = known.has(w[i]); seen.add(w[i]); i++ }
+      }
+      if (ok && (must.length < 2 ? must.every(l => seen.has(l)) : must.some(l => seen.has(l))) && ++n >= 2) return n;
+    }
+    return n;
+  }
+  function sum(g, c, age) {
+    const s = Object.assign(own(g, age), c && typeof c === 'object' ? c : {});
+    const pick = (v, ok) => Array.isArray(v) ? ok.filter(x => v.includes(x)) : [];
+    const cs = s.case === 'upper' ? ' · hoofdletters' : s.case === 'mix' ? ' · klein en groot' : '';
+    if (g === 'letters') { const l = pick(s.letters, ALL); return (l.length >= 2 ? l : age === 3 ? ['a', 'i', 'm', 'o', 's'] : ['b', 'd']).join(' ') + cs }
+    if (g === 'words') {
+      if (s.src === 'list') { const w = Array.isArray(s.words) ? s.words.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()) : []; return (w.length >= 2 ? w : ['maan', 'boom', 'kat', 'vis', 'roos', 'deur', 'huis', 'bal']).join(', ') + cs }
+      let gen = pick(s.gen, ALL); if (!gen.length) gen = pick(['m', 'a', 'aa', 'n', 's', 'i', 'k', 'r', 'p', 'oo', 'ee', 't'], ALL);
+      const must = pick(s.must, gen), max = [2, 3, 4, 5].includes(s.maxLen) ? s.maxLen : 4;
+      return gen.join(' ') + (must.length ? ' · ★ ' + must.join(' ') : '') + ` · tot ${max} letters` + cs;
+    }
+    if (g === 'math') {
+      let ops = pick(s.ops, OPS); if (!ops.length) ops = ['+'];
+      const pm = ops.filter(o => o === '+' || o === '−'), tb = ops.filter(o => o === '×' || o === '÷'), n = int(s.getal, 2, 20) ? s.getal : 5;
+      let tabs = Array.isArray(s.tabs) ? [...new Set(s.tabs.filter(x => int(x, 1, 100)))] : []; if (!tabs.length) tabs = [2];
+      return [pm.length ? pm.join(' ') + (s.mix === 'tot' ? ' · tot ' : ' · splitsen ') + n : '', tb.length ? tb.join(' ') + ' · tafel ' + tabs.join(', ') : ''].filter(Boolean).join(' · ');
+    }
+    if (g === 'colors') { let k = pick(s.colors, COLS); if (k.length < 2) k = COLS.slice(0, 4); return k.length === COLS.length ? 'alle kleuren' : k.join(' ') }
+    const tot = [3, 5, 10].includes(s.tot) ? s.tot : 5;
+    return ({ num: 'getallen', count: 'tellen' }[s.wat] || 'getallen en tellen') + ' tot ' + tot;
+  }
+
   const page = r => { const g = r.rounds[r.at].g; return GAMES[g].page + (r.age === 3 ? '?leeftijd=3&' : '?') + 'uitdaging=spel' };
   const kiesPage = (age, i, g) => GAMES[g].page + (age === 3 ? '?leeftijd=3&' : '?') + 'uitdaging=kies&ronde=' + i;
 
@@ -100,8 +161,7 @@ window.Uitdaging = (() => {
 .uit .bar h1 small{display:block;font:500 13px/1.2 var(--ui);color:var(--muted)}
 @media (max-width:379px){.uit .bar{gap:6px}.uit .bar .icon{width:42px;height:42px}.uit .bar h1{font-size:18px}.mand{padding:0 8px 0 5px;height:42px;font-size:18px}.mand svg{width:26px;height:22px}}
 .uit-kies #app{visibility:hidden}
-.uit-kies #lenRow,.uit-kies #saveBtn,.uit-kies #shareBtn,.uit-kies #shareMsg,.uit-kies #keepRow,.uit-kies #play,.uit-kies #playLbl,.uit-kies #playHelp{display:none!important}
-.uit-kies .uit-note{color:var(--ink);background:var(--soft);border-radius:14px;padding:8px 12px}
+.uit-kies #lenRow,.uit-kies #keepPills,.uit-kies #shareMsg,.uit-kies #keepRow,.uit-kies #play,.uit-kies #playLbl,.uit-kies #playRec{display:none!important}
 /* between two rounds: a card with the round, the game and the snowballs so far */
 .tussen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,35,.55)}
 .tussen[hidden]{display:none}
@@ -154,7 +214,9 @@ window.Uitdaging = (() => {
     const p = new URLSearchParams(location.search), mode = p.get('uitdaging');
     if (mode !== 'spel' && mode !== 'kies') return null;
     css();
-    const stub = to => { location.replace(to); return { stub: true, c: null, steps: 0, start() { }, step() { }, done() { }, next() { } } };
+    const inFrame = mode === 'kies' && p.get('in') === '1' && window.parent !== window;
+    const tell = a => { try { parent.postMessage({ uitdaging: a }, location.origin) } catch (e) { } };
+    const stub = to => { if (inFrame) tell('dicht'); else location.replace(to); return { stub: true, c: null, steps: 0, start() { }, step() { }, done() { }, next() { } } };
     const $ = id => document.getElementById(id);
     if (mode === 'kies') {
       const age = ageOf(p.get('leeftijd')), s = setup(age), i = +p.get('ronde'), r = s.rounds[i];
@@ -162,6 +224,7 @@ window.Uitdaging = (() => {
       document.body.classList.add('uit', 'uit-kies');
       /* back to the challenge: the browser's own page when we came from there (it re-reads the stored challenge) */
       const back = () => {
+        if (inFrame) return tell('dicht');
         let ref = null; try { ref = new URL(document.referrer) } catch (e) { }
         if (ref && ref.origin === location.origin && /\/uitdaging(\.html)?$/.test(ref.pathname) && history.length > 1) history.back();
         else location.replace(home(age));
@@ -172,11 +235,11 @@ window.Uitdaging = (() => {
           openSheet();
           $('st').textContent = `Ronde ${i + 1}: ${GAMES[game].name}`;
           $('done').textContent = 'Klaar';
-          const n = document.createElement('p'); n.className = 'uit-note';
-          n.textContent = `Dit geldt alleen voor deze uitdaging. Je eigen instellingen van ${GAMES[game].name} blijven zoals ze waren.`;
-          $('st').after(n);
+          /* in the frame: tell the list once the screen is drawn (fonts too), so it opens as one screen */
+          if (inFrame) Promise.race([document.fonts ? document.fonts.ready : null, new Promise(res => setTimeout(res, 600))])
+            .then(() => requestAnimationFrame(() => requestAnimationFrame(() => tell('open'))));
         },
-        keep(c, info) { const t = setup(age); if (t.rounds[i] && t.rounds[i].g === game) { t.rounds[i] = { g: game, c, info }; saveSetup(age, t) } back() },
+        keep(c, info) { const t = setup(age); if (t.rounds[i] && t.rounds[i].g === game) { t.rounds[i] = { g: game, c, info }; saveSetup(age, t) } if (inFrame) tell('klaar'); else back() },
         cancel: back
       };
     }
@@ -234,5 +297,5 @@ window.Uitdaging = (() => {
     };
   }
 
-  return { GAMES, OFFER, LENS, MIN, MAX, BONUS, setup, saveSetup, run, saveRun, newRun, balls, page, kiesPage, home, record, setRecord, flash, basket, fly, css, esc, ageOf, BASKET };
+  return { GAMES, OFFER, LENS, MIN, MAX, BONUS, setup, saveSetup, run, saveRun, newRun, balls, page, kiesPage, home, record, setRecord, flash, basket, fly, css, esc, ageOf, sum, BASKET };
 })();

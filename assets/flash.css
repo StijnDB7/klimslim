@@ -27,8 +27,8 @@
 @keyframes pulse{50%{transform:scale(1.04)}}
 .prev{font:500 15px/1.5 var(--read)!important;color:var(--ink)!important;background:var(--soft);border-radius:12px;padding:8px 10px;margin-top:10px!important;user-select:text}
 #src{margin-bottom:2px}
-/* the note that Letters and Woorden maken share one letter set */
-.same{margin:8px 0 0!important;font-size:14px!important;color:var(--muted)}
+/* Woorden maken: the one-line note on the long press */
+.note{margin:0 0 8px!important;font-size:14px!important;color:var(--muted)}
 /* Woorden maken: a letter that must be in every word (long press) */
 #genChips button{position:relative;-webkit-touch-callout:none}
 #genChips button.must{box-shadow:0 0 0 3px #ffb020}

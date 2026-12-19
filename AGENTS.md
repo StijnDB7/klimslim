@@ -34,8 +34,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `letters.html`, `woorden.html`, `rekenen.html`, `kleuren.html`, `tellen.html` | Flash-card games. Tiny pages; all logic in `assets/flash.js`, chosen by `<body data-game="letters\|words\|math\|colors\|count">`. Kleuren (by Kaj Van der Hallen) and Tellen (name a number, count things) are for 3–4. `letters.html?leeftijd=3` is Letters with its own settings (`klimslim-letters-klein`), apart from the shared letter set |
 | `telverbind.html` | Tel en verbind, for 3–4: count the things and draw a line to the number. Checks itself; a wrong line only shakes, the rabbit never steps back |
 | `verbind.html` | Photo games on a worksheet photo: Verbinden (connect: mark the things, draw lines between them, `links`; the child taps two things on the photo and the game checks itself. Old exercises with two groups and no `links` keep the old two-gallery mode), Benoemen (name, `?m=name`), Verbergen (hide, `?m=hide`), Aanwijzen (point, `?m=point`: the same boxes as Verbergen, the game checks itself). A ready-made sheet (`?voorbeeld=`) opens straight into play without the editor's marks (`ready`). Verbinden and Aanwijzen play rounds of N answers (`pickRound`, N per device in `klimslim-verbind`) |
-| `uitdaging.html` | Uitdaging (beta), in both age views (`?leeftijd=3`): put 2 to 5 flash-card rounds together (game + options, one length 5/8/10), play them one after another, then the fox hunt with the snowballs earned, a final score with 1 to 3 stars and a record per device (age view, rounds, length). Views: setup, "Verder spelen?", hunt (`?jacht=1`, after the last round), end. No Delen |
-| `assets/uitdaging.js` | `Uitdaging`: the shared part of a challenge: storage (`klimslim-uitdaging` = the last challenge per age view, `klimslim-uitdaging-spel` = the one being played, `klimslim-uitdaging-record`), the snowball basket and its flying balls, and `Uitdaging.flash(GAME, KLEIN)`, the hook in `flash.js`: `?uitdaging=spel` plays the current round (winter scene `sneeuwbal`, round options through `norm()`, never saved, no score of its own; a snowball each time the scene gets further than before in that round, +3 / +1 bonus at the finish), `?uitdaging=kies&ronde=<i>` opens the game's settings sheet only to pick one round's options. Loaded before `flash.js` on the five flash pages |
+| `uitdaging.html` | Uitdaging (beta), in both age views (`?leeftijd=3`): put 2 to 5 flash-card rounds together (game + options, one length 5/8/10), play them one after another, then the fox hunt with the snowballs earned, a final score with 1 to 3 stars and a record per device (age view, rounds, length). Views: setup, "Verder spelen?", hunt (`?jacht=1`, after the last round), end. In the setup each round shows one line of what it will ask (`Uitdaging.sum`, so it loads `woorden-nl.js`); **Aanpassen** opens the game's own settings screen (`?uitdaging=kies&in=1`) in an `iframe` over the list, shown once it posts `open`, gone on `klaar`/`dicht` or the back button (a history step), so the list keeps its scroll position. No Delen |
+| `assets/uitdaging.js` | `Uitdaging`: the shared part of a challenge: storage (`klimslim-uitdaging` = the last challenge per age view, `klimslim-uitdaging-spel` = the one being played, `klimslim-uitdaging-record`), the snowball basket and its flying balls, and `Uitdaging.flash(GAME, KLEIN)`, the hook in `flash.js`: `?uitdaging=spel` plays the current round (winter scene `sneeuwbal`, round options through `norm()`, never saved, no score of its own; a snowball each time the scene gets further than before in that round, +3 / +1 bonus at the finish), `?uitdaging=kies&ronde=<i>` opens the game's settings screen only to pick one round's options (with `&in=1`, inside the frame of `uitdaging.html`, it reports back with `postMessage` instead of navigating). Loaded before `flash.js` on the five flash pages |
 | `assets/jacht.js` | `Jacht.create(host, opts)`: the fox hunt. The winter world from `snowball.js` (`window.Sneeuw`), the fox pops up from five hiding places or runs across; tap to throw. Its own clock runs on requestAnimationFrame only, and stops in a background tab and after 20 s without a touch (`Reward.quiet()`) |
 | `bewaard.html` | Saved exercises (photo games and flash-card settings) and score history |
 | `hulp.html` | Help page: every game in one line, then the full explanation |
@@ -83,6 +83,11 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
   waits for `Reward.awake()`; a timer that ticks stops on `visibilitychange`.
 - **Words:** Dutch, short, encouraging: "Goed zo!", "Probeer nog eens.", "Hoera!". Tell the parent what to do next in a `.tip` line.
 - **New and unfinished things** get the `beta` badge (`<span class="beta">beta</span>`).
+- **Settings are a full screen** (`.sheet.full` in `base.css`), not a sheet over the game: a fixed bar on top (`.sTop`: title `#st`, the game's "?" and a close X `#sClose`, `aria-label="Sluiten"`),
+  the content in `.sBody` (the only part that scrolls, in the 520px column), and `.sFoot` with the `.warn` line and the main button (Start or Klaar).
+  Opaque, square corners. The small pop-ups (the "?" help, Delen, the name when saving) stay plain `.sheet`.
+- **Settings text: a label is enough.** No sentence under a control unless the screen cannot be understood without it;
+  explanations go in the "?" help (`assets/help.js`). Keep warnings, short examples ("15 + 3", "Bv. 2, 5, 10") and the line about a shared or saved exercise.
 
 ## Game contract (proposal)
 
@@ -97,7 +102,10 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
 - Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer; `help.js` adds the turn button `#across` before the "?" by itself when the page has `#yes`: hide it with CSS in modes where the game checks itself, e.g. `.typing #across`),
   the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.
-- Settings go in a bottom sheet: `.sheet` > `.panel`, with a `.warn` line and a `.done` "Klaar" button that is disabled while the settings are invalid.
+- Settings go in a full-screen `.sheet.full` > `.panel` > `.sTop` / `.sBody` / `.sFoot` (see Design), with a `.warn` line and a `.done` Start/Klaar button that is disabled while the settings are invalid.
+  The X, Escape and the Android back button close it without changing anything: opening pushes a history state (`{ksSheet:1}`), closing goes back, `popstate` closes
+  (see `histOpen`/`histClose` in `flash.js`). Opening focuses the title (`tabindex="-1"`), not Start, so no focus ring shows after a tap.
+  The page's viewport meta has `interactive-widget=resizes-content`, so on Android the keyboard shortens the screen instead of covering Start.
 
 ### 2. A round
 - A round is a fixed number of steps (the setting "Stappen tot de finish": 5, 8, 10 or 15), or one step per item when there is a fixed set (Verbinden, Benoemen).
@@ -118,7 +126,8 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - A `DEF` object with defaults and a `norm(obj)` function that returns valid settings from anything (old versions, broken storage, a shared link).
   Every value is checked: type, allowed list, min/max, list length. `norm` is the only way settings get into the game.
 - When the stored format changes, `norm` keeps reading the old format (see the `bdhill` and `klimslim-letters` fallback in `flash.js`).
-- The settings sheet always has "Stappen tot de finish". The reward scene is chosen on the home page only, never in a game's settings.
+- The settings screen always has "Stappen tot de finish". The reward scene is chosen on the home page only, never in a game's settings.
+- Labels only (Design: "a label is enough"); what a setting does is explained in the game's "?" help.
 
 ### 4. Scores
 - Only a finished round is logged: `Saves.addPlay({game, name, kind, ms, right, wrong, skip, info})`.

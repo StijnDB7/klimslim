@@ -9,6 +9,7 @@
    easy letters to begin with, and apart from the letter set of a bigger brother or sister (KLEIN). */
 {
 const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const GAME=['letters','words','math','colors','count'].includes(document.body.dataset.game)?document.body.dataset.game:'letters';
 const SLUG={letters:'letters',words:'woorden',math:'rekenen',colors:'kleuren',count:'tellen'},PAGE={letters:'letters.html',words:'woorden.html',math:'rekenen.html',colors:'kleuren.html',count:'tellen.html'};
 const KLEIN=GAME==='letters'&&new URLSearchParams(location.search).get('leeftijd')==='3';
@@ -36,17 +37,14 @@ if(KLEIN||GAME==='colors'||GAME==='count')DEF.steps=5; // the youngest: a short 
 const LPRE=`    <button data-p="b d">b d</button><button data-p="b d p q">b d p q</button><button data-p="m n u">m n u</button>
     <button data-p="oe ou au ij">oe ou au ij</button><button data-p="ij ei">ij ei</button><button data-p="ou au">ou au</button>
     <button data-p="aa ee oo uu ie oe eu ui ij ei ou au">alle klanken</button><button data-p="${ALL.join(' ')}">alle letters</button><button data-p="">Wissen</button>`;
-const SAME='<p class="same">Dezelfde letters als bij <b>Letters</b> en <b>Woorden maken</b>: kies je ze hier, dan veranderen ze daar ook.</p>';
+/* Settings text: a label is enough; whatever needs explaining is in the "?" help (assets/help.js). The settings are a full screen
+   (.sheet.full in base.css): a bar with the title, "?" and close, the content that scrolls, and Start (or Klaar) with the warning at the bottom. */
 const SEC={
-letters:`<h3>Letters en klanken</h3>
-  <p>Tik om aan of uit te zetten. Kies er minstens 2.</p>
-  <div class="pills" id="lpre">${KLEIN?'<button data-p="a i m o s">a i m o s</button>':''}${LPRE}</div>
-  <div class="chips" id="chips"></div>${KLEIN?'':SAME}`,
-words:`<h3>Woorden</h3>
-  <div class="seg" id="src"><button data-s="gen">Woorden maken</button><button data-s="list">Eigen woorden</button></div>
+letters:`<div class="pills" id="lpre">${KLEIN?'<button data-p="a i m o s">a i m o s</button>':''}${LPRE}</div>
+  <div class="chips" id="chips"></div>`,
+words:`<div class="seg" id="src"><button data-s="gen">Woorden maken</button><button data-s="list">Eigen woorden</button></div>
   <div id="srcList">
-    <p style="margin-top:10px">Eén woord per regel (of gescheiden door komma's). Minstens 2.</p>
-    <textarea id="words" spellcheck="false" autocapitalize="off"></textarea>
+    <textarea id="words" spellcheck="false" autocapitalize="off" aria-label="Eigen woorden" placeholder="Eén woord per regel (of gescheiden door komma's). Minstens 2."></textarea>
     <div class="pills" id="wpre">
       <button data-w="maan,boom,kat,vis,roos,deur,huis,bal,pop,zon">korte woorden</button>
       <button data-w="ijs,trein,koe,boek,oud,auto,fout,hout,blauw,pauw,schoen,muis">met ij oe ou au</button>
@@ -54,47 +52,47 @@ words:`<h3>Woorden</h3>
     </div>
   </div>
   <div id="srcGen">
-    <p style="margin-top:10px">Kies de letters en klanken die je kind al kent. Je krijgt echte woorden met alleen die letters, de bekendste eerst.</p>
     <div class="pills" id="gpre">${LPRE}</div>
-    <p class="same" style="margin-top:0">Lang duwen op een letter: die <b>moet</b> in elk woord zitten (★). Nog eens lang duwen: weer gewoon.</p>
-    <div class="chips" id="genChips"></div>${SAME}
+    <p class="note">Lang duwen = moet in elk woord (★)</p>
+    <div class="chips" id="genChips"></div>
     <div class="row"><label for="maxLen">Hoogstens</label><select id="maxLen"><option value="2">2 letters</option><option value="3">3 letters</option><option value="4">4 letters</option><option value="5">5 letters</option></select></div>
     <p id="genPrev" class="prev"></p>
   </div>`,
-math:`<h3>Rekenen</h3>
-  <div class="chips" id="ops"></div>
+math:`<div class="chips" id="ops"></div>
   <div class="row" id="nRow"><span class="lbl" id="nLbl">Sommen met</span><span class="step" role="group" aria-labelledby="nLbl"><button id="nDown" aria-label="Kleiner getal">−</button><output id="nVal" aria-live="polite"></output><button id="nUp" aria-label="Groter getal">+</button></span></div>
   <div id="mixRow"><p id="mixLbl" style="margin:10px 0 6px;font-weight:600;color:var(--ink)">Oefen</p>
     <div class="seg" id="mix" role="group" aria-labelledby="mixLbl"><button data-m="split">Splitsen</button><button data-m="tot" id="mixTot">Tot 5</button></div></div>
   <p id="nHelp" style="margin-top:6px"></p>
   <div class="row" id="tabRow"><label for="tab">Tafel van</label><input id="tab" type="text" inputmode="numeric" placeholder="6" style="width:150px"></div>
-  <p id="tabHelp" style="margin-top:6px">Voor × en ÷. Bv. 6 geeft 6 × 1 tot 6 × 10. Meerdere tafels: 2, 5, 10</p>`,
-colors:`<h3>Kleuren</h3>
-  <p>Tik om aan of uit te zetten. Kies er minstens 2.</p>
-  <div class="pills" id="cpre">
+  <p id="tabHelp" style="margin-top:6px">Bv. 2, 5, 10</p>`,
+colors:`<div class="pills" id="cpre">
     <button data-p="rood blauw geel groen">4 kleuren</button><button data-p="rood blauw geel groen oranje paars roze">7 kleuren</button>
     <button data-p="${COLS.join(' ')}">alle kleuren</button><button data-p="">Wissen</button>
   </div>
   <div class="chips col" id="cols"></div>`,
-count:`<h3 id="totLbl">Tot hoeveel?</h3>
+count:`<h3 id="totLbl" style="margin-top:4px">Tot hoeveel?</h3>
   <div class="seg" id="tot" role="group" aria-labelledby="totLbl">${TOT.map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
   <h3 id="watLbl">Wat oefenen we?</h3>
-  <div class="seg" id="wat" role="group" aria-labelledby="watLbl"><button data-w="both">Allebei</button><button data-w="num">Getallen</button><button data-w="count">Tellen</button></div>
-  <p id="watHelp" style="margin-top:6px"></p>`};
+  <div class="seg" id="wat" role="group" aria-labelledby="watLbl"><button data-w="both">Allebei</button><button data-w="num">Getallen</button><button data-w="count">Tellen</button></div>`};
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const helpId=(document.querySelector('.bar .q')||{dataset:{}}).dataset.help||'klimslim';
+$('sheet').classList.add('full');
 $('sheet').innerHTML=`<div class="panel">
-  <h2 id="st">Instellingen</h2>
+  <div class="sTop"><div class="sCol"><h2 id="st" tabindex="-1">${esc(document.querySelector('.bar h1').textContent)}</h2>
+    <button class="icon q" data-help="${helpId}" aria-label="Uitleg">?</button><button class="icon" id="sClose" aria-label="Sluiten">${X}</button></div></div>
+  <div class="sBody" id="sBody"><div class="sCol">
   <div id="keepRow" hidden><p id="keepTxt">Dit is een gedeelde oefening. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.</p>
     <div class="pills" style="margin-top:0"><button id="keepBtn">Bewaar als mijn instellingen</button></div></div>
   ${SEC[GAME]}
   ${!['letters','words'].includes(GAME)?'':`<div class="row"><label for="case">Toon als</label><select id="case"><option value="lower">klein (b)</option><option value="upper">hoofdletter (B)</option><option value="mix">allebei</option></select></div>`}
   ${GAME==='words'?`<p id="playLbl" style="margin:14px 0 6px;font-weight:600;color:var(--ink)">Spel</p>
   <div class="seg" id="play" role="group" aria-labelledby="playLbl"><button data-v="steps">Naar de finish</button><button data-v="minute">1 minuut lezen</button></div>
-  <p id="playHelp" style="margin-top:6px"></p>`:''}
+  <p id="playRec" style="margin-top:6px"></p>`:''}
   <div class="row" id="lenRow"><label for="len">Stappen tot de finish</label><select id="len"><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
-  <div class="warn" id="warn"></div>
-  <button class="done" id="done">Start</button>
-  <div class="pills" style="justify-content:center;margin-top:14px"><button id="saveBtn">Bewaren</button><button id="shareBtn">Delen</button></div>
+  <div class="pills" id="keepPills" style="justify-content:center;margin-top:18px"><button id="saveBtn">Bewaren</button><button id="shareBtn">Delen</button></div>
   <p id="shareMsg" style="text-align:center;margin:0"></p>
+  </div></div>
+  <div class="sFoot"><div class="sCol"><div class="warn" id="warn" role="alert"></div><button class="done" id="done">Start</button></div></div>
 </div>`;
 
 /* Rekenen used to have "Uitkomst van min tot max" (until v25); now one number the + and − sums are built on.
@@ -138,7 +136,6 @@ const app=$('app'),card=$('card'),letter=$('letter'),hint=$('hint'),yes=$('yes')
 const hill=Reward($('hill'),CH?{steps:cfg.steps,game:'sneeuwbal'}:{steps:cfg.steps}); // the challenge plays in its winter world, whatever the date
 let busy=false,ready=false,last='',timer=0;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const reel=()=>letter.firstElementChild;
 const ASK={letters:'Welke letter is dit?',words:'Lees het woord!',math:'Hoeveel is het?',colors:'Welke kleur is dit?'};
 const thing=t=>t[0]==='◍'?t.slice(1).split('|'):null; // a things card: [kind, how many]
@@ -423,7 +420,7 @@ function drawSheet(){
     const N=d.getal,a=Math.ceil(N/2),P=d.ops.includes('+'),M=d.ops.includes('−');$('nVal').textContent=N;$('nDown').disabled=N<=2;$('nUp').disabled=N>=20;
     $('mixTot').textContent='Tot '+N;for(const b of $('mix').children){b.classList.toggle('on',b.dataset.m===d.mix);b.setAttribute('aria-pressed',b.dataset.m===d.mix)}
     const lo=Math.max(1,N-3),ex=[];
-    if(d.mix==='split')ex.push(`${N} bovenaan, ${N-a} in het ene vakje: je kind tikt wat in het andere komt (${a})`);
+    if(d.mix==='split')ex.push(`${N} = ${N-a} + ${a}`);
     else if(d.mix==='tot'){if(P)ex.push(`${Math.max(1,lo-2)} + ${Math.max(1,Math.min(lo,N-lo))}`);if(M)ex.push(`${Math.max(2,N-1)} − ${Math.max(1,Math.min(N-2,lo))}`)}
     $('nHelp').textContent=ex.join(', ');
     $('ops').innerHTML=OPS.map(o=>`<button data-o="${o}" class="${d.ops.includes(o)?'on':''}" aria-pressed="${d.ops.includes(o)}">${o}</button>`).join('');
@@ -431,7 +428,7 @@ function drawSheet(){
   if(GAME==='words'){
     for(const b of $('play').children){b.classList.toggle('on',b.dataset.v===d.play);b.setAttribute('aria-pressed',b.dataset.v===d.play)}
     $('lenRow').style.display=d.play==='minute'?'none':'';
-    $('playHelp').textContent=d.play==='minute'?`Lees zoveel woorden als je kan in 1 minuut. Tik Juist bij elk goed gelezen woord, Fout om over te slaan.${best()?` Record op dit toestel: ${best()}.`:''}`:'Elk goed gelezen woord is een stap naar de finish.';
+    $('playRec').textContent=d.play==='minute'&&best()?`Record: ${best()} ${best()===1?'woord':'woorden'}`:'';$('playRec').hidden=!$('playRec').textContent;
     for(const b of $('src').children)b.classList.toggle('on',b.dataset.s===d.src);
     $('srcList').style.display=d.src==='list'?'':'none';$('srcGen').style.display=d.src==='gen'?'':'none';
     $('genChips').innerHTML=ALL.map(l=>{const m=d.must.includes(l);return `<button data-l="${l}" class="${l.length>1?'two ':''}${d.gen.includes(l)?'on':''}${m?' must':''}" aria-pressed="${d.gen.includes(l)}"${m?` aria-label="${l}, moet erin"`:''}>${l}</button>`}).join('');
@@ -440,7 +437,6 @@ function drawSheet(){
   if(GAME==='count'){
     for(const b of $('tot').children){b.classList.toggle('on',+b.dataset.n===d.tot);b.setAttribute('aria-pressed',+b.dataset.n===d.tot)}
     for(const b of $('wat').children){b.classList.toggle('on',b.dataset.w===d.wat);b.setAttribute('aria-pressed',b.dataset.w===d.wat)}
-    $('watHelp').textContent={both:'Nu eens een getal om te zeggen, dan weer wortels of konijnen om te tellen.',num:'Je ziet een getal, je kind zegt welk getal het is.',count:'Je ziet wortels of konijnen, je kind telt hoeveel het er zijn.'}[d.wat];
   }
   if(GAME==='letters')$('chips').innerHTML=ALL.map(l=>`<button data-l="${l}" class="${l.length>1?'two ':''}${d.letters.includes(l)?'on':''}" aria-pressed="${d.letters.includes(l)}">${l}</button>`).join('');
   check();
@@ -501,10 +497,25 @@ function openSheet(){
   if(on('case'))$('case').value=cfg.case;
   if(on('tab')){$('tab').value=cfg.tabs.join(', ')}
   $('len').value=String(cfg.steps);
-  drawSheet();$('sheet').classList.add('on');$('done').focus({preventScroll:true});
+  drawSheet();$('sheet').classList.add('on');$('sBody').scrollTop=0;histOpen();
+  $('st').focus({preventScroll:true}); // the title, not Start: no focus ring around Start when the screen opens by touch
 }
 $('gear').addEventListener('click',openSheet);
-function closeSheet(){if(CH&&CH.kies)return CH.cancel();$('sheet').classList.remove('on');$('gear').focus();auto()}
+/* closing (X, Escape, the back button) changes nothing; a challenge round's options go back to the challenge */
+function closeSheet(){if(CH&&CH.kies)return CH.cancel();$('sheet').classList.remove('on');histClose();$('gear').focus({preventScroll:true});auto()}
+$('sClose').addEventListener('click',closeSheet);
+/* The Android back button closes the settings first: opening them adds a step to the history, closing them takes it away again.
+   Not for a challenge round's options: that page is only the settings, its back goes to the challenge.
+   setUrl: a new address (?bewaard=) goes on the game's own step, after the settings' step is gone. */
+let histUp=false,histPop=false,histUrl=null;
+if(history.state&&history.state.ksSheet)history.replaceState(null,''); // reloaded with the settings open
+function histOpen(){if(histUp||(CH&&CH.kies))return;try{history.pushState({ksSheet:1},'');histUp=true}catch(e){}}
+function histClose(){if(!histUp)return;histUp=false;histPop=true;history.back()}
+const setUrl=u=>{if(histUp||histPop)histUrl=u;else history.replaceState(null,'',u)};
+addEventListener('popstate',()=>{
+  if(histPop){histPop=false;if(histUrl!=null){history.replaceState(null,'',histUrl);histUrl=null}return}
+  if(histUp){histUp=false;if($('sheet').classList.contains('on'))closeSheet()}
+});
 function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
@@ -552,7 +563,7 @@ $('saveBtn').addEventListener('click',async()=>{
   try{
     const id=await Saves.put({id:r.alt||!savedEx?undefined:savedEx.id,name:r.name,kind:GAME,cfg:keep});
     cfg=norm(Object.assign({},cfg,keep));playing({id,name:r.name});
-    history.replaceState(null,'',location.pathname+'?bewaard='+encodeURIComponent(id));
+    setUrl(location.pathname+'?bewaard='+encodeURIComponent(id));
     closeSheet();last='';deck=[];reset();hint.textContent=`Bewaard als „${r.name}”. Tik om te ${speed()?'starten':'draaien'}`;
   }catch(e){$('shareMsg').textContent='Bewaren lukte niet. Is het toestel vol?'}
 });
@@ -561,10 +572,9 @@ $('done').addEventListener('click',()=>{if($('done').disabled)return;
   apply();save();closeSheet();last='';deck=[];reset();go()});
 $('keepBtn').addEventListener('click',()=>{
   if($('done').disabled)return;shared=false;savedEx=null;$('keepRow').hidden=true;document.title=`${NAME[GAME]} · Huiswerk Konijn`;apply();save();
-  history.replaceState(null,'',location.pathname); // the link (or ?bewaard=) is no longer needed
+  setUrl(location.pathname); // the link (or ?bewaard=) is no longer needed
   closeSheet();last='';deck=[];reset();go();
 });
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 card.addEventListener('click',()=>speed()?startRun():spin());yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',()=>{if(CH)return CH.next();reset();go()});
 addEventListener('resize',()=>{if(!busy)setL(shown())});

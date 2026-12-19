@@ -38,7 +38,7 @@ window.Help = (() => {
         'Je kind zegt de klank.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (bv. b d, of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je welke letters en klanken meedoen (tik op een letter om ze aan of uit te zetten, of kies een rijtje zoals b d of ij ei), klein of hoofdletter, en hoeveel stappen tot de finish. Elke letter komt eerst één keer voor hij terugkomt. Dezelfde letters gelden ook voor **Woorden maken**: kies je ze bij het ene spel, dan veranderen ze ook bij het andere (niet bij 3–4 jaar en niet in een uitdaging). Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     woorden: {
       group: 'lezen', tag: 'Woorden lezen',
@@ -51,7 +51,7 @@ window.Help = (() => {
         'Tik **Juist** of **Fout**. Daarna komt het volgende woord.',
         'Zin in een wedstrijdje? Kies **1 minuut lezen**: na 3, 2, 1 lees je zoveel woorden als je kan. Juist telt, Fout slaat over. Haal je je record?'
       ],
-      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent (of tik **alle letters**) en hoe lang de woorden mogen zijn. Huiswerk Konijn zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Standaard staat **Woorden maken** aan: bij het tandwiel duid je de letters en klanken aan die je kind al kent (of tik **alle letters**) en hoe lang de woorden mogen zijn. Huiswerk Konijn zoekt dan echte woorden met alleen die letters, de bekendste eerst. Duw lang op een letter die er zeker in moet (★), bv. de nieuwe letter van deze week. Met meer ★-letters heeft elk woord er minstens één, en een paar woorden hebben ze allemaal. Het zijn dezelfde letters als bij **Letters**: kies ze op één plek. Liever je eigen woorden? Kies **Eigen woorden** en typ ze: één per regel, of met komma\'s ertussen. Bij **1 minuut lezen** tik je Juist bij elk goed gelezen woord en Fout om over te slaan; je record op dit toestel staat bij de instellingen. Met **Bewaren** onderaan hou je deze oefening bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     rekenen: {
       group: 'lezen', tag: 'Sommen en tafels',
@@ -63,7 +63,7 @@ window.Help = (() => {
         'Je kind tikt het antwoord met de cijfers onder de kaart.',
         'Huiswerk Konijn kijkt zelf na. Is het fout, dan mag je kind nog eens proberen.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ kies je de tafels. Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ typ je de tafels: 6 geeft 6 × 1 tot 6 × 10, meerdere tafels kan ook (2, 5, 10). Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     /* for the youngest (3-4) */
     kleuren: {
@@ -76,7 +76,7 @@ window.Help = (() => {
         'Je kind zegt welke kleur het is.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Bij het tandwiel kies je welke kleuren meedoen: begin met een paar en voeg er later bij. Met **Bewaren** hou je deze oefening bij, met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je welke kleuren meedoen (tik op een kleur om ze aan of uit te zetten): begin met een paar en voeg er later bij. Met **Bewaren** hou je deze oefening bij, met **Delen** stuur je ze naar iemand anders.'
     },
     tellen: {
       group: 'klein', tag: 'Getallen en tellen',
@@ -88,7 +88,7 @@ window.Help = (() => {
         'Staat er een getal? Je kind zegt welk getal het is. Staan er wortels of konijnen? Je kind telt ze.',
         'Tik **Juist** of **Fout**. Daarna draait de kaart vanzelf verder.'
       ],
-      tip: 'Laat je kind elk ding aanwijzen bij het tellen. Begin met tot 3 en ga dan naar 5 en 10. Bij het tandwiel kies je ook of je alleen **Getallen**, alleen **Tellen** of **Allebei** oefent. Heel soms heeft het konijn iets anders achtergelaten om te tellen.'
+      tip: 'Laat je kind elk ding aanwijzen bij het tellen. Begin met tot 3 en ga dan naar 5 en 10. Bij het tandwiel kies je ook wat je oefent: **Getallen** (je kind zegt welk getal het is), **Tellen** (wortels of konijnen tellen) of **Allebei** door elkaar. Heel soms heeft het konijn iets anders achtergelaten om te tellen.'
     },
     telverbind: {
       group: 'klein', tag: 'Hoeveel zijn er? Verbind met het getal',
@@ -111,7 +111,7 @@ window.Help = (() => {
       intro: 'Een paar rondes na elkaar. Elk goed antwoord is een sneeuwbal, en op het einde gooit je kind ze naar de vos.',
       steps: [
         'Kies 2 tot 5 rondes: per ronde een spel (Letters, Woorden, Rekenen, Kleuren of Tellen; voor 3–4 jaar Letters, Kleuren en Tellen). Hetzelfde spel twee keer kan ook, bv. met andere letters.',
-        'Tik **Aanpassen** om de letters, sommen of kleuren van die ronde te kiezen. Dat geldt alleen voor de uitdaging: het spel zelf blijft zoals het was.',
+        'Onder elk spel staat wat die ronde vraagt. Tik **Aanpassen** om de letters, sommen of kleuren van die ronde te kiezen. Dat geldt alleen voor de uitdaging: het spel zelf blijft zoals het was.',
         'Kies hoeveel goede antwoorden een ronde duurt (5, 8 of 10) en tik **Start**. De rondes volgen elkaar vanzelf op.',
         'Elke stap verder is een sneeuwbal in de mand. Een stap terug kost niets, en zonder fouten krijg je er 3 bij (1 bij één of twee foutjes).',
         'Dan de **vossenjacht**: de vos piept achter de muurtjes, de boom, het huisje en de schoorsteen, of rent voorbij. Tik waar je wil gooien. Elke worp kost een sneeuwbal; de laatste is een reuzebal met dubbele punten.',
