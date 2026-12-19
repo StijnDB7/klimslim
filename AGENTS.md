@@ -228,4 +228,7 @@ Never force-push.
 
 ## Known gaps against the contract
 
+- The code review of December 2026 (`backlog/code-review-2026-12.md`) lists what is still copied or too big (verbind.html, the settings screen's history code,
+  the flash-card settings in three places, reward scenes and a reset during a hop), with a card for each.
+
 - Branch previews: Preview URLs are on in Cloudflare (a pushed branch should get `<branch>-klimslim.stijndb7.workers.dev`), but not tried yet.
