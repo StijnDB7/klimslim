@@ -288,6 +288,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/share.js"></script>
 <script src="assets/detect.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/weetjes.js"></script>
 <script>
@@ -830,14 +831,16 @@ async function finish(){
   $('nameLeft').textContent='';$('hideLeft').textContent='';
   const {right,wrong,skip}=score;
   $('pTip').textContent=(kind==='name'?'Alles benoemd!':hidey()?'Alles gevonden!':'Alles verbonden!')+` ${right} juist, ${wrong} fout${skip?`, ${skip} gekend`:''}.`;
-  logPlay();
-  while(hill.pos<hill.steps)await hill.up();app.classList.add('won');hill.win('Super!');
+  // the end of the round (assets/round.js): logged at once, won and the party after the scene's last hops to the finish
+  const hops=(async()=>{while(hill.pos<hill.steps)await hill.up()})();
+  await Round.end({app,reward:hill,cheer:'Super!',play:playLine(),logged:id=>{if(!saveId)unsaved.push(id)},wait:hops});
 }
-function logPlay(){
-  if(!window.Saves||!score.t0)return;
+/* the round for the history, once (score.t0 is cleared) */
+function playLine(){
+  if(!score.t0)return null;
   const p={game:saveId||'verbind',name:saveName,kind,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:score.skip};score.t0=0;
   if(roundInfo&&(lines()||kind==='point'))p.info=roundInfo; // "5 van 12": a round of N out of a bigger sheet
-  Saves.addPlay(p).then(id=>{if(!saveId)unsaved.push(id)}).catch(()=>{});
+  return p;
 }
 addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connect'&&!lmode){G1.go(G1.idx(),'auto');G2.go(G2.idx(),'auto');nav()}});
 

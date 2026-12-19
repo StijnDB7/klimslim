@@ -397,15 +397,17 @@ function startRun(){
 function endRun(){
   const n=score.right,b=best(),rec=n>b;stopRun();clearTimeout(timer);ready=false;busy=false;setBtns(false);
   if(rec)try{localStorage.setItem(REC,String(n))}catch(e){}
-  if(window.Saves&&n+score.wrong)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:60000,right:n,wrong:score.wrong,skip:0,info:'1 minuut: '+n+' gelezen · '+info()}).catch(()=>{});
-  app.classList.add('won');setL(n===1?'1 woord':n+' woorden');
+  // the end of the round (assets/round.js); the party waits until the scene has done its last step
+  Round.end({app,reward:hill,cheer:rec?'Record!':'Hoera!',after:chain,
+    play:n+score.wrong?{game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:60000,right:n,wrong:score.wrong,skip:0,info:'1 minuut: '+n+' gelezen · '+info()}:null});
+  setL(n===1?'1 woord':n+' woorden');
   hint.textContent=rec?(b?`Nieuw record! Vorige keer ${b}.`:'Je eerste record!'):b?`Goed gelezen! Je record is ${b}.`:'Tik op Nog eens om het opnieuw te proberen.';
-  chain.then(()=>hill.win(rec?'Record!':'Hoera!'));
 }
 const go=()=>speed()?startRun():spin(); // Start and Nog eens: the first card comes right away
+/* the finish: logged and the party (assets/round.js). A challenge round logs nothing of its own */
 function win(){
-  if(!CH&&window.Saves&&score.t0)Saves.addPlay({game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}).catch(()=>{});
-  app.classList.add('won');setL('Hoera!');hint.textContent='Je bent er!';hill.win('Hoera!');
+  Round.end({app,reward:hill,play:!CH&&score.t0?{game:savedEx?savedEx.id:SLUG[GAME],name:savedEx?savedEx.name:null,kind:GAME,ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:info()}:null});
+  setL('Hoera!');hint.textContent='Je bent er!';
   if(CH)CH.done({right:score.right,wrong:score.wrong,ms:score.t0?Date.now()-score.t0:0,info:info()}); // a challenge round: its snowballs (the challenge logs once, at its end)
 }
 function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;sums=[];dealt=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}

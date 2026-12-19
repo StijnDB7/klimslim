@@ -131,6 +131,7 @@ iframe.kies.on{visibility:visible;animation:kiesIn .14s ease-out}
 <script src="assets/fight.js"></script>
 <script src="assets/snowball.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/woorden-nl.js"></script>
 <script src="assets/uitdaging.js"></script>
@@ -246,8 +247,8 @@ function finish(r,st){
   /* one line in the history (Bewaard), once */
   if(!r.logged){r.logged=true;U.saveRun(r);
     const right=r.got.reduce((n,x)=>n+x.right,0),wrong=r.got.reduce((n,x)=>n+x.wrong,0);
-    if(window.Saves)Saves.addPlay({game:'uitdaging',name:null,kind:'uitdaging',ms:Math.max(0,Date.now()-r.t0),right,wrong,skip:0,
-      info:`${r.rounds.map(x=>name(x.g)).join(', ')} · ${balls(U.balls(r))} · ${st.hits} van ${st.throws} raak · ${st.score} punten`}).catch(()=>{});
+    Round.end({play:{game:'uitdaging',name:null,kind:'uitdaging',ms:Math.max(0,Date.now()-r.t0),right,wrong,skip:0,
+      info:`${r.rounds.map(x=>name(x.g)).join(', ')} · ${balls(U.balls(r))} · ${st.hits} van ${st.throws} raak · ${st.score} punten`}}); // assets/round.js; the party is on the score card below
   }
   U.saveRun(null); // done: next time the page opens with the challenge itself
   show('eind','Uitdaging <span class="beta">beta</span>');

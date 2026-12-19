@@ -49,6 +49,7 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `assets/demir.js` | Hidden reward scene: Demir the ant builds a pyramid. Only the Demir sheets use it (loaded in `verbind.html` only), never offered on home |
 | `assets/help.js` | `Help`: every game's tile data and help text in one list (`GAMES`); home tiles, help page and the "?" pop-up. Also adds the parent's turn button `#across` left of "?" on a page with `#yes` (Juist/Fout to the top edge, turned 180°, for a parent across the table; `localStorage['klimslim-overkant']`, the CSS is `.across` in `base.css`) |
 | `assets/saves.js` | `Saves`: IndexedDB `klimslim` (stores `games`, `plays`), name dialog, date helpers |
+| `assets/round.js` | `Round.end({app, reward, cheer, play, logged, wait, after})`: the one end of a round for every game: logs the score (`Saves.addPlay`), adds `won` to `#app` and starts the reward's party. Anything every finished round should do goes here |
 | `assets/share.js` | `Share`: packs an exercise, locks it (AES-GCM) and uploads it (Delen), opens `#d=` links and old `#h=` links, the share sheet |
 | `worker/index.js` | The only server code: `/api/share` stores and returns encrypted exercises in Workers KV (30 days). Everything else is the static files |
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare settings (static files from this folder, the Worker for `/api/*`, the KV store `klimslim-delen` in the EU, an upload limit; branch previews use their own store `klimslim-delen-preview`); files that are not part of the site |
@@ -98,7 +99,7 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Loads `assets/fonts.css` and `assets/base.css`, then its own CSS.
 - Its head has the same app lines as `index.html`: `manifest.json`, `apple-touch-icon`, the two `theme-color` metas and the one-line `sw.js` registration.
   A new page or asset also goes in `FILES` in `sw.js`, or it will not open offline.
-- Scripts in this order: `reward.js`, `rabbit.js`, `fight.js`, `snowball.js` (every scene), `share.js`, `saves.js`, `help.js`, then the game's own script.
+- Scripts in this order: `reward.js`, `rabbit.js`, `fight.js`, `snowball.js` (every scene), `share.js`, `saves.js`, `round.js`, `help.js`, then the game's own script.
   No other scripts. Game code lives in a block `{ ... }` or an IIFE; the only globals are modules on `window` (`Reward`, `Saves`, `Share`, ...).
 - Skeleton: `main#app` with a `.bar` (back link `href="./"` with `aria-label="Terug"`, `h1` with the game name, a help button `.icon.q` with `data-help="<id in Help.GAMES>"`, a settings button `#gear` or a 46px spacer; `help.js` adds the turn button `#across` before the "?" by itself when the page has `#yes`: hide it with CSS in modes where the game checks itself, e.g. `.typing #across`),
   the exercise, `#hill` for the reward, `.btns` with `#yes` and `#no`, and `#again` ("Nog eens!") shown when `#app` has class `won`.
@@ -112,7 +113,8 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - `const reward = Reward($('hill'), {steps})`. Juist calls `await reward.up()`; it resolves `true` at the finish. Fout calls `await reward.down()`.
 - Never start a move while `reward.busy`: queue moves one after another (see `move()` in `flash.js`). The next exercise may already
   appear while the scene still moves, so the pace stays quick; disable Juist/Fout only until the next answer can be judged.
-- At the finish: add class `won` to `#app`, call `reward.win('Hoera!')` (or another short cheer), and log the score (rule 4).
+- At the finish: call `Round.end({app, reward, play})` (`assets/round.js`, with `cheer` for another short word than 'Hoera!'): it logs the score (rule 4),
+  adds class `won` to `#app` and calls `reward.win`. Never do these three yourself: things that belong to every finished round are added in `round.js`.
 - "Nog eens!" starts a new round with the same settings. A wrong answer puts the item back in the queue (a few items later); it never ends the round.
 - A round with a step count (not a fixed set) must stay finishable for a child who gets half wrong: a Fout right after a Fout costs no step
   (see `fall()` in `flash.js`). Fixed-set rounds end when every item is done, so they step back on every Fout.
@@ -130,12 +132,12 @@ Every game, new or changed, follows these rules. A game that cannot meet one say
 - Labels only (Design: "a label is enough"); what a setting does is explained in the game's "?" help.
 
 ### 4. Scores
-- Only a finished round is logged: `Saves.addPlay({game, name, kind, ms, right, wrong, skip, info})`.
-  `game` is the slug (or a saved exercise id), `kind` the variant, `ms` from the first answer to the finish,
-  `info` one short line a parent recognises ("b d p q", "+ − tot 20"). Wrap it in `.catch(()=>{})`: scores must never break play.
+- Only a finished round is logged, through `Round.end({play: {game, name, kind, ms, right, wrong, skip, info}})` (it calls `Saves.addPlay`
+  and swallows errors: scores must never break play). `game` is the slug (or a saved exercise id), `kind` the variant, `ms` from the first answer to the finish,
+  `info` one short line a parent recognises ("b d p q", "+ − tot 20").
 - Add the new `kind` to the `KIND` names in `bewaard.html`.
 
-- A challenge (`uitdaging.html`) logs once, at its end, as `{game: 'uitdaging', kind: 'uitdaging'}` (right and wrong of all its rounds); its rounds log nothing of their own.
+- A challenge (`uitdaging.html`) logs once, at its end (`Round.end({play})`, without `app` or `reward`: it has its own score card), as `{game: 'uitdaging', kind: 'uitdaging'}` (right and wrong of all its rounds); its rounds log nothing of their own.
 
 ### 5. Sharing (Delen)
 - Every game has **Delen** (except the Uitdaging, a set of rounds on this device; see `backlog/uitdaging-delen.md`): the photo games while marking and while playing, the flash-card games in the settings sheet (the settings as they are in the sheet, `meta = {a:'letters', c}` for all three, so old links keep working). `Share.pack(meta, pics)` → `Share.upload(bytes, path)`: a fresh 128-bit key,

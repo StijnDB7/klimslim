@@ -70,6 +70,7 @@
 <script src="assets/snowball.js"></script>
 <script src="assets/share.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
 <script src="assets/dingen.js"></script>
 <script>
@@ -123,9 +124,10 @@ function join(a,b){
   const end=!left&&!sheets.length;chain=chain.then(()=>reward.up()).catch(()=>{});
   if(end){const c=chain;c.then(()=>{if(c===chain)win()})}else if(!left)timer=setTimeout(deal,1300);
 }
+/* the finish: logged and the party (assets/round.js) */
 function win(){
-  Saves.addPlay({game:'telverbind',name:null,kind:'countlink',ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:'tot '+cfg.tot}).catch(()=>{});
-  app.classList.add('won');hint.textContent='Je bent er!';reward.win('Hoera!');
+  Round.end({app,reward,play:{game:'telverbind',name:null,kind:'countlink',ms:Date.now()-score.t0,right:score.right,wrong:score.wrong,skip:0,info:'tot '+cfg.tot}});
+  hint.textContent='Je bent er!';
 }
 
 /* one finger: press on a tile and drag to the other side, or tap two tiles */
