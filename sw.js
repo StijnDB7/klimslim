@@ -7,11 +7,11 @@
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
 const CACHE='klimslim-sw-1';
-const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','uitdaging.html','bewaard.html','hulp.html','over.html','manifest.json',
+const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','uitdaging.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/wortels.js','assets/spelers.js','assets/round.js','assets/help.js',
   'assets/flash.js','assets/uitdaging.js','assets/jacht.js','assets/detect.js','assets/woorden-nl.js','assets/weetjes.js','assets/dingen.js','assets/kaart.js',
-  'voorbeelden/wereldkaart.svg',
+  'voorbeelden/wereldkaart.svg','voorbeelden/landen-west.svg','voorbeelden/landen-europa.svg','voorbeelden/landen-wereld.svg',
   'assets/fonts/andika-400.woff2','assets/fonts/andika-700.woff2','assets/fonts/fredoka.woff2',
   'assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png'];
 

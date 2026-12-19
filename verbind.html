@@ -1336,9 +1336,9 @@ function mNext(){
   const {q,name}=mCur.p,i=q.indexOf(name),el=$('mapQ'),b=document.createElement('b');el.textContent='';
   if(i<0)el.textContent=q;else{b.textContent=name;el.append(q.slice(0,i),b,q.slice(i+name.length))} // the name in bold: "Waar ligt **Japan**?"
 }
-function mTap(p){
+function mTap(p,how,under){
   if(mBusy||!mCur||locked())return;
-  if(p===mCur.p)return mRight();
+  if(p===mCur.p||under===mCur.p)return mRight(); // under: the finger was on the edge of another dot, over the right place
   kmap.wrong(p);$('mapTip').textContent='Nog niet. Probeer nog eens!';
   if(!mCur.miss){mCur.miss=true;score.wrong++;move(()=>hill.down())} // once per question
 }

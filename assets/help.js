@@ -214,6 +214,20 @@ window.Help = (() => {
       ],
       tip: 'Huiswerk Konijn kijkt zelf na. Een ronde is 5 vragen (kies onder de piramide 5, 8, 10 of 15); **Nog eens!** vraagt andere plekken. Elk werelddeel heeft zijn eigen kleur; de landen hebben een iets andere tint. Een werelddeel en een land erin vraagt Huiswerk Konijn nooit samen. België is heel klein: volg het lijntje. Heb je thuis een wereldbol? Zoek er dezelfde plekken op.'
     },
+    /* Landen (landen.html): the same pointing as the Wereldkaart, in levels; its maps are drawn by voorbeelden/bron/landen.py */
+    landen: {
+      group: 'demir', tag: 'Waar ligt Spanje?', beta: true,
+      href: 'landen.html', color: 'var(--yes)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+      name: 'Landen',
+      intro: 'Landen zoeken op de kaart: eerst de landen waar we vaak op vakantie gaan, dan heel Europa en de wereld.',
+      steps: [
+        'Kies een **niveau** (1 tot 5) en tik **Start**.',
+        'Bovenaan staat welk land je kind zoekt, bv. **Waar ligt Spanje?** Lees het samen. Op de kaart staan een paar rondjes; een rondje aan een lijntje hoort bij het land waar het lijntje naartoe wijst.',
+        'Je kind tikt op het juiste rondje, of op het land zelf. Huiswerk Konijn kijkt zelf na. Juist: het land licht op en de naam verschijnt. Fout: het rondje schudt even, probeer nog eens.',
+        'Weet je kind het echt niet? Tik **Toon**: Huiswerk Konijn wijst het land aan, en het komt straks nog eens terug.'
+      ],
+      tip: 'Elk niveau brengt nieuwe landen en neemt de landen van de vorige mee: ongeveer 3 op de 5 vragen gaan over de nieuwe landen, de rest is herhaling. **1**: België, Nederland, Frankrijk, Duitsland, Spanje en Italië (een kaart van West-Europa). **2**: het Verenigd Koninkrijk, Portugal, Oostenrijk, Griekenland, Zwitserland, Turkije en Luxemburg (vanaf hier de kaart van Europa). **3**: Ierland, Denemarken, Noorwegen, Zweden, Finland, IJsland, Polen, Tsjechië en Kroatië. **4**: de andere landen van Europa, zonder de dwergstaten. **5**: de wereld: de landen van de Wereldkaart (België, China, Japan, Canada, India, Brazilië, de Verenigde Staten en Rusland) en Marokko, Egypte, Zuid-Afrika, Mexico, Argentinië en Australië (de herhaling speelt op de kaart van Europa). Het niveau verandert nooit vanzelf: kies zelf een hoger niveau bij het tandwiel. Een ronde is 5 landen (of 8, 10, 15: Stappen tot de finish). Op niveau 1 staan er hoogstens 6 rondjes, daarna 8; landen die heel dicht bij elkaar liggen, komen soms niet samen op de kaart.'
+    },
     planeten: {
       group: 'demir', tag: 'Welke planeet is dit?',
       href: 'verbind.html?voorbeeld=planeten', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M3 15c0-3 4-4.500 9-4.500s9 1.500 9 4.500c0 1.800-3 3-6.500 3.300"/></svg>',
