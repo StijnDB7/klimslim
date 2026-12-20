@@ -1448,7 +1448,8 @@ async function saveGame(){
   try{
     const id=await Saves.put(await record(r.alt?null:saveId,r.name));
     await Saves.relink(unsaved,id,r.name);unsaved=[];
-    saveId=id;saveName=r.name;savedSig=sig();app.classList.add('saved');title();tip(`Bewaard als „${r.name}”.`);
+    saveId=id;saveName=r.name;savedSig=sig();app.classList.add('saved');try{history.replaceState(history.state,'',location.pathname+'?bewaard='+encodeURIComponent(id))}catch(e){} // a reload opens this saved exercise, not the empty start
+    title();tip(`Bewaard als „${r.name}”.`);
   }catch(e){tip('Bewaren lukte niet. Is het toestel vol?')}
 }
 /* "Ken ik al" is kept in a saved exercise right away */
