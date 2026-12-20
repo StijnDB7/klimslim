@@ -2,7 +2,7 @@
      id      a short name, a-z only; never give an old id to another thing (a bought one on the list 'Nog te krijgen' keeps it)
      name    what the shelf says, short
      rondes  the price in rounds: the winkel asks rondes × Wortels.RONDE wortels (10 per round, assets/wortels.js)
-     pic     its drawing (PICS in winkel.html); a thing without one gets a present
+     pic     (no longer shown: the shop has no drawings, name and price only; the field stays so stored shelves keep working)
      balls   only for snowballs: how many go into the bag for the fox hunt (they never go on 'Nog te krijgen')
    The same shelf for the whole family. To add a thing or change a price, change one line here. */
 (function () {

@@ -38,17 +38,15 @@
 .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:14px;padding:12px 12px 4px;background:var(--dirt);border:4px solid var(--wood);border-radius:20px}
 .ware{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 2px 16px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 .ware::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:9px;background:var(--wood);border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.ware:active:not([aria-disabled=true]) .nm{transform:translateY(2px)}
+.ware.got .nm{animation:wGot .5s cubic-bezier(.2,1.6,.4,1)}
 .ware:nth-child(odd)::after{left:-8px}.ware:nth-child(even)::after{right:-8px}
-.pic{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#fff6df;box-shadow:0 3px 0 rgba(0,0,0,.12);flex:none}
-.pic svg{width:58px;height:58px}
 .ware .nm{font:600 16px/1.15 var(--ui);text-align:center;min-height:2.3em;display:flex;align-items:center;color:light-dark(#2a1d00,#fff6df)}
 .price{display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:999px;background:var(--card);font:700 18px/1 var(--ui);box-shadow:0 2px 0 rgba(0,0,0,.1);white-space:nowrap}
 .price .wc{width:9px;height:17px}
-.ware:active:not([aria-disabled=true]) .pic{transform:translateY(2px) scale(.96)}
 .ware[aria-disabled=true]{cursor:default}
-.ware[aria-disabled=true] .pic,.ware[aria-disabled=true] .nm{opacity:.45}
+.ware[aria-disabled=true] .nm{opacity:.45}
 .ware[aria-disabled=true] .price{background:transparent;box-shadow:none;color:light-dark(#5b4523,#fff6df);font-weight:600;font-size:16px}
-.ware.got .pic{animation:wGot .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes wGot{40%{transform:scale(1.18) rotate(-6deg)}}
 /* the family changes the shelf: Aanpassen, then a thing opens its form; Iets toevoegen */
 .shelfBar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -56,7 +54,7 @@
 .shelfBar[hidden],#resetBtn[hidden]{display:none}
 #resetBtn{margin:0 auto}
 .shelf .empty{grid-column:1/-1;margin:0 0 12px;text-align:center;font:600 17px/1.3 var(--ui);color:light-dark(#2a1d00,#fff6df)}
-.shelf.editing .ware .pic{outline:3px dashed var(--wood);outline-offset:2px}
+.shelf.editing .ware .nm{outline:3px dashed var(--wood);outline-offset:2px}
 .shelf.editing .ware::before{content:"✎";position:absolute;top:0;right:6px;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font:700 17px var(--ui);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 #form .spForm input+label,#form .spForm .l2{margin-top:12px}
 /* Nog te krijgen */
@@ -64,7 +62,6 @@
 .todo h2{margin:0 0 8px;font:600 20px var(--ui)}
 .todo ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .todo li{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border-radius:16px;background:var(--soft)}
-.todo .pic{width:46px;height:46px;box-shadow:none}.todo .pic svg{width:36px;height:36px}
 .todo .t{flex:1;display:flex;flex-direction:column}
 .todo .t b{font:600 17px/1.2 var(--ui)}
 .todo .t span{color:var(--muted);font-size:14px}
@@ -73,7 +70,6 @@
 .todo li.new{animation:wGot .5s cubic-bezier(.2,1.6,.4,1)}
 /* the question before buying or undoing */
 .ask{text-align:center}
-.ask .pic{margin:0 auto 10px;width:96px;height:96px}.ask .pic svg{width:72px;height:72px}
 .ask h2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px}
 .ask h2 .wc{width:12px;height:23px}
 .ask h2:focus{outline:none}
@@ -135,7 +131,6 @@
 </div></div>
 
 <div class="sheet" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel ask">
-  <div class="pic" id="askPic" aria-hidden="true"></div>
   <h2 id="askT" tabindex="-1"></h2><p id="askSub"></p>
   <div class="spBtns"><button type="button" class="spBtn ok" id="askYes"></button><button type="button" class="spBtn" id="askNo">Niet</button></div>
 </div></div>
@@ -162,30 +157,15 @@ const $=id=>document.getElementById(id),esc=Uitdaging.esc,C=Spelers.CARROT;
 const wortels=n=>`${n} ${n===1?'wortel':'wortels'}`,balls=n=>`${n} ${n===1?'sneeuwbal':'sneeuwballen'}`;
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* the drawings of the shelf (pic in assets/winkel-data.js); a thing without one gets the present */
-const L='stroke="#1d2b3a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
-const PICS={
-  hart:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M32 55C13 42 7 32 7 22.5a12.5 12.5 0 0 1 25-4 12.5 12.5 0 0 1 25 4C57 32 51 42 32 55z" fill="#ff5d73"/><path d="M15 21a7 7 0 0 1 7-6" fill="none" stroke="#fff" stroke-width="3"/><path d="M41 31c3 0 5 2 5 5" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/></svg>`,
-  sneeuw:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M13 32c-3 10-1 19 6 24h26c7-5 9-14 6-24z" fill="#c98a4b"/><path d="M12 32h40" stroke-width="3"/><path d="M22 44c2 2 6 2 8 0M36 48c2 2 5 2 7 0" fill="none" stroke="#8a5a35" stroke-width="2"/><g fill="#fff"><circle cx="22" cy="25" r="8"/><circle cx="42" cy="25" r="8"/><circle cx="32" cy="15" r="8"/></g><g fill="#d6eefc" stroke="none"><circle cx="19.5" cy="22.5" r="2.4"/><circle cx="39.5" cy="22.5" r="2.4"/><circle cx="29.5" cy="12.5" r="2.4"/></g></svg>`,
-  boek:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M5 19v33c10-1 19 0 27 4 8-4 17-5 27-4V19z" fill="#2d7ff9"/><path d="M32 51c-6-4-14-5-23-4V13c9-1 17 0 23 4 6-4 14-5 23-4v34c-9-1-17 0-23 4z" fill="#fff"/><path d="M32 17v34"/><path d="M14 22c5-.5 9 0 13 2M14 29c5-.5 9 0 13 2M14 36c5-.5 9 0 13 2M37 24c4-2 8-2.5 13-2M37 31c4-2 8-2.5 13-2" fill="none" stroke="#9fb6d4" stroke-width="2"/></svg>`,
-  dans:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M25 46V15l27-6v31" fill="none" stroke-width="3"/><path d="M25 15l27-6v8l-27 6z" fill="#8b5cf6"/><ellipse cx="18.5" cy="46.5" rx="7.5" ry="6" fill="#8b5cf6" transform="rotate(-18 18.5 46.5)"/><ellipse cx="45.5" cy="40.5" rx="7.5" ry="6" fill="#8b5cf6" transform="rotate(-18 45.5 40.5)"/><path d="M6 20q3-4 6 0t6 0M44 52q3 4 6 0t6 0" fill="none" stroke="#ff8a1f"/><path d="M8 32l2-4 2 4M56 24l2-4 2 4" fill="none" stroke="#e5489a"/></svg>`,
-  koekje:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M32 9a23 23 0 1 0 23 23 7 7 0 0 1-8-7 7 7 0 0 1-7-8 7 7 0 0 1-8-8z" fill="#d9a066"/><g fill="#5a3520" stroke="none"><circle cx="22" cy="24" r="3"/><circle cx="33" cy="32" r="3.2"/><circle cx="21" cy="40" r="2.8"/><circle cx="35" cy="45" r="3"/><circle cx="45" cy="36" r="2.6"/><circle cx="30" cy="19" r="2.2"/></g></svg>`,
-  spel:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><rect x="6" y="24" width="28" height="28" rx="6" fill="#fff" transform="rotate(-8 20 38)"/><g fill="#1d2b3a" stroke="none"><circle cx="13.5" cy="32" r="2.6"/><circle cx="20" cy="38" r="2.6"/><circle cx="26.5" cy="44" r="2.6"/></g><circle cx="47" cy="19" r="7" fill="#22b35a"/><path d="M38 54c0-10 3.5-17 9-21 5.5 4 9 11 9 21z" fill="#22b35a"/><path d="M36 54h22"/></svg>`,
-  maan:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M36 9a24 24 0 1 0 19 35A19 19 0 0 1 36 9z" fill="#ffd23f"/><circle cx="24" cy="30" r="2.2" fill="#e0b020" stroke="none"/><circle cx="30" cy="44" r="3" fill="#e0b020" stroke="none"/><path d="M44 10h9l-9 10h9M52 26h6l-6 6h6" fill="none" stroke="#2d7ff9"/></svg>`,
-  film:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><rect x="8" y="26" width="48" height="28" rx="4" fill="#3b4656"/><path d="M8 18.5L53.5 10l1.6 8.6L9.6 27z" fill="#fff"/><path d="M18 17l5 8.6M30 14.8l5 8.6M42 12.6l5 8.6" stroke-width="4.5"/><path d="M8 33h48" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M28 38v10l9-5z" fill="#ffd23f"/></svg>`,
-  friet:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><g fill="#ffd23f"><path d="M18 31l-3-19 5-1 3 20z"/><path d="M26 31l-1-22 5 0 1 22z"/><path d="M34 31l2-20 5 .6-2 19.4z"/><path d="M41 31l4-17 5 1.2-4 15.8z"/><path d="M22 31l1-15 4.6.3-1 14.7z"/><path d="M30 31V13h4.6v18z"/></g><path d="M14 29h36l-6 27H20z" fill="#f0533f"/><path d="M22 36c3 4 7 6 10 6s7-2 10-6" fill="none" stroke="#fff" stroke-width="3"/></svg>`,
-  ijs:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><path d="M19 33h26L32 60z" fill="#e0a45a"/><path d="M24 38l12 12M30 36l9 9M34 35l5 5M22 41l-0 0M40 38l-12 13" fill="none" stroke="#b07a3a" stroke-width="2"/><circle cx="24" cy="28" r="9" fill="#ff8fb3"/><circle cx="40" cy="28" r="9" fill="#fff4d6"/><circle cx="32" cy="18" r="9.5" fill="#8a5a35"/><circle cx="34" cy="6.5" r="3.5" fill="#f0533f"/><path d="M34 3c1-2 3-2.5 4-2.5" fill="none"/></svg>`,
-  cadeau:`<svg viewBox="0 0 64 64" aria-hidden="true" ${L}><rect x="10" y="26" width="44" height="30" rx="3" fill="#2d7ff9"/><rect x="7" y="18" width="50" height="10" rx="3" fill="#5ea2ff"/><path d="M32 18v38" stroke="#ffd23f" stroke-width="6"/><path d="M32 18c-4-8-14-10-14-4s10 4 14 4c4 0 14 2 14-4s-10-4-14 4z" fill="#ffd23f"/></svg>`
-};
-const pic=it=>PICS[it&&it.pic]||PICS.cadeau;
+/* no drawings on the shop's things: name and price only (the stored 'pic' of a thing is kept but not shown) */
 
 /* the shelf: built again only when what is on it changed (so a button keeps its focus); draw() sets what it costs and what is still needed.
-   A thing the family added has no drawing: it gets the present. Aanpassen: a tap opens the thing's form instead of buying */
+   Aanpassen: a tap opens the thing's form instead of buying */
 let editing=false,shelfKey='';
 function buildShelf(){
   const items=Winkel.shelf().filter(it=>Winkel.price(it)>0),key=JSON.stringify(items.map(it=>[it.id,it.name,it.pic||'']));
   if(key===shelfKey)return;shelfKey=key;
-  $('shelf').innerHTML=items.length?items.map(it=>`<button type="button" class="ware" data-id="${esc(it.id)}"><span class="pic">${pic(it)}</span><span class="nm">${esc(it.name)}</span><span class="price"></span></button>`).join('')
+  $('shelf').innerHTML=items.length?items.map(it=>`<button type="button" class="ware" data-id="${esc(it.id)}"><span class="nm">${esc(it.name)}</span><span class="price"></span></button>`).join('')
     :'<p class="empty">Het rek is leeg. Tik op Aanpassen om iets toe te voegen.</p>';
 }
 $('bagPic').innerHTML=Uitdaging.BASKET;
@@ -209,7 +189,7 @@ function draw(){
   const open=Winkel.state().open;
   $('todo').hidden=!open.length;
   $('todoList').innerHTML=open.map(b=>{const it=Winkel.find(b.item),d=new Date(b.at).toLocaleDateString('nl-BE',{day:'numeric',month:'short'});
-    return `<li data-id="${b.id}"><span class="pic" aria-hidden="true">${pic(it)}</span><span class="t"><b>${esc(b.name)}</b><span>${b.who?'voor '+esc(b.who)+' · ':''}${esc(d)}</span></span>
+    return `<li data-id="${b.id}"><span class="t"><b>${esc(b.name)}</b><span>${b.who?'voor '+esc(b.who)+' · ':''}${esc(d)}</span></span>
       <button type="button" class="gekregen" data-got="${b.id}" aria-label="${esc(b.name)}${b.who?' voor '+esc(b.who):''}: gekregen">Gekregen</button>
       <button type="button" class="icon" data-undo="${b.id}" aria-label="${esc(b.name)}${b.who?' voor '+esc(b.who):''} terugzetten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button></li>`}).join('');
 }
@@ -221,7 +201,7 @@ function say(t){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{$
 let asking=null,askAt=0,back=null;
 function ask(o){
   asking=o;askAt=performance.now();back=document.activeElement;
-  $('askPic').innerHTML=pic(o.item);$('askT').innerHTML=o.title;$('askSub').textContent=o.sub||'';$('askSub').hidden=!o.sub;
+  $('askT').innerHTML=o.title;$('askSub').textContent=o.sub||'';$('askSub').hidden=!o.sub;
   $('askYes').textContent=o.yes;$('askYes').className='spBtn '+(o.undo?'no':'ok');
   $('ask').classList.add('on');$('askT').focus();
 }
