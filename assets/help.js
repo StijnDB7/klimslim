@@ -253,7 +253,7 @@ window.Help = (() => {
       steps: [
         'Het werkblad is al klaar: het spel begint meteen.',
         'Huiswerk Konijn zoomt in op een verstopte naam. Je kind zegt welke planeet het is. Tik erop om te kijken.',
-        'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide en lees je een weetje voor.'
+        'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
       ],
       tip: 'Welke planeet is het warmst? Welke heeft ringen? Op welke planeet wonen wij? Wil je liever zelf aanwijzen? Kies onder de foto **Aanwijzen**: je kind zoekt de planeet bij de naam.'
     },
@@ -346,7 +346,7 @@ window.Help = (() => {
   document.addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (b) { e.preventDefault(); open(b.dataset.help) } });
   /* The top bar of every page but home, built here so it is the same everywhere (one place to add something next to the "?").
      A page writes only its own part: <div class="bar" data-q="letters" data-end="gear"><h1>Letters</h1></div>.
-     What is inside stays (the title, and in verbind.html the lamp of the facts); around it come the back link (Terug, to home),
+     What is inside stays (the title); around it come the back link (Terug, to home),
      the parent's turn button (#across, on a page with Juist and Fout), the player and their wortels (.wb, from assets/spelers.js), the "?" (#helpBtn, data-q: an id in GAMES; no "?" without it; not data-help, which makes the whole element open the help)
      and at the end the settings button #gear (data-end="gear"), nothing (data-end="none") or, by default, a space as wide as
      a button, so the title stays in the middle.

@@ -16,7 +16,7 @@
    More maps on one page (Landen) each get their own host; the map files keep their ids apart (k-clip-<map>).
 
      const map = await Kaart.create(host, {src: 'voorbeelden/wereldkaart.svg', onTap(place, how) {...}})
-     map.places              the places in file order; place.i is the index (the key for weetjes)
+     map.places              the places in file order; place.i is the index
      map.ask(place, max, among)  shows the dots of a question: the place and up to max - 1 others (from among, default all), in random choice; returns them
      map.right(place)        it lights up, its dot becomes a green ring (the lit place shows through) and its name appears next to it
      map.wrong(place)        its dot shakes and is red for a moment, its region too

@@ -165,22 +165,8 @@
 .ready #hEd{display:none}
 .gen #edit{display:none} /* Vlaggen: a new sheet every round, nothing to look at or change */
 .ready .hView{background:var(--card);border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:18px}
-/* Weetjes: a small fact card after a right answer on a ready-made sheet (assets/weetjes.js). It never blocks play: taps go through everything but the card itself */
-#weet{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:20;width:min(92vw,440px);box-sizing:border-box;display:flex;gap:10px;align-items:center;
-  background:var(--card);color:var(--ink);border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:18px;padding:10px 14px;
-  font:500 17px/1.3 var(--ui);cursor:pointer;opacity:0;transform:translate(-50%,-14px);pointer-events:none;transition:opacity .25s,transform .25s}
-#weet.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#weet>span{flex:1}
-#weetOff{flex:none;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:600 14px var(--ui);padding:0 12px;min-height:44px;cursor:pointer}
-#weetBtn[hidden]{display:none}
-#weetBtn .weetX{display:none}
-#weetBtn[aria-pressed="false"]{opacity:.6}
-#weetBtn[aria-pressed="false"] .weetX{display:inline}
-.across #weet{top:calc(env(safe-area-inset-top,0px) + 136px)} /* below Juist and Fout when they are turned to the top (#across, base.css) */
 /* the parent's turn button only where the parent judges: not while marking, not in Verbinden with lines or Aanwijzen */
 .setup #across,.lines #across,.point #across{display:none}
-#weet b{display:block;font:600 14px var(--ui);color:var(--muted)}
-#weet i{flex:none;font-style:normal;font-size:26px;line-height:1}
 /* Verbinden with lines and Aanwijzen: a round is N right answers (Stappen tot de finish), when the sheet has more */
 #nRow{display:none;align-items:center;justify-content:center;gap:8px;font:500 15px var(--ui);color:var(--muted)}
 .play.lines #nRow.any,.play.point #nRow.any{display:flex}
@@ -195,14 +181,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 #mapQ b{font-weight:700;font-size:28px;color:var(--ink)}
 #kaart{border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:17px;background:var(--card)}
 #mapTip{font:600 16px var(--ui);color:var(--muted);text-align:center;min-height:1.3em}
-#weet.low{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translate(-50%,14px)}#weet.low.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <main id="app" class="setup">
   <div class="bar" data-q="verbinden" data-end="none">
     <h1><span id="ttl">Verbinden</span></h1>
-    <button class="icon" id="weetBtn" aria-pressed="true" aria-label="Weetjes aan of uit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path class="weetX" d="M4 4l16 16"/></svg></button>
   </div>
 
   <label class="card" id="empty" for="file">
@@ -279,7 +263,6 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   </section>
 </main>
 
-<div id="weet" role="status" aria-live="polite"><i aria-hidden="true">💡</i><span><b>Wist je dat?</b><span id="weetT"></span></span><button id="weetOff" type="button">Zet uit</button></div>
 
 <div id="crop" role="dialog" aria-modal="true" aria-labelledby="cropT">
   <h2 id="cropT">Bijsnijden<small id="cropN"></small></h2>
@@ -301,7 +284,6 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
-<script src="assets/weetjes.js"></script>
 <script src="assets/kaart.js"></script>
 <script>
 {
@@ -317,7 +299,7 @@ if(DEMIR)app.classList.add('demir');if(GEN)app.classList.add('gen'); // a Demir 
 let shapes=[],tool=1,cur=null,dpr=1,photos=[],pi=0;
 let MAP=null; // the Wereldkaart: the name of its map file (EXAMPLES[..].map), played with assets/kaart.js instead of a photo
 let ready=false; // a ready-made sheet (loadExample): straight into play, drawn without the editor's marks. Own photos and shared links: false
-function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen';if(typeof weetShowBtn==='function')weetShowBtn()}
+function setReady(on){ready=on;app.classList.toggle('ready',on);$('edit').textContent=on?'Bekijk het blad':'Cirkels aanpassen'}
 
 /* photos */
 const here=()=>shapes.filter(x=>x.p===photos[pi]);
@@ -709,7 +691,7 @@ $('nSel').addEventListener('change',()=>{
   if(app.classList.contains('play')&&(lines()||kind==='point'))startGame();
 });
 function startGame(){
-  round++;weetHide();weetSeen.clear();
+  round++;
   score={right:0,wrong:0,skip:0,t0:Date.now()};
   if(MAP)return startMap();
   if(hidey())return startHide();
@@ -770,33 +752,7 @@ function cropCanvas(s,max){
 const TIP='Veeg links en rechts omhoog of omlaag tot twee plaatjes bij elkaar horen.';
 const c1=$('c1'),c2=$('c2');
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* Weetjes: after a right answer on a ready-made sheet, one fact about the thing (WEETJES[sheet][box number] in assets/weetjes.js).
-   Random, preferring one not shown yet this round. It fades after about 6 seconds, on a tap, or at the next answer. */
-let weetTimer=0;const weetSeen=new Set();
-/* the parent can switch facts off (lamp in the bar, or "Zet uit" on the card); remembered on this device */
-const WEET_KEY='klimslim-weetjes';
-let weetOn=(()=>{try{return localStorage.getItem(WEET_KEY)!=='uit'}catch(e){return true}})();
-function setWeet(on){weetOn=on;try{on?localStorage.removeItem(WEET_KEY):localStorage.setItem(WEET_KEY,'uit')}catch(e){}
-  $('weetBtn').setAttribute('aria-pressed',on);$('weetBtn').setAttribute('aria-label',on?'Weetjes staan aan, tik om ze uit te zetten':'Weetjes staan uit, tik om ze aan te zetten');if(!on)weetHide()}
-function weetShowBtn(){const id=new URLSearchParams(location.search).get('voorbeeld');
-  $('weetBtn').hidden=!(ready&&id&&window.WEETJES&&Object.hasOwn(window.WEETJES,id));setWeet(weetOn)}
-function weetHide(){clearTimeout(weetTimer);$('weet').classList.remove('on')}
-function weetje(...items){weetjeAt(...items.map(it=>shapes.indexOf(it)))}
-function weetjeAt(...idx){ // by number: a box of the sheet, or a place of the map (its place in the map file)
-  const id=new URLSearchParams(location.search).get('voorbeeld');
-  if(!weetOn||!ready||!id||!window.WEETJES||!Object.hasOwn(window.WEETJES,id))return;
-  for(const i of idx){
-    const list=i<0?null:window.WEETJES[id][i];
-    if(!Array.isArray(list)||!list.length)continue;
-    const facts=list.filter(f=>typeof f==='string'&&f),fresh=facts.filter(f=>!weetSeen.has(id+i+f));
-    const pool=fresh.length?fresh:facts;if(!pool.length)continue;
-    const f=pool[Math.floor(Math.random()*pool.length)];weetSeen.add(id+i+f);
-    $('weetT').textContent=f;$('weet').classList.add('on');clearTimeout(weetTimer);weetTimer=setTimeout(weetHide,6000);return;
-  }
-}
-$('weet').addEventListener('click',weetHide);
-$('weetOff').addEventListener('click',e=>{e.stopPropagation();setWeet(false)});
-$('weetBtn').addEventListener('click',()=>setWeet(!weetOn));
+try{localStorage.removeItem('klimslim-weetjes')}catch(e){} // the facts are gone: clean up the old setting
 const smooth=()=>still()?'auto':'smooth';
 function itemEl(s,cls,label){
   if(!s.src)s.src=crop(s);
@@ -866,7 +822,7 @@ addEventListener('resize',()=>{if(app.classList.contains('play')&&kind==='connec
 $('yes').addEventListener('click',async()=>{
   if(kind==='hide')return hideAnswer(true);
   if(kind==='point')return;
-  if(kind==='name'){if(!queue.length||$('yes').disabled)return;setBtns(false);weetHide();weetje(queue[0]);queue.shift();score.right++;move(()=>hill.up());if(!queue.length)move(finish);else{$('pTip').textContent='Goed zo! Hoe heet dit?';showNext()}return}
+  if(kind==='name'){if(!queue.length||$('yes').disabled)return;setBtns(false);queue.shift();score.right++;move(()=>hill.up());if(!queue.length)move(finish);else{$('pTip').textContent='Goed zo! Hoe heet dit?';showNext()}return}
   pairRight();
 });
 function pairRight(){
@@ -1101,9 +1057,8 @@ hCv.addEventListener('click',e=>{
 });
 async function hideAnswer(ok){
   // the part that was opened, or else the current part: the child may answer without looking first
-  const s=hPend||(hEdit?null:hCur);if(!s||s.done||hBusy)return;hPend=null;setBtns(false);score[ok?'right':'wrong']++;hBusy=true;weetHide();
+  const s=hPend||(hEdit?null:hCur);if(!s||s.done||hBusy)return;hPend=null;setBtns(false);score[ok?'right':'wrong']++;hBusy=true;
   if(ok){
-    weetje(s);
     if(!s.open){s.open=true;hTween(s,0,350)} // Juist without looking: open it now, so the child sees it
     s.done=true;hDraw();hLeft();
     const photoDone=!hHere().some(x=>!x.done);
@@ -1202,10 +1157,10 @@ function pTap(x,y,k){
   if(!hCur.miss){hCur.miss=true;score.wrong++;move(()=>hill.down())} // once per clue
 }
 async function pRight(t,tapped){
-  hBusy=true;weetHide();const c=hCur;if(!c.miss)score.right++;
+  hBusy=true;const c=hCur;if(!c.miss)score.right++;
   if(tapped&&t.done)t=tapped,tapped=null; // the clue's own box is open already: open the tapped one
   if(tapped){tapped.hl=true;hDraw();setTimeout(()=>{tapped.hl=false;hDraw()},700)}
-  t.done=true;t.open=true;weetje(t,c);hTween(t,0,350);clueImg.classList.add('go');
+  t.done=true;t.open=true;hTween(t,0,350);clueImg.classList.add('go');
   if(t!==c){c.miss=false} // a twin was found: the clue's own box stays and comes again with the same picture
   hLeft();move(()=>hill.up());
   const photoDone=!hHere().some(x=>!x.done),all=!shapes.some(x=>!x.done);
@@ -1294,7 +1249,7 @@ function lTap(x,y,k){
   lShake(a);lShake(t);score.wrong++;$('pTip').textContent='Nog niet. Probeer nog eens!';move(()=>hill.down());
 }
 async function lRight(l){
-  l.found=true;weetHide();weetje(l.a,l.b);if(!l.miss)score.right++;hLeft();move(()=>hill.up());
+  l.found=true;if(!l.miss)score.right++;hLeft();move(()=>hill.up());
   const t0=l.at=performance.now(),ms=still()?0:300;l.t=ms?0:1; // the line grows from the first thing to the second, stays a moment and fades out
   const f=()=>{if(!l.found||l.at!==t0)return;const d=performance.now()-t0;l.t=ms?Math.min(1,d/ms):1;hDraw();if(d<L_HOLD+L_FADE)requestAnimationFrame(f)};requestAnimationFrame(f);
   const photoDone=!links.some(x=>x.on&&!x.found&&x.a.p===hPhotos[hp]);
@@ -1343,9 +1298,9 @@ function mTap(p,how,under){
   if(!mCur.miss){mCur.miss=true;score.wrong++;move(()=>hill.down())} // once per question
 }
 async function mRight(){
-  const c=mCur,r=round;mBusy=true;weetHide();
+  const c=mCur,r=round;mBusy=true;
   if(!c.miss)score.right++;
-  kmap.right(c.p);$('mapTip').textContent='Goed zo!';weetjeAt(c.p.i);
+  kmap.right(c.p);$('mapTip').textContent='Goed zo!';
   mQ.shift();move(()=>hill.up());
   if(!mQ.length){move(finish);return}
   await wait(1100); // time to see the place light up and read its name (also with reduced motion)
@@ -1545,7 +1500,7 @@ const EXAMPLES={
     s:[[1,.061,.150,.221,.117],[1,.285,.150,.221,.117],[1,.061,.282,.221,.117],[1,.285,.282,.221,.117],[1,.061,.414,.221,.117],[1,.285,.414,.221,.117],[1,.061,.545,.221,.117],[1,.285,.545,.221,.117],[1,.061,.677,.221,.117],[1,.285,.677,.221,.117],[1,.061,.809,.221,.117],[1,.285,.809,.221,.117],
     [2,.677,.140,.261,.129],[2,.677,.269,.261,.129],[2,.677,.398,.261,.129],[2,.677,.526,.261,.129],[2,.677,.655,.261,.147],[2,.677,.802,.261,.129]]},
   // the Wereldkaart: no photo but a map to point at (map: voorbeelden/wereldkaart.svg, drawn by voorbeelden/bron/kaart.py; startMap).
-  // Older links with &m=hide or &m=point open it too. Its weetjes are numbered by the places in the map file.
+  // Older links with &m=hide or &m=point open it too.
   wereldkaart:{k:'point',map:'wereldkaart',title:'Wereldkaart'},
   // Aanwijzen (same: boxes of the same time, all interchangeable): the times stay visible on the line, the 10 pictures above and below them (all the same size) are the boxes (voorbeelden/bron/tijdlijn.py)
   tijdlijn:{k:'point',s:[[1,.039,.118,.149,.166],[1,.194,.118,.149,.166],[1,.194,.627,.149,.166],[1,.348,.118,.149,.166],[1,.348,.627,.149,.166],
@@ -1596,7 +1551,7 @@ async function loadExample(id){
   app.classList.add('loading');
   try{
     if(ex.gen){side=null;lmode=true;app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(ex.k);startGame();return} // drawn per round (flagSheet)
-    if(ex.map){MAP=ex.map;$('weet').classList.add('low');app.classList.remove('loading');app.classList.add('has','mapmode');setReady(true);setKind(ex.k);startGame();return} // the map (startMap): any &m= is ignored
+    if(ex.map){MAP=ex.map;app.classList.remove('loading');app.classList.add('has','mapmode');setReady(true);setKind(ex.k);startGame();return} // the map (startMap): any &m= is ignored
     const ph={url:'voorbeelden/'+(ex.img||id)+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;

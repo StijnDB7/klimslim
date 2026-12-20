@@ -9,7 +9,7 @@
 #
 # What a map file for kaart.js holds (so another map, e.g. a later "Landen" game, can be drawn the same way):
 #   - a viewBox; every region of a place has the class k-<id> (a country also has its continent's class: "k-azi k-cn")
-#   - <metadata id="k-places">: a JSON list of places, in a fixed order (the index is the key of the weetjes in assets/weetjes.js):
+#   - <metadata id="k-places">: a JSON list of places, in a fixed order:
 #       {id, name, q (the question), at: [x, y] (the spot the line points to), dot: [x, y] (where the dot sits),
 #        in: [ids of places that contain it], no: [ids it may not be asked with], ring: r (a ring around a tiny place when it lights up)}
 #     Two places are never shown together when one is in the other or they are in each other's "no".
@@ -104,7 +104,7 @@ MARK={'ca','us','ru','cn','jp','in','br','be'}
 border=[e for e,ks in edges.items() if len(ks)>=2 and 'lake' not in ks and set(ks)&MARK and len(set(ks))>1]
 def lines(segs):return ''.join(line(l) for l in chain(segs))
 
-# ---------- the places (index = weetjes key; 0-12 are the boxes of the old sheet, in the same order) ----------
+# ---------- the places (0-12 are the boxes of the old sheet, in the same order) ----------
 # at and dot in degrees (lon, lat); without dot the dot sits on the place itself (at). Checked with the rules above.
 PL=[
  dict(id='np',name='de Noordpool',q='Waar is de Noordpool?',at=(-6,85),dot=(-6,79)),
