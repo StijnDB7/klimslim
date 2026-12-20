@@ -4,7 +4,9 @@
    Every throw costs one snowball, hit or miss; the hunt ends when the basket is empty. The last ball is a giant one: double points.
    Points: popping up 10, running 20, the golden fox (rare, quick) 50, every third hit in a row +10, the rabbit (by mistake) 0 and "Hé!".
    A hit fox gets a face full of snow and a silly look; nobody gets hurt.
-   It starts slow and gets a little faster; the 3-4 view is slower with a bigger fox. Taps count generously (at least 64 px around him).
+   It builds up: by the share of snowballs thrown (not the clock) the fox stays shorter and more foxes show at the same time
+   (LEVELS below, all the numbers in one place); the 3-4 view is milder, with a bigger fox. Taps count generously (at least 64 px around him).
+   One throw hits at most one fox (the nearest to the tap).
    One time for the whole hunt (T), moved by requestAnimationFrame only: it stands still in a background tab and after 20 s without
    a touch (Reward.quiet(), the battery rule), and goes on at the next touch. With reduced motion the fox appears and disappears
    at once, a runner jumps instead of sliding, and the ball lands at once.
@@ -25,11 +27,29 @@ window.Jacht = (() => {
     chimney: { x: 124.2, base: 122.4, vis: 122.4, s: .8, f: -1, up: -13 }
   };
   const LANE = 306, RUN_S = 1.3;
-  /* how fast, per age view: [at the start, at the end] */
-  const PACE = {
-    5: { up: [2300, 1400], gap: [500, 1000], run: [3600, 2500], gold: 1150, rise: 260, m: 1, pad: 12 },
-    3: { up: [3500, 2500], gap: [800, 1400], run: [5200, 4000], gold: 1900, rise: 360, m: 1.25, pad: 20 }
+  /* how it builds up, per age view. LEVELS: one step for each part of the snowballs thrown (the share thrown so far is < `to`):
+       up   = how long a fox stays in sight (ms), run = how long a runner takes to cross (ms),
+       max  = foxes in sight at the same time, gap = the pause before the next one [min, max] (ms).
+     The rest is the same the whole hunt: gold = the golden fox stays this long, rise = popping up and sinking, m = size, pad = extra tap edge. */
+  const LEVELS = {
+    5: [
+      { to: 1 / 3, up: 1800, run: 3200, max: 1, gap: [400, 800] },
+      { to: 2 / 3, up: 1400, run: 2600, max: 2, gap: [300, 700] },
+      { to: 1.01, up: 1000, run: 2000, max: 3, gap: [200, 500] }
+    ],
+    3: [
+      { to: 1 / 3, up: 3000, run: 4800, max: 1, gap: [700, 1300] },
+      { to: 2 / 3, up: 2400, run: 4000, max: 2, gap: [600, 1100] },
+      { to: 1.01, up: 1800, run: 3400, max: 2, gap: [500, 900] }
+    ]
   };
+  const PACE = {
+    5: { gold: 1150, rise: 260, m: 1, pad: 12 },
+    3: { gold: 1900, rise: 360, m: 1.25, pad: 20 }
+  };
+  /* spots that must not be used together (their tap areas or drawings would touch); a runner crosses in front of the low spots */
+  const CLASH = { wallR: ['tree'], tree: ['wallR'], roof: ['chimney'], chimney: ['roof'] };
+  const LOW = ['wallL', 'wallR', 'tree'];
   const BOX = { fox: [-20, 17, 60], rabbit: [-14, 13, 66] }; // the drawing around his feet: left, right, height
 
   const CSS = `
@@ -104,14 +124,17 @@ ${say('hjWord', 17, '#fff')}${say('hjPts', 15, '#ffd23f')}${say('hjMore', 11, '#
     host.classList.add('hj', 'sb-world');
     host.innerHTML = scene();
     const svg = host.querySelector('svg'), q = s => svg.querySelector(s);
-    const actor = q('#hjActor'), body = actor.firstElementChild, fox = q('.hjFox'), park = q('#hjPark'), ballEl = q('#hjBall');
-    const P = PACE[opts.age === 3 ? 3 : 5], total = Math.max(1, opts.total | 0);
+    const tpl = q('#hjActor'), park = q('#hjPark'), ballEl = q('#hjBall');
+    tpl.remove();
+    const P = PACE[opts.age === 3 ? 3 : 5], LV = LEVELS[opts.age === 3 ? 3 : 5], total = Math.max(1, opts.total | 0);
+    const level = () => { const k = st.throws / total; return LV.find(l => k < l.to) || LV[LV.length - 1] };
     const st = Object.assign({ left: total, score: 0, throws: 0, hits: 0, streak: 0 }, opts.state || {});
-    let T = 0, last = 0, raf = 0, sleeping = false, ended = false, act = null, ball = null, nextAt = 900, spawns = 0, lastSpot = '', endAt = 0;
+    let T = 0, last = 0, raf = 0, sleeping = false, ended = false, ball = null, nextAt = 900, spawns = 0, lastSpot = '', endAt = 0;
+    const acts = []; // the foxes in sight; each has its own drawing (el, body, fox)
     if (st.left <= 0) endAt = 1; // came back to a hunt that was already over
 
-    const place = a => actor.setAttribute('transform', `translate(${f1(a.x)} ${f1(a.y)}) scale(${(a.f * a.s).toFixed(3)} ${a.s.toFixed(3)})`);
-    const pose = (...c) => { body.setAttribute('class', 'hjBody ' + c.join(' ')) };
+    const place = a => a.el.setAttribute('transform', `translate(${f1(a.x)} ${f1(a.y)}) scale(${(a.f * a.s).toFixed(3)} ${a.s.toFixed(3)})`);
+    const pose = (a, ...c) => { a.body.setAttribute('class', 'hjBody ' + c.join(' ')) };
     function pop(id, x, y, t) {
       const g = q('#' + id), s = g.firstElementChild;
       g.setAttribute('transform', `translate(${f1(x)} ${f1(y)})`); s.querySelector('text').textContent = t;
@@ -119,50 +142,64 @@ ${say('hjWord', 17, '#fff')}${say('hjPts', 15, '#ffd23f')}${say('hjMore', 11, '#
       clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('go'), 1150);
     }
 
+    /* a spot is free when nobody is there, nothing clashing is, and (while a runner crosses) it is not one of the low spots */
+    const runner = () => acts.some(a => a.kind === 'run');
+    const taken = id => acts.some(a => a.id === id || (CLASH[id] || []).includes(a.id));
+    const freeSpots = () => Object.keys(SPOTS).filter(id => id !== lastSpot && !taken(id) && !(runner() && LOW.includes(id)));
+
     /* a new appearance: mostly the fox popping up, sometimes running; now and then the golden fox, or the rabbit by mistake */
     function spawn() {
-      const k = st.throws / total, r = Math.random();
-      const who = spawns >= 3 && r < .08 ? 'gold' : r < .2 ? 'rabbit' : 'fox';
+      const lv = level(), k = st.throws / total, r = Math.random();
+      let who = spawns >= 3 && r < .08 ? 'gold' : r < .2 ? 'rabbit' : 'fox';
+      const canRun = who === 'fox' && !acts.length; // a runner crosses an empty field
+      const run = canRun && Math.random() < .3, spots = freeSpots();
+      if (!run && !spots.length) return;
       spawns++;
-      actor.setAttribute('class', 'hjActor' + (who === 'rabbit' ? ' rb' : '') + (who === 'gold' ? ' gold' : ''));
-      if (who === 'gold') fox.setAttribute('filter', 'url(#hjGold)'); else fox.removeAttribute('filter');
-      fox.querySelectorAll('.sbSp').forEach(s => s.classList.remove('on'));
-      pose();
-      if (who === 'fox' && Math.random() < .3) { // dashes across the field
+      const el = tpl.cloneNode(true), a = { el, body: el.firstElementChild, fox: el.querySelector('.hjFox'), who };
+      el.setAttribute('class', 'hjActor' + (who === 'rabbit' ? ' rb' : '') + (who === 'gold' ? ' gold' : ''));
+      if (who === 'gold') a.fox.setAttribute('filter', 'url(#hjGold)');
+      pose(a);
+      if (run) { // dashes across the field
         const ltr = Math.random() < .5;
-        act = { kind: 'run', who, t0: T, dur: lerp(P.run[0], P.run[1], k), x0: ltr ? -40 : 400, x1: ltr ? 400 : -40, x: ltr ? -40 : 400, y: LANE, s: RUN_S * P.m, f: ltr ? 1 : -1, vis: LANE, phase: 'run' };
-        actor.classList.add('run'); q('#hjH-run').appendChild(actor);
+        Object.assign(a, { kind: 'run', t0: T, dur: lv.run, x0: ltr ? -40 : 400, x1: ltr ? 400 : -40, x: ltr ? -40 : 400, y: LANE, s: RUN_S * P.m, f: ltr ? 1 : -1, vis: LANE, phase: 'run' });
+        el.classList.add('run'); q('#hjH-run').appendChild(el);
       } else {
-        let ids = Object.keys(SPOTS).filter(id => id !== lastSpot); const id = ids[Math.floor(Math.random() * ids.length)]; lastSpot = id;
+        const id = spots[Math.floor(Math.random() * spots.length)]; lastSpot = id;
         const sp = SPOTS[id], s = sp.s * P.m, h = (who === 'rabbit' ? BOX.rabbit : BOX.fox)[2] * s;
-        act = { kind: 'pop', who, id, t0: T, up: who === 'gold' ? P.gold : lerp(P.up[0], P.up[1], k), x: sp.x, hid: sp.base + h + 4, shown: sp.base - sp.up, y: sp.base + h + 4, s, f: sp.f, vis: sp.vis, phase: 'rise' };
-        q('#hjH-' + id).appendChild(actor);
+        Object.assign(a, { kind: 'pop', id, t0: T, up: who === 'gold' ? P.gold : lv.up, x: sp.x, hid: sp.base + h + 4, shown: sp.base - sp.up, y: sp.base + h + 4, s, f: sp.f, vis: sp.vis, phase: 'rise' });
+        q('#hjH-' + id).appendChild(el);
       }
-      place(act);
+      acts.push(a); place(a);
+      nextAt = T + lerp(lv.gap[0], lv.gap[1], Math.random()) + 250; // the next one comes a little later
     }
-    function gone() { park.appendChild(actor); act = null; nextAt = T + lerp(P.gap[0], P.gap[1], Math.random()) * (st.left > 0 ? 1 : 0) }
+    function gone(a) {
+      a.el.remove(); const i = acts.indexOf(a); if (i >= 0) acts.splice(i, 1);
+      if (!acts.length) { const g = level().gap; nextAt = T + lerp(g[0], g[1], Math.random()) * (st.left > 0 ? 1 : 0) }
+    }
 
     function update() {
-      if (!act) return;
-      const a = act, rise = reduce() ? 0 : P.rise;
+      for (const a of acts.slice()) updateOne(a);
+    }
+    function updateOne(a) {
+      const rise = reduce() ? 0 : P.rise;
       if (a.kind === 'pop' && (a.phase === 'rise' || a.phase === 'up' || a.phase === 'sink')) {
         const t = T - a.t0;
         if (t < rise) { a.phase = 'rise'; a.y = lerp(a.hid, a.shown, ease(t / rise)) }
         else if (t < rise + a.up) { a.phase = 'up'; a.y = a.shown }
         else if (t < 2 * rise + a.up) { a.phase = 'sink'; a.y = lerp(a.shown, a.hid, ease((t - rise - a.up) / rise)) }
-        else return gone();
+        else return gone(a);
         place(a);
       } else if (a.phase === 'run') {
         let k = (T - a.t0) / a.dur;
-        if (k >= 1) return gone();
+        if (k >= 1) return gone(a);
         if (reduce()) k = Math.floor(k * 6) / 5; // jumps instead of sliding
         a.x = lerp(a.x0, a.x1, k); place(a);
       } else if (a.phase === 'hit') {
         const t = T - a.tHit;
         if (t > 850) {
-          if (a.kind === 'run' || rise === 0) return gone();
+          if (a.kind === 'run' || rise === 0) return gone(a);
           const k = Math.min(1, (t - 850) / rise); a.y = lerp(a.yHit, a.hid, ease(k)); place(a);
-          if (k >= 1) return gone();
+          if (k >= 1) return gone(a);
         }
       }
     }
@@ -191,8 +228,10 @@ ${say('hjWord', 17, '#fff')}${say('hjPts', 15, '#ffd23f')}${say('hjMore', 11, '#
       if (ball || st.left <= 0) return;
       const p = toScene(e); if (!p) return;
       st.left--; st.throws++;
-      const giant = st.left === 0, target = act && hittable(act, p, giant) ? act : null;
-      if (target) { target.phase = 'locked'; pose('p-oh'); actor.classList.remove('run') } // he sees it coming and stands still
+      const giant = st.left === 0;
+      let target = null, best = 1e9; // one throw hits at most one fox: the nearest to the tap
+      for (const a of acts) if (hittable(a, p, giant)) { const d = Math.hypot(p.x - a.x, p.y - (a.y - 30 * a.s)); if (d < best) { best = d; target = a } }
+      if (target) { target.phase = 'locked'; pose(target, 'p-oh'); target.el.classList.remove('run') } // he sees it coming and stands still
       ball = { x0: 180, y0: 420, x1: p.x, y1: p.y, t0: T, dur: reduce() ? 0 : 340, giant, target };
       opts.change && opts.change(st, { flying: true });
     }
@@ -206,18 +245,18 @@ ${say('hjWord', 17, '#fff')}${say('hjPts', 15, '#ffd23f')}${say('hjMore', 11, '#
     }
     function land() {
       const b = ball, a = b.target; ball = null;
-      if (a && a === act) {
+      if (a && acts.includes(a)) {
         a.phase = 'hit'; a.tHit = T; a.yHit = a.y;
         const top = a.y - (a.who === 'rabbit' ? 70 : 64) * a.s;
         if (a.who === 'rabbit') { // oops: the rabbit, he is not cross, only surprised
-          st.streak = 0; pose('p-face', 'p-oh');
+          st.streak = 0; pose(a, 'p-face', 'p-oh');
           pop('hjWord', a.x, top - 4, 'Hé!');
         } else {
           const base = a.who === 'gold' ? 50 : a.kind === 'run' ? 20 : 10;
           st.streak++; st.hits++;
           const three = st.streak % 3 === 0, pts = (base + (three ? 10 : 0)) * (b.giant ? 2 : 1);
           st.score += pts;
-          fox.querySelectorAll('.sbSp').forEach(s => s.classList.add('on')); pose('p-hit');
+          a.fox.querySelectorAll('.sbSp').forEach(s => s.classList.add('on')); pose(a, 'p-hit');
           pop('hjWord', a.x, top - 2, b.giant ? 'BOEM!' : ['PATS!', 'FLATS!', 'SPLASH!'][Math.floor(Math.random() * 3)]);
           pop('hjPts', a.x + (a.x > 300 ? -30 : 30), top + 16, '+' + pts);
           if (three || b.giant) pop('hjMore', a.x + (a.x > 300 ? -30 : 30), top + 30, b.giant ? 'reuzebal ×2' : '3 op een rij!');
@@ -235,7 +274,7 @@ ${say('hjWord', 17, '#fff')}${say('hjPts', 15, '#ffd23f')}${say('hjMore', 11, '#
     function tick() {
       if (ball) moveBall();
       update();
-      if (!act && !ended && st.left > 0 && T >= nextAt) spawn();
+      if (!ended && st.left > 0 && acts.length < level().max && T >= nextAt) spawn();
       if (endAt && !ball && T >= endAt) finish();
     }
     function finish() {

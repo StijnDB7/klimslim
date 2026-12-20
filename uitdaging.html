@@ -237,7 +237,7 @@ $('jIntro').addEventListener('pointerdown',e=>e.stopPropagation());
 
 /* 4. the final score: counts up, 1 to 3 stars (always at least one), hits out of throws, the record, the snowballs per round */
 const STAR='<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0,-10 3,-3.2 10,-3 4.6,1.8 6.2,9 0,5 -6.2,9 -4.6,1.8 -10,-3 -3,-3.2Z" fill="#ffd23f" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-const starsFor=st=>{const avg=st.throws?st.score/st.throws:0;return avg>=12?3:avg>=6?2:1};
+const starsFor=st=>{const avg=st.throws?st.score/st.throws:0;return avg>=15?3:avg>=8?2:1};
 function finish(r,st){
   const rec=U.record(r),stars=starsFor(st),isNew=st.score>rec;
   if(isNew)U.setRecord(r,st.score);
