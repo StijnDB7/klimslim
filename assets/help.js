@@ -26,7 +26,8 @@ window.Help = (() => {
         'Van 1 december tot 6 januari is het kerst: dan zijn er twee kersttaferelen. Huiswerk Konijn begint met een **sneeuwballengevecht**: bij Juist gooit het konijn een sneeuwbal naar de vos, bij Fout gooit de vos terug. Tik op het tafereel voor de **kerstrace**: het konijn met een kerstmuts huppelt door de sneeuw naar de kerstbomen. Na de kerstperiode komt je oude keuze vanzelf terug.',
         'Aan de finish is het feest! Elke ronde die je uitspeelt, geeft **wortels**: 10 voor een ronde van 5 stappen zonder fouten, meer voor een langere ronde. De helft is voor het uitspelen, dus ook met fouten verdien je er veel.',
         'Bovenaan staat wie er speelt en hoeveel wortels er al zijn. Tik op de startpagina op de naam om te kiezen wie speelt, of tik **Nieuwe speler**. Met het potloodje verander of wis je een naam.',
-        'Kies daar ook **Samen** (één familiepot: bovenaan staan de wortels van iedereen samen) of **Elk apart** (bovenaan staan de wortels van wie speelt). Wisselen verandert niets aan de wortels zelf.'
+        'Kies daar ook **Samen** (één familiepot: bovenaan staan de wortels van iedereen samen) of **Elk apart** (bovenaan staan de wortels van wie speelt). Wisselen verandert niets aan de wortels zelf.',
+        'Met de wortels koop je iets leuks in de **Winkel**: tik op het bordje Winkel of bovenaan op de wortels.'
       ],
       tip: 'Namen en wortels blijven op dit toestel en gaan nooit mee met een gedeelde link. Wortels van voor er een naam was, gaan naar de eerste speler. Alles blijft op dit toestel. Alleen als je zelf op **Delen** tikt, gaat die oefening versleuteld online (30 dagen), zodat iemand anders ze met de link kan openen.'
     },
@@ -120,6 +121,22 @@ window.Help = (() => {
         'Vos 10 punten, rennende vos 20, de gouden vos 50, 3 keer raak op een rij 10 extra. Het konijn raken telt niet: "Hé!"'
       ],
       tip: 'De laatste uitdaging wordt onthouden: de volgende keer is het één tik op **Start**. Per soort uitdaging (aantal rondes en lengte) is er een record op dit toestel. Per ongeluk weggeklikt? Open Uitdaging opnieuw en tik **Verder spelen**: de klare rondes en hun sneeuwballen blijven. De scores staan bij Bewaard. De **wortels** komen op het einde: elke ronde telt zoals een gewone ronde, plus 2 wortels per ster. De punten van de vossenjacht zijn geen wortels.'
+    },
+    /* the family shop (winkel.html, assets/winkel.js, the shelf in assets/winkel-data.js): not a game, but a sign in both age views */
+    winkel: {
+      group: 'lezen', klein: 'winkel.html', tag: 'Koop iets leuks met je wortels',
+      href: 'winkel.html', color: 'var(--g2)', beta: true,
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5V20h15v-8.5"/><path d="M3.5 4h17l1.5 5a2.6 2.6 0 0 1-5 .8 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0A2.6 2.6 0 0 1 2 9z"/><path d="M10 20v-5h4v5"/></svg>',
+      name: 'Winkel',
+      intro: 'De familiewinkel: koop met je wortels iets leuks thuis, of sneeuwballen voor de vossenjacht.',
+      steps: [
+        'Tik op de startpagina op het bordje **Winkel**, of bovenaan op de wortels.',
+        'Kies iets uit de rekken. Is het nog te duur, dan staat erbij hoeveel wortels er nog nodig zijn.',
+        'Tik **Kopen**. Wat je thuis krijgt, komt bij **Nog te krijgen**, met de naam van wie het kocht. Gegeven? Tik **Gekregen**.',
+        'Per ongeluk gekocht? Tik in die lijst op het pijltje terug: de wortels gaan terug naar wie ze betaalde.',
+        'Sneeuwballen gaan in je zak. Tik **Op vossenjacht!** en gooi ze naar de vos. Elke worp kost een sneeuwbal; wat je over hebt, blijft in je zak, ook als je halverwege stopt.'
+      ],
+      tip: 'Eén winkel voor de hele familie, met dezelfde prijzen voor iedereen. Met **Samen** betaalt iedereen uit de familiepot: eerst de wortels van wie koopt, dan van wie er het meest heeft. Met **Elk apart** betaalt wie koopt met de eigen wortels. Wie koopt, kies je door bovenaan op de naam te tikken. Sneeuwballen zijn van wie ze kocht. De vossenjacht van de winkel geeft geen wortels en telt niet voor het record van de Uitdaging. Alles blijft op dit toestel.'
     },
     verbinden: {
       group: 'foto', tag: 'Wat hoort bij elkaar?',
@@ -352,7 +369,7 @@ window.Help = (() => {
     else if (end !== 'none') el.insertAdjacentHTML('beforeend', '<span class="end"></span>');
     const help = el.querySelector('.q');
     /* who plays and their wortels, right next to the "?" (assets/spelers.js; only on a page that loads it, and here it only shows) */
-    const wb = help && window.Spelers ? Spelers.badge() : null;
+    const wb = help && window.Spelers ? Spelers.badge({ pick: 'pick' in el.dataset }) : null; // data-pick (the winkel): the name opens the list
     if (wb) help.before(wb);
     if (help && document.getElementById('yes') && !document.getElementById('across')) (wb || help).before(across());
   }

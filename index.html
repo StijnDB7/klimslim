@@ -25,9 +25,11 @@ main.home{max-width:none;padding:0;gap:0}
 .top{display:flex;align-items:center;gap:10px;background:var(--skyTop);padding-top:14px;padding-bottom:8px}
 .top h1{flex:1;margin:0;font:700 clamp(32px,9vw,42px)/1.05 var(--ui);letter-spacing:-.01em}
 .top .icon,.top .wb{box-shadow:0 3px 0 rgba(20,60,100,.18)}
-/* the logo (7.5em wide) makes room for the player and wortels next to the "?" (.wb, assets/spelers.js; 104px wide at most, 70px on a phone) */
-.top h1{font-size:clamp(24px,calc((100vw - 202px)/7.5),42px)}
-@media (max-width:399px){.top{gap:8px}.top h1{font-size:clamp(22px,calc((100vw - 166px)/7.5),42px)}}
+/* the logo (7.5em wide) takes the room the player and wortels next to the "?" leave (.wbHome, assets/spelers.js: the name and
+   the wortels side by side, so its width changes with the name and the number): the h1 is a container, the logo 1/7.55 of it */
+.top h1{container-type:inline-size}
+.top h1 .logo{font-size:min(42px,calc(100cqw / 7.55))}
+@media (max-width:399px){.top{gap:8px}}
 /* the scene takes the height that is left (a tall phone gets a bigger hill, no empty sand); the sand only fits its content.
    min-height: never lower than the whole path (start to flag, about 225 of the 400 wide picture), so nothing is cut off */
 .land{flex:1 0 auto;display:flex;flex-direction:column}
@@ -147,7 +149,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 <script src="assets/spelers.js"></script>
 <script src="assets/help.js"></script>
 <script>
-document.querySelector('.top .q').before(Spelers.badge({pick:true})); // who plays and their wortels; only home can switch (assets/spelers.js)
+document.querySelector('.top .q').before(Spelers.badge({pick:true,shop:'winkel.html'})); // who plays (tap the name: choose) and their wortels (tap: the winkel); assets/spelers.js
 Help.tiles(document.getElementById('gLezen'),'lezen');Help.tiles(document.getElementById('gFoto'),'foto');Help.tiles(document.getElementById('gDemir'),'demir');Help.tiles(document.getElementById('gKlein'),'klein');
 /* the age: 3 (3-4) or 5 (5 and older, the default). ?leeftijd=3 opens that view, e.g. from a bookmark */
 {

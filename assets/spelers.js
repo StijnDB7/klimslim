@@ -1,6 +1,7 @@
 /* Wie speelt er? The player's name and the wortels at the top of every page, next to the "?" (the numbers and the storage
-   are assets/wortels.js). Help.bar puts Spelers.badge() in every game's bar; the home page puts Spelers.badge({pick: true}) in
-   its header: only there is it a button, which opens the list to choose who plays, add a name ('Nieuwe speler'), change or
+   are assets/wortels.js). Help.bar puts Spelers.badge() in every game's bar; the home page puts Spelers.badge({pick: true, shop}) in
+   its header (the name opens the list, the wortels the winkel) and the winkel a badge({pick: true}) (data-pick on its bar): only there
+   is the name a button, which opens the list to choose who plays, add a name ('Nieuwe speler'), change or
    delete one, and choose Samen (one family pot) or Elk apart. In a game it only shows, so nobody switches by accident.
    Spelers.gain(n) is called by Round.end (assets/round.js) when a round pays: the badges keep their old number, and the
    returned function shows '+n' with the party and lets the carrot fly to the counter (without movement under reduced motion).
@@ -22,19 +23,30 @@ window.Spelers = (() => {
     el.querySelector('.wbName').textContent = name;
     el.querySelector('.wbNum b').textContent = n;
     el.title = name;
-    if (el.tagName === 'BUTTON') el.setAttribute('aria-label', `${p ? p.name + ' speelt' : 'Wie speelt?'}, ${n} ${wortels(n)}. Kies wie er speelt.`);
+    const who = `${p ? p.name + ' speelt' : 'Wie speelt?'}`;
+    if (el.tagName === 'BUTTON') el.setAttribute('aria-label', `${who}, ${n} ${wortels(n)}. Kies wie er speelt.`);
+    else if (el.classList.contains('wbHome')) {
+      el.querySelector('.wbWho').setAttribute('aria-label', `${who}. Kies wie er speelt.`);
+      el.querySelector('.wbShop').setAttribute('aria-label', `${n} ${wortels(n)}. Naar de winkel.`);
+    }
   }
   function refresh() { const n = held && before != null ? before : W.shown(); badges.forEach(el => draw(el, n)) }
   addEventListener('wortels', () => { refresh(); if (sheet && sheet.classList.contains('on')) list() });
   addEventListener('pageshow', e => { if (e.persisted) refresh() }); // back from a game: the kept page shows old numbers
 
+  /* badge(): only shows (in a game). badge({pick: true}): a button that opens the list. badge({pick: true, shop: 'winkel.html'}) (home):
+     two halves of one pill, the name opens the list, the wortels open the winkel */
   function badge(o) {
-    const pick = !!(o && o.pick);
-    const el = document.createElement(pick ? 'button' : 'span');
-    el.className = 'wb' + (pick ? ' wbPick' : '');
-    el.innerHTML = `<span class="wbName"></span><span class="wbNum">${CARROT}<b></b><span class="vh"> wortels</span></span>`;
-    if (pick) { el.type = 'button'; el.addEventListener('click', () => open(el)) }
-    else el.setAttribute('role', 'status');
+    const pick = !!(o && o.pick), shop = pick && o.shop;
+    const el = document.createElement(shop ? 'div' : pick ? 'button' : 'span');
+    el.className = 'wb' + (pick ? ' wbPick' : '') + (shop ? ' wbHome' : '');
+    const num = `<span class="wbNum">${CARROT}<b></b><span class="vh"> wortels</span></span>`;
+    if (shop) {
+      el.innerHTML = `<button type="button" class="wbWho"><span class="wbName"></span></button><a class="wbShop" href="${esc(shop)}">${num}</a>`;
+      el.querySelector('.wbWho').addEventListener('click', e => open(e.currentTarget));
+    } else el.innerHTML = `<span class="wbName"></span>${num}`;
+    if (pick && !shop) { el.type = 'button'; el.addEventListener('click', () => open(el)) }
+    else if (!pick) el.setAttribute('role', 'status');
     badges.push(el); draw(el, held && before != null ? before : W.shown());
     return el;
   }

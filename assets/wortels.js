@@ -17,7 +17,8 @@
 
    Wortels.ronde({steps, right, wrong}) -> n        Wortels.RONDE, Wortels.STER
    Wortels.state() -> a copy of the stored state     Wortels.shown() -> the number at the top (the pot with Samen, the player's own with Elk apart)
-   Wortels.pot(), Wortels.player(), Wortels.earn(n) -> shown, Wortels.spend(n) -> true/false (the winkel)
+   Wortels.pot(), Wortels.player(), Wortels.earn(n) -> shown
+   Wortels.spend(n) -> false or {from: [{id, w}]}, Wortels.refund(from) -> shown (the winkel, assets/winkel.js)
    Wortels.add(name) -> id or an error word, rename(id, name), remove(id), choose(id), setPot('samen' | 'apart')
    Every change fires the event 'wortels' on window (also when another tab changed it). */
 (function () {
@@ -67,15 +68,30 @@
     if (n) { const p = player(s); if (p) p.w += n; else s.loose += n; save(s) }
     return shown(s);
   }
-  /* for the winkel: with Samen from the family pot (the player now first, then the others), with Elk apart only the player's own */
+  /* for the winkel (assets/winkel.js): with Samen from the family pot: the buyer first, then the others, the one with the most first
+     (so nobody is left far behind), loose last; with Elk apart only the buyer's own.
+     -> false (not enough), or {from: [{id, w}]}: who paid how much (id null: loose), so refund() can give exactly that back */
   function spend(n) {
     n = int(Math.round(+n || 0)); const s = load();
-    if (!n) return true;
+    if (!n) return { from: [] };
     if (shown(s) < n) return false;
-    const p = player(s), from = s.pot === 'apart' && p ? [p] : [p, ...s.list.filter(x => x !== p)].filter(Boolean);
-    for (const x of from) { const t = Math.min(x.w, n); x.w -= t; n -= t }
-    if (n) s.loose -= n;
-    save(s); return true;
+    const p = player(s), others = s.list.filter(x => x !== p).sort((a, b) => b.w - a.w); // sort is stable: a tie keeps the list order
+    const from = [], take = (id, have) => { const t = Math.min(have, n); n -= t; if (t) from.push({ id, w: t }); return t };
+    for (const x of s.pot === 'apart' && p ? [p] : [p, ...others].filter(Boolean)) x.w -= take(x.id, x.w);
+    if (n) s.loose -= take(null, s.loose);
+    if (n) return false; // cannot happen (shown() said there was enough); nothing is saved
+    save(s); return { from };
+  }
+  /* an undone purchase: every part goes back to the player it came from. A player who was deleted meanwhile: with Samen to the
+     player who plays now, with Elk apart (or when nobody is left) to loose, the family pot. Nothing is lost, nobody gets more */
+  function refund(from) {
+    const s = load();
+    for (const f of Array.isArray(from) ? from : []) {
+      const w = f && int(f.w); if (!w) continue;
+      const p = f.id && find(s, f.id) || (s.pot === 'samen' ? player(s) : null);
+      if (p) p.w = int(p.w + w) || p.w; else s.loose = int(s.loose + w) || s.loose;
+    }
+    save(s); return shown(s);
   }
   const same = (s, name, id) => s.list.some(p => p.id !== id && p.name.toLocaleLowerCase('nl-BE') === name.toLocaleLowerCase('nl-BE'));
   /* a new player becomes the one who plays; the first one gets the wortels earned before anybody was added */
@@ -109,7 +125,7 @@
   function setPot(m) { const s = load(); m = m === 'apart' ? 'apart' : 'samen'; if (s.pot !== m) { s.pot = m; save(s) } }
   const state = () => load();
 
-  const api = { RONDE, STER, ronde, state, shown, pot: () => pot(), player: () => player(), earn, spend, add, rename, remove, choose, setPot, KEY };
+  const api = { RONDE, STER, ronde, state, shown, pot: () => pot(), player: () => player(), earn, spend, refund, add, rename, remove, choose, setPot, KEY };
   if (typeof window !== 'undefined') window.Wortels = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();
