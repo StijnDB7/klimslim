@@ -253,6 +253,7 @@ ${L.land || LAND(kit)}
         await sleep(90);
         cls(fox, false, 'fox-bite');
         const run = (async () => { await sleep(260); foxFlip = true; cls(fox, true, 'fox-giggle'); putFox(fx); await sleep(380); cls(fox, false, 'fox-giggle'); cls(fox, true, 'fox-run'); await foxTo(-50, 520); cls(fox, false, 'fox-run'); fox.classList.add('gone'); putFox(-50) })();
+        run.catch(() => { }); // a reset may cancel it
         await hop(xAt(back), 620, 34);
         pos = back; label();
         cls(rabbit, false, 'rb-ouch'); cls(rabbit, true, 'rb-plaster', 'rb-rub');
@@ -268,7 +269,7 @@ ${L.land || LAND(kit)}
         kit.clearParty(host); if (L.reset) L.reset(svg);
         cls(rabbit, false, 'rb-party', 'rb-hop', 'rb-munch', 'rb-ouch', 'rb-rub', 'rb-plaster', 'rb-idle');
         fox.setAttribute('class', 'gone'); foxFlip = false; putFox(-50);
-        pos = 0; putRabbit(xAt(0)); layout(); label();
+        moving = false; pos = 0; putRabbit(xAt(0)); layout(); label();
       },
       setSteps(n) { steps = Math.max(1, n | 0); pos = Math.min(pos, steps); putRabbit(xAt(pos)); layout(); label() },
       idleWalk() { cls(rabbit, true, 'rb-idle') }

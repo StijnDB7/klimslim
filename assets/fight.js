@@ -265,7 +265,7 @@ ${kit.SKY}
         kit.clearParty(host);
         cls(rb, false, 'p-win', 'p-hit', 'p-dizzy', 'p-kick', 'p-punch'); fox.setAttribute('class', '');
         [hit, hihi, ko].forEach(g => g.querySelector('.fxSay').classList.remove('go'));
-        pos = 0; rhp = 1; out = false; both(cxAt(0)); bars();
+        moving = false; pos = 0; rhp = 1; out = false; both(cxAt(0)); bars();
       },
       setSteps(n) { steps = Math.max(1, n | 0); pos = Math.min(pos, steps); if (!out) both(cxAt(pos)); bars() },
       idleWalk() { }

@@ -42,7 +42,7 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
   "1 minuut" party from starting after **Nog eens** (`assets/flash.js`). Also: removing the last cover in Verbergen "Aanpassen" called `finish()`
   outside the move queue (`hRemove`), so it could hop while another move was running; it now goes through `move(finish)` like every other finish.
 
-### 4. Reward scenes: a reset during a hop puts the scene back on the old step (bug, new card)
+### 4. Reward scenes: a reset during a hop puts the scene back on the old step (bug, new card) — fixed 20-12-2026 (KLIM-49): `reset()` raises an epoch in `reward.js`; the scene kit's `sleep`/`tween` then throw a cancel that `up()`/`down()` swallow, so an old hop stops at its next wait.
 - Files: `assets/rabbit.js`, `assets/fight.js`, `assets/snowball.js` (and `assets/demir.js` likely the same).
 - Problem: `up()` and `down()` set `pos` after their `await`s; a `reset()` in between (Opnieuw, Nog eens, a new number of steps) is overwritten by the
   hop that was still running, so the new round starts on step 7 of 12 (seen in the test of finding 3: "8 / 12" right after Opnieuw). Rare, but every game can hit it.

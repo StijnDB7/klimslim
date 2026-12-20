@@ -435,7 +435,7 @@ ${SNOW}
         const t = k * .62;
         for (const p of v) p.c.setAttribute('transform', `translate(${(p.x + p.vx * t).toFixed(1)} ${(top + p.vy * t + 260 * t * t).toFixed(1)})`);
         g.setAttribute('opacity', (1 - k * k).toFixed(2));
-      }).then(() => g.setAttribute('opacity', 0));
+      }).then(() => g.setAttribute('opacity', 0), () => g.setAttribute('opacity', 0)); // a reset cancels it too
     }
     const wallTo = (h, ms) => { const a = wallH; return tween(ms, k => wallFox(a + (h - a) * (1 - Math.pow(1 - k, 3)))) };
     const WORDS = ['PATS!', 'FLATS!', 'SPLASH!'];
@@ -494,7 +494,7 @@ ${SNOW}
         rhp = Math.max(.2, rhp - 1 / steps); pos = back; bars(); snowy();
         cls(fox, false, 'p-throw'); cls(fox, true, 'p-laugh');
         pop(hihi, FX + 2 * S, GROUND - 74 * S);
-        const grow = wallTo(hF(pos), 380); // the fox pats his wall back up
+        const grow = wallTo(hF(pos), 380); grow.catch(() => { }); // the fox pats his wall back up (a reset may cancel it)
         await sleep(330);
         cls(rb, true, 'p-shake'); cls(rb, false, 'p-face'); // shake it off
         await Promise.all([grow, sleep(620)]);
@@ -510,19 +510,19 @@ ${SNOW}
         if (t === wonTok && svg.isConnected) kit.party(host, text);
       },
       reset() {
-        wonTok++;
+        wonTok++; ball.setAttribute('opacity', 0);
         kit.clearParty(host);
         rb.setAttribute('class', ''); fox.setAttribute('class', '');
         svg.classList.remove('sb-lit'); snowman(false); giantAt(-200, 1, 0);
         [hit, hihi, cheer, boem].forEach(g => g.querySelector('.sbSay').classList.remove('go'));
-        pos = 0; rhp = 1; out = false; wallFox(hF(0)); bars(); snowy();
+        moving = false; pos = 0; rhp = 1; out = false; wallFox(hF(0)); bars(); snowy();
       },
       setSteps(n) { steps = Math.max(1, n | 0); pos = Math.min(pos, steps); if (!out) wallFox(hF(pos)); bars(); snowy() },
       idleWalk() { }
     };
     out = pos >= steps;
     wallFox(hF(pos)); snowman(out); bars(); snowy();
-    surprises(svg, host, kit, { id: 'sneeuwbal', robin: [WRX + 4, BASE - 20 * S + 1], gift: [248, 204] });
+    surprises(svg, host, kit.raw || kit, { id: 'sneeuwbal', robin: [WRX + 4, BASE - 20 * S + 1], gift: [248, 204] });
     return api;
   }
 
@@ -667,7 +667,7 @@ ${gold ? '<circle cy="-8" r="11" fill="#ffe680" opacity=".35"/>' : ''}
     create(host, opts, kit) {
       addRaceCss();
       const api = raceScene.race(host, opts, kit, RACE);
-      surprises(host.querySelector('svg'), host, kit, { id: 'wortelkerst', gift: [176, 197] });
+      surprises(host.querySelector('svg'), host, kit.raw || kit, { id: 'wortelkerst', gift: [176, 197] });
       return api;
     }
   });

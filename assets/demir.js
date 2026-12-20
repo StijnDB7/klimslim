@@ -169,7 +169,7 @@ ${PALM(352, 190, 1)}${PALM(376, 196, .8)}${PALM(44, 200, .9)}
       reset() {
         kit.clearParty(host);
         cls(false, 'ant-party', 'ant-walk', 'ant-oops', 'ant-hup');
-        block.style.opacity = 1; pos = 0; layout(); putAnt(yAt(0)); label();
+        block.style.opacity = 1; moving = false; pos = 0; layout(); putAnt(yAt(0)); label();
       },
       setSteps(n) { steps = Math.max(1, n | 0); pos = Math.min(pos, steps); layout(); putAnt(yAt(pos)); label() },
       idleWalk() { }

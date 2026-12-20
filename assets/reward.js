@@ -151,18 +151,30 @@
   const Reward = function (host, opts) {
     opts = opts || {};
     let id, inner, wonText = null, pending = null, waiting = 0;
+    /* A reset during a hop must not let the old hop finish: it would put the scene back on its old step.
+       So the scene gets a kit whose sleep and tween throw CANCEL once reset() was called (epoch changed);
+       the hop stops at its next wait, and up() / down() below swallow that. kit.raw is the plain kit. */
+    const CANCEL = { cancelled: true };
+    let epoch = 0;
+    const live = () => { const e = epoch; return v => { if (e !== epoch) throw CANCEL; return v } };
+    const cancellable = Object.assign({}, kit, {
+      raw: kit,
+      sleep: ms => { const ok = live(); return kit.sleep(ms).then(ok) },
+      tween: (ms, fn) => { const ok = live(), e = epoch; return kit.tween(ms, k => { if (e === epoch) fn(k) }).then(ok) }
+    });
+    const quiet = p => Promise.resolve(p).catch(err => { if (err !== CANCEL) throw err });
     function build(next, pos, steps) {
       id = next;
       host.className = 'scene' + (opts.compact ? ' compact' : '');
       host.dataset.reward = id;
-      inner = games[id].create(host, Object.assign({}, opts, { pos, steps }), kit);
+      inner = games[id].create(host, Object.assign({}, opts, { pos, steps }), cancellable);
     }
     const api = {
       get pos() { return inner.pos }, get steps() { return inner.steps }, get busy() { return inner.busy },
       get game() { return id },
-      up: () => inner.up(), down: () => inner.down(),
-      win(text) { wonText = text || 'Hoera!'; inner.win(text) },
-      reset() { wonText = null; inner.reset() },
+      up: () => quiet(inner.up()).then(r => r === undefined ? inner.pos >= inner.steps : r), down: () => quiet(inner.down()),
+      win(text) { wonText = text || 'Hoera!'; quiet(inner.win(text)) },
+      reset() { wonText = null; epoch++; inner.reset() },
       setSteps: n => inner.setSteps(n), idleWalk: () => inner.idleWalk(),
       /* switch to another scene, keeping how far along the child is */
       use(next, now) { // now: switch at once, even mid-hop (fine for a preview; in a game, wait so no step is lost)
