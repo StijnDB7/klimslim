@@ -402,5 +402,40 @@ window.Help = (() => {
     if (ref.origin !== home.origin || ref.pathname !== home.pathname || history.length < 2) return;
     e.preventDefault(); history.back();
   });
-  return { open, page, overview, tiles, bar, top, GAMES };
+  /* The full-screen settings (.sheet.full): one helper for every page that has one (flash.js, telverbind.html, landen.html).
+     const S = Help.sheet($('sheet'), {hist, cancel, onClose}) gives {open, close, isOpen, setUrl}.
+     open(): shows it, scrolls it to the top, adds a history step ({ksSheet:1}) and focuses the title #st, not Start (no focus ring after a touch).
+     close(): hides it, takes the history step away and focuses #gear. The X (#sClose), Escape and the Android back button (popstate) all call close(),
+     and none of them changes any setting. The page binds #gear to its own open function. Options (all optional):
+       hist()    false = no history step (a challenge round's options page: its back goes to the challenge)
+       cancel()  returns true when it handled the close itself (then nothing else happens)
+       onClose() runs after the screen is hidden
+     setUrl(u): a new address goes on the game's own step, after the settings' step is gone (else straight away). */
+  function settingsSheet(el, o = {}) {
+    let up = false, pop = false, url = null;
+    if (history.state && history.state.ksSheet) history.replaceState(null, ''); // reloaded with the settings open
+    const isOpen = () => el.classList.contains('on');
+    function open() {
+      el.classList.add('on');
+      const b = el.querySelector('.sBody'); if (b) b.scrollTop = 0;
+      if (!up && (!o.hist || o.hist())) { try { history.pushState({ ksSheet: 1 }, ''); up = true } catch (x) {} }
+      const t = el.querySelector('#st'); if (t) t.focus({ preventScroll: true });
+    }
+    function close() {
+      if (o.cancel && o.cancel()) return;
+      el.classList.remove('on');
+      if (up) { up = false; pop = true; history.back() }
+      const g = document.getElementById('gear'); if (g) g.focus({ preventScroll: true });
+      if (o.onClose) o.onClose();
+    }
+    el.addEventListener('click', e => { if (e.target.closest('#sClose')) close() });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close() });
+    addEventListener('popstate', () => {
+      if (pop) { pop = false; if (url != null) { history.replaceState(null, '', url); url = null } return }
+      if (up) { up = false; if (isOpen()) close() }
+    });
+    const setUrl = u => { if (up || pop) url = u; else history.replaceState(null, '', u) };
+    return { open, close, isOpen, setUrl };
+  }
+  return { open, page, overview, tiles, bar, top, sheet: settingsSheet, GAMES };
 })();

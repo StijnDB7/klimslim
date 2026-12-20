@@ -178,19 +178,13 @@ $('again').addEventListener('click',start);
 let d={};
 const drawSheet=()=>{for(const b of $('niv').children){const on=+b.dataset.n===d.niveau;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
 /* the title gets the focus, not Start: no focus ring around Start when the screen opens by touch */
-function openSheet(){d={...cfg};$('len').value=String(cfg.steps);$('warn').textContent='';drawSheet();$('sheet').classList.add('on');$('sBody').scrollTop=0;histOpen();$('st').focus({preventScroll:true})}
-/* closing (X, Escape, the back button) changes nothing */
-function closeSheet(){$('sheet').classList.remove('on');histClose();$('gear').focus({preventScroll:true})}
-$('gear').addEventListener('click',openSheet);$('sClose').addEventListener('click',closeSheet);
-/* the Android back button closes the settings first: opening them adds a step to the history, closing takes it away again */
-let histUp=false,histPop=false;
-if(history.state&&history.state.ksSheet)history.replaceState(null,''); // reloaded with the settings open
-function histOpen(){if(histUp)return;try{history.pushState({ksSheet:1},'');histUp=true}catch(e){}}
-function histClose(){if(!histUp)return;histUp=false;histPop=true;history.back()}
-addEventListener('popstate',()=>{if(histPop){histPop=false;return}if(histUp){histUp=false;if($('sheet').classList.contains('on'))closeSheet()}});
+function openSheet(){d={...cfg};$('len').value=String(cfg.steps);$('warn').textContent='';drawSheet();SHEET.open()}
+/* closing (X, Escape, the back button) changes nothing (Help.sheet, assets/help.js) */
+const SHEET=Help.sheet($('sheet'));
+const closeSheet=SHEET.close;
+$('gear').addEventListener('click',openSheet);
 $('niv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){d.niveau=+b.dataset.n;drawSheet()}});
 $('done').addEventListener('click',()=>{cfg=norm({niveau:d.niveau,steps:+$('len').value});try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}closeSheet();start()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 addEventListener('resize',()=>{if(cur)ask(cur.p)});
 start();openSheet();
 }

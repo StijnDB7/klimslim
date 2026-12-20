@@ -57,7 +57,7 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
 - Step 1 done (2026-12-20, KLIM-50): `EXAMPLES`, `LANDEN`, `DEMIR` and the drawing of the Vlaggen sheet are in `assets/bladen.js` (`window.Bladen`);
   `verbind.html` keeps only `flagSheet` (pick the round, put the drawn sheet into its state). Step 2 (a state object, one file per game) is still open.
 
-### 6. The settings screen's history and closing code is copied (new card)
+### 6. The settings screen's history and closing code is copied (KLIM-51, done 20-12-2026: `Help.sheet` in `assets/help.js`, used by `flash.js`, `telverbind.html` and `landen.html`)
 - Files: `assets/flash.js` (`openSheet`, `closeSheet`, `histOpen`, `histClose`, `popstate`, Escape) and `telverbind.html` (the same, shorter).
 - Problem: the Android back button, Escape and focus rules of the full-screen settings are written twice; a third game with settings would copy them again.
 - Why not now: the flash-card version has extra cases (a challenge's options in a frame, `?bewaard=` addresses during an open screen); worth one helper next to `Help.top`, with its own testing.

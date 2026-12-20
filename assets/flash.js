@@ -483,25 +483,13 @@ function openSheet(){
   if(on('case'))$('case').value=cfg.case;
   if(on('tab')){$('tab').value=cfg.tabs.join(', ')}
   $('len').value=String(cfg.steps);
-  drawSheet();$('sheet').classList.add('on');$('sBody').scrollTop=0;histOpen();
-  $('st').focus({preventScroll:true}); // the title, not Start: no focus ring around Start when the screen opens by touch
+  drawSheet();SHEET.open();
 }
+/* The settings screen (Help.sheet in assets/help.js): closing (X, Escape, the back button) changes nothing;
+   a challenge round's options go back to the challenge and add no history step (that page is only the settings, its back goes to the challenge). */
+const SHEET=Help.sheet($('sheet'),{hist:()=>!(CH&&CH.kies),cancel:()=>{if(CH&&CH.kies){CH.cancel();return true}},onClose:()=>auto()});
+const closeSheet=SHEET.close,setUrl=SHEET.setUrl;
 $('gear').addEventListener('click',openSheet);
-/* closing (X, Escape, the back button) changes nothing; a challenge round's options go back to the challenge */
-function closeSheet(){if(CH&&CH.kies)return CH.cancel();$('sheet').classList.remove('on');histClose();$('gear').focus({preventScroll:true});auto()}
-$('sClose').addEventListener('click',closeSheet);
-/* The Android back button closes the settings first: opening them adds a step to the history, closing them takes it away again.
-   Not for a challenge round's options: that page is only the settings, its back goes to the challenge.
-   setUrl: a new address (?bewaard=) goes on the game's own step, after the settings' step is gone. */
-let histUp=false,histPop=false,histUrl=null;
-if(history.state&&history.state.ksSheet)history.replaceState(null,''); // reloaded with the settings open
-function histOpen(){if(histUp||(CH&&CH.kies))return;try{history.pushState({ksSheet:1},'');histUp=true}catch(e){}}
-function histClose(){if(!histUp)return;histUp=false;histPop=true;history.back()}
-const setUrl=u=>{if(histUp||histPop)histUrl=u;else history.replaceState(null,'',u)};
-addEventListener('popstate',()=>{
-  if(histPop){histPop=false;if(histUrl!=null){history.replaceState(null,'',histUrl);histUrl=null}return}
-  if(histUp){histUp=false;if($('sheet').classList.contains('on'))closeSheet()}
-});
 function apply(c=cfg){
   c.letters=ALL.filter(l=>d.letters.includes(l));c.ops=OPS.filter(o=>d.ops.includes(o));
   const w=parseWords();if(w.length>=2)c.words=w;
@@ -561,7 +549,6 @@ $('keepBtn').addEventListener('click',()=>{
   setUrl(location.pathname); // the link (or ?bewaard=) is no longer needed
   closeSheet();last='';deck=[];reset();go();
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
 card.addEventListener('click',()=>speed()?startRun():spin());yes.addEventListener('click',walk);no.addEventListener('click',fall);$('again').addEventListener('click',()=>{if(CH)return CH.next();reset();go()});
 addEventListener('resize',()=>{if(!busy)setL(shown())});
 app.classList.toggle('typing',typing());reset();
