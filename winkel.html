@@ -18,6 +18,7 @@
 /* De Familiewinkel: the wortels on top, the bag of snowballs (when there are any), the shelves, 'Nog te krijgen'.
    #jacht: the fox hunt with the bought snowballs (the hunt of the Uitdaging, assets/jacht.js). One view at a time */
 .view[hidden]{display:none!important}
+#shop[data-wait]{visibility:hidden} /* no empty frame before the first draw() */
 .view{display:flex;flex-direction:column;gap:12px}
 .bar h1 .beta{font-size:11px}
 .wc{transform:rotate(28deg);flex:none}
@@ -97,7 +98,7 @@
 <main id="app">
   <div class="bar" data-q="winkel" data-pick><h1 id="title">Winkel <span class="beta">beta</span></h1></div>
 
-  <section class="view" id="shop">
+  <section class="view" id="shop" data-wait>
     <div class="card purse" id="purse"></div>
     <div class="card bag" id="bag" hidden><span id="bagPic"></span><span class="n" id="bagN"></span><button class="big" id="hunt1">Op vossenjacht!</button></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
@@ -138,7 +139,6 @@
 <script src="assets/reward.js"></script>
 <script src="assets/rabbit.js"></script>
 <script src="assets/fight.js"></script>
-<script src="assets/snowball.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/wortels.js"></script>
 <script src="assets/spelers.js"></script>
@@ -146,14 +146,12 @@
 <script src="assets/help.js"></script>
 <script src="assets/winkel-data.js"></script>
 <script src="assets/winkel.js"></script>
-<script src="assets/uitdaging.js"></script>
-<script src="assets/jacht.js"></script>
 <script>
 /* De Familiewinkel: the page. The bookkeeping is assets/winkel.js (node-testable), the shelf assets/winkel-data.js.
    No Delen (the shop is this family's, on this device), no saved exercises, no scores. The name in the bar (data-pick) chooses
    who buys. The hunt here pays no wortels and sets no record: only Jacht and the basket of the Uitdaging are used, not its storage. */
 {
-const $=id=>document.getElementById(id),esc=Uitdaging.esc,C=Spelers.CARROT;
+const $=id=>document.getElementById(id),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),C=Spelers.CARROT;
 const wortels=n=>`${n} ${n===1?'wortel':'wortels'}`,balls=n=>`${n} ${n===1?'sneeuwbal':'sneeuwballen'}`;
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -168,7 +166,6 @@ function buildShelf(){
   $('shelf').innerHTML=items.length?items.map(it=>`<button type="button" class="ware" data-id="${esc(it.id)}"><span class="nm">${esc(it.name)}</span><span class="price"></span></button>`).join('')
     :'<p class="empty">Het rek is leeg. Tik op Aanpassen om iets toe te voegen.</p>';
 }
-$('bagPic').innerHTML=Uitdaging.BASKET;
 
 function draw(){
   buildShelf();
@@ -274,17 +271,29 @@ $('todoList').addEventListener('click',e=>{
 });
 addEventListener('wortels',draw);addEventListener('winkel',()=>{if(!$('shop').hidden)draw()});
 addEventListener('pageshow',e=>{if(e.persisted)draw()});
-draw();
+draw();$('shop').removeAttribute('data-wait');
 
 /* the fox hunt with the bought snowballs: Jacht (assets/jacht.js) with exactly the balls in the bag of the player now.
    Every throw takes one out of the bag at once (also when the hunt is closed halfway); no wortels, no record, no history line.
    Opening adds a history step, so the back button (and Terug in the bar) brings the shop back */
-Uitdaging.css();const bk=Uitdaging.basket('over');$('mandBox').appendChild(bk.el);
-let hunt=null,pushed=false;
+/* The shelf is drawn first. The fox hunt's own files (the winter world, the basket, the hunt: about 100 KB) load right after,
+   so they never hold up the first picture of the shop; tapping Op vossenjacht! waits for them if they are not there yet. */
+let bk=null,huntLoad=null;
+function loadHunt(){
+  return huntLoad||(huntLoad=['snowball','uitdaging','jacht'].reduce((p,f)=>p.then(()=>new Promise((ok,no)=>{
+    const sc=document.createElement('script');sc.src=`assets/${f}.js`;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})),Promise.resolve())
+    .then(()=>{$('bagPic').innerHTML=Uitdaging.BASKET;Uitdaging.css();bk=Uitdaging.basket('over');$('mandBox').appendChild(bk.el)})
+    .catch(e=>{huntLoad=null;throw e}));
+}
+setTimeout(()=>loadHunt().catch(()=>{}),200);
+let hunt=null,pushed=false,starting=false;
 const AGE=(()=>{try{return localStorage.getItem('klimslim-leeftijd')==='3'?3:5}catch(e){return 5}})();
-function hud(st){bk.set(st.left);bk.el.classList.toggle('giant',st.left===1);$('pts').innerHTML=`${st.score}<small>punten</small>`;$('raak').textContent=`${st.hits} raak`}
+function hud(st){if(!bk)return;bk.set(st.left);bk.el.classList.toggle('giant',st.left===1);$('pts').innerHTML=`${st.score}<small>punten</small>`;$('raak').textContent=`${st.hits} raak`}
 function card(h){$('jCard').innerHTML=h;$('jIntro').hidden=false;const b=$('jCard').querySelector('button');if(b)b.focus({preventScroll:true})}
-function startHunt(){
+async function startHunt(){
+  if(hunt||starting)return;starting=true;
+  try{await loadHunt()}catch(e){starting=false;say('De vossenjacht kon niet laden. Probeer nog eens.');return}
+  starting=false;
   const n=Winkel.balls(),own=Winkel.owner();if(!n||hunt)return;
   Reward.clearParty($('shop'));
   $('shop').hidden=true;$('jacht').hidden=false;$('title').textContent='Vossenjacht';scrollTo(0,0);
