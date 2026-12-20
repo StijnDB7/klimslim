@@ -2,7 +2,7 @@
 # Not part of the site (see .assetsignore): a tool to redraw the examples. From the repo folder:
 #   python3 -I voorbeelden/bron/sheets.py voorbeelden/bron          -> prentjes.svg/.json, verbind.svg/.json (and prints the EXAMPLES entries)
 #   python3 -I voorbeelden/bron/space.py voorbeelden/bron/zonnestelsel.svg voorbeelden/bron/zonnestelsel.json
-# The .json files hold the boxes ([group, x, y, w, h] in pixels); divide by the page size for EXAMPLES in verbind.html.
+# The .json files hold the boxes ([group, x, y, w, h] in pixels); divide by the page size for EXAMPLES in assets/bladen.js.
 # Then serve the repo (python3 -m http.server 8765) and render with Playwright, which loads the Andika font from the site:
 #   node voorbeelden/bron/render.js <path to playwright> voorbeelden/bron/<name>.svg voorbeelden/<name>.jpg [300 for -klein]
 import sys,json,random
@@ -32,7 +32,7 @@ def wobble(o,y0,y1,c1,c2):
     o.append(f'<path d="M60 {y1-60} C360 {y1-120} 640 {y1-30} 900 {y1-80} C1040 {y1-105} 1130 {y1-80} 1180 {y1-90} L1180 {y1} L60 {y1} Z" fill="{c2}"/>')
 
 def ex(k,B,l=None):
-    # the EXAMPLES entry for verbind.html: boxes divided by the page size, 3 decimals
+    # the EXAMPLES entry for assets/bladen.js: boxes divided by the page size, 3 decimals
     r=lambda v:f'{v:.3f}'.lstrip('0')
     s=','.join(f'[{g},{r(x/W)},{r(y/H)},{r(w/W)},{r(h/H)}]' for g,x,y,w,h in B)
     return f"{{k:'{k}',"+(f"l:{json.dumps(l,separators=(',',':'))}," if l else '')+f"s:[{s}]}}"

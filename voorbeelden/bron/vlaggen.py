@@ -1,5 +1,5 @@
 # Demir sheet "vlaggen" (Verbinden): flags to the names of their countries. The game draws its sheet itself, for every round
-# (flagSheet in verbind.html, with the Dutch names), so this script only draws the flags and a sample sheet for the help.
+# (Bladen.flags in assets/bladen.js, with the Dutch names), so this script only draws the flags and a sample sheet for the help.
 # Flags are public symbols: drawn here by us as simple shapes (no downloaded images); the coats of arms are simplified.
 # Not part of the site (see .assetsignore). From the repo folder:
 #   python3 -I voorbeelden/bron/vlaggen.py voorbeelden/bron voorbeelden
@@ -77,7 +77,7 @@ for a3,body in FLAGS.items():
     open(f'{site}/vlaggen/{CODE[a3]}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="200" viewBox="0 0 {w} 200">{body}'
         f'<rect x="1" y="1" width="{w-2}" height="198" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="2"/></svg>')
 
-# ---- a sample sheet for the help (voorbeelden/vlaggen-klein.jpg). The game draws its own sheet for every round (flagSheet in verbind.html)
+# ---- a sample sheet for the help (voorbeelden/vlaggen-klein.jpg). The game draws its own sheet for every round (Bladen.flags in assets/bladen.js)
 NAMES={'BEL':'België','FRA':'Frankrijk','DEU':'Duitsland','NLD':'Nederland','ITA':'Italië'}
 W,RH,TOP=1000,172,24;H=TOP+5*RH+20
 o=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="#fffdf8"/>']

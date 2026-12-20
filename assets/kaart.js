@@ -1,5 +1,5 @@
 /* Kaart: a map to point at. A few dots on a map, the child taps the place that is asked ("Waar ligt Japan?").
-   Used by the Wereldkaart (verbind.html, EXAMPLES.wereldkaart.map) and by Landen (landen.html, three maps drawn by voorbeelden/bron/landen.py).
+   Used by the Wereldkaart (verbind.html, EXAMPLES.wereldkaart.map in assets/bladen.js) and by Landen (landen.html, three maps drawn by voorbeelden/bron/landen.py).
    It only shows and answers taps: what is asked, the score and the reward stay with the game.
 
    A map file is our own SVG (voorbeelden/<name>.svg, drawn by voorbeelden/bron/kaart.py, which explains the format), put inline in the page:

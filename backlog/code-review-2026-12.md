@@ -54,6 +54,8 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
 - Problem: one block with about 150 shared variables; hard to change one game without reading all of it. Landen will add more sheets here.
 - Why not now: the games share state through those variables (`shapes`, `links`, `hCur`, `hView`, `kind`, `round`, …); splitting needs a shared state object
   and a test of every sheet, the Demir sheets and the weetjes. A first, safe step is listed in the card: move the sheet data (`EXAMPLES`, `LANDEN`, `DEMIR`) to their own file.
+- Step 1 done (2026-12-20, KLIM-50): `EXAMPLES`, `LANDEN`, `DEMIR` and the drawing of the Vlaggen sheet are in `assets/bladen.js` (`window.Bladen`);
+  `verbind.html` keeps only `flagSheet` (pick the round, put the drawn sheet into its state). Step 2 (a state object, one file per game) is still open.
 
 ### 6. The settings screen's history and closing code is copied (new card)
 - Files: `assets/flash.js` (`openSheet`, `closeSheet`, `histOpen`, `histClose`, `popstate`, Escape) and `telverbind.html` (the same, shorter).
@@ -121,7 +123,7 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
 1. **Beloning: reset tijdens een sprongetje** (bug, normal): see finding 4. Give each scene a counter that `reset()` raises, and let `up()`/`down()` stop
    setting `pos` (and clear `moving`) when it changed; test Opnieuw and Nog eens in the middle of a hop in every scene.
 2. **verbind.html opsplitsen** (chore, normal): see finding 5. Step 1: `EXAMPLES`, `LANDEN`, `DEMIR` and `flagSheet` to `assets/bladen.js` (before the Landen card).
-   Step 2: a state object, then one file per game. Every `?voorbeeld=` sheet, the Demir sheets, weetjes, Delen and Bewaard must still work.
+   - [x] Step 1 (2026-12-20). - [ ] Step 2: a state object, then one file per game. Every `?voorbeeld=` sheet, the Demir sheets, Delen and Bewaard must still work (the weetjes are gone, KLIM-55).
 3. **Eén helper voor het instellingenscherm** (chore, low): see finding 6. `Help.sheet(el, {open, close})` with the history step, Escape and focus, used by flash.js and telverbind.html.
 4. **Flash-instellingen op één plek** (chore, low): see finding 7. `assets/flash-cfg.js` with `DEF`, `norm`, the word finder and one `info()` line, used by flash.js, uitdaging.js and bewaard.html.
 5. **Fotospel: na Bewaren het adres van de bewaarde oefening** (bug, low): see finding 14.
@@ -131,3 +133,7 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
   Tested with a Playwright script that plays every game (letters, letters 3-4, woorden, woorden 1 minuut, rekenen, kleuren, tellen, tel en verbind,
   every example sheet in its mode(s) including the Demir sheets, an own photo saved and opened from Bewaard, a saved flash exercise, shared `#d=` and `#h=` links
   for flash, tel en verbind and Benoemen, and a challenge in both age views up to the end of the fox hunt), comparing the logged plays and console errors before and after.
+- 2026-12-20: KLIM-50 step 1: the example sheets moved from `verbind.html` to `assets/bladen.js` (also in `sw.js`). Tested at 390x844 against the old version:
+  every `?voorbeeld=` sheet with no `&m=` and with `name`, `hide`, `point`, `connect` (same title, mode, help, picture and Delen result, no console errors),
+  a whole Vlaggen round (logged, Nog eens draws a new sheet), Bewaren and opening from Bewaard, Delen of a photo sheet and opening its link, Landen.
+  Step 2 not done: the four games and the editor share about 150 variables in one block, so a split needs its own careful card.

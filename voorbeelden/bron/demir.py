@@ -3,7 +3,7 @@
 #   python3 -I voorbeelden/bron/demir.py voorbeelden/bron    -> egypte, toen-en-nu (.svg and .json; parked, not live since 2026-12-13)
 #   python3 -I voorbeelden/bron/wanneer.py voorbeelden/bron  -> wanneer (.svg and .json); tijdlijn.py the same way; the world map is wereldkaart.py
 # Then render each with render.js (see sheets.py) to voorbeelden/<name>.jpg and <name>-klein.jpg (width 300),
-# and copy the boxes (the .json, divided by the page size) into EXAMPLES in verbind.html.
+# and copy the boxes (the .json, divided by the page size) into EXAMPLES in assets/bladen.js.
 import sys,json,math
 sys.path.insert(0,sys.argv[1]);from draw import D as D0,O,S
 W,H=1240,1754

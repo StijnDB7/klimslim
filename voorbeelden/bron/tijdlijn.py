@@ -6,7 +6,7 @@
 # Not part of the site (see .assetsignore). From the repo folder:
 #   python3 -I voorbeelden/bron/tijdlijn.py voorbeelden/bron   -> tijdlijn.svg and tijdlijn.json (boxes for EXAMPLES)
 # Then render with render.js (see sheets.py) to voorbeelden/tijdlijn.jpg and tijdlijn-klein.jpg (width 424, like the world map),
-# and copy the boxes (the .json, divided by the page size) into EXAMPLES in verbind.html.
+# and copy the boxes (the .json, divided by the page size) into EXAMPLES in assets/bladen.js.
 import sys,json
 sys.path.insert(0,sys.argv[1])
 import demir,wanneer   # wanneer adds its drawings (the things and the times) to demir.D
