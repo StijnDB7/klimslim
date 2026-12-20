@@ -65,22 +65,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;paddi
 </main>
 <script src="assets/saves.js"></script>
 <script src="assets/help.js"></script>
+<script src="assets/flash-cfg.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const KIND={connect:'Verbinden',name:'Benoemen',hide:'Verbergen',point:'Aanwijzen',letters:'Letters',words:'Woorden',math:'Rekenen',colors:'Kleuren',count:'Tellen',countlink:'Tel en verbind',uitdaging:'Uitdaging',landen:'Landen'};
 /* a flash-card exercise (assets/flash.js, Bewaren in its settings): no photo, the game's own sign from Help.GAMES */
 const FLASH={letters:['letters','letters.html'],words:['woorden','woorden.html'],math:['rekenen','rekenen.html'],colors:['kleuren','kleuren.html'],count:['tellen','tellen.html']};
-const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'||Number.isInteger(x)):[];
-function flashWhat(g){
-  const c=g.cfg||{};
-  if(g.kind==='letters')return arr(c.letters).join(' ');
-  if(g.kind==='colors')return arr(c.colors).join(' ');
-  if(g.kind==='count')return ({num:'getallen',count:'tellen'}[c.wat]||'getallen en tellen')+' tot '+(+c.tot||5);
-  if(g.kind==='words')return c.src==='list'?`${arr(c.words).length} eigen woorden`:`Woorden maken · ${arr(c.gen).length} letters${arr(c.must).length?' · ★ '+arr(c.must).join(' '):''}`;
-  const ops=arr(c.ops),pm=ops.includes('+')||ops.includes('−'),tb=ops.includes('×')||ops.includes('÷');
-  return ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(tb?` · tafel ${arr(c.tabs).join(', ')}`:'');
-}
+/* the line under a saved flash-card exercise: the same one as in the challenge list (FlashCfg, assets/flash-cfg.js) */
+const flashWhat=g=>FlashCfg.describe(g.kind,g.cfg);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ratio=p=>{const n=p.right+p.wrong;return n?p.right/n:1};
 /* best round: most right compared to wrong, then the quickest */

@@ -18,19 +18,14 @@ const KEY='klimslim-'+SLUG[GAME]+(KLEIN?'-klein':'');
    the challenge's options and length, snowballs instead of a score), ?uitdaging=kies only picks the options of one round.
    Either way this device's own settings, saved exercises and scores stay untouched. null: the normal game */
 const CH=window.Uitdaging?Uitdaging.flash(GAME,KLEIN):null;
-const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
-const DUO=['aa','ee','oo','uu','ie','oe','eu','ui','ij','ei','ou','au'];
-const ALL=[...ABC,...DUO];
-const OPS=['+','−','×','÷'];
+/* the settings themselves (defaults, norm, the word finder, the one-line description) are in assets/flash-cfg.js */
+const {ALL,DUO,OPS,TOT,GEN_MAX,genWords}=FlashCfg;
 /* Kleuren: the card shows a blob of paint, the child says its name. The Dutch name is also the id.
    These are the colours themselves (the exercise), not interface colours, so they are not tokens and do not change in dark mode. */
 const COL={rood:'#e53935',blauw:'#1e6fe0',geel:'#ffd91a',groen:'#2fa84f',oranje:'#ff8a00',paars:'#8e44c9',roze:'#ff7eb6',bruin:'#8a5a2b',zwart:'#111111',wit:'#ffffff',grijs:'#8f959c'};
-const COLS=Object.keys(COL);
+const COLS=FlashCfg.COLS;
 /* Tellen: a number to name ("3") or a few things to count (assets/dingen.js). The text of a things card is "◍wortel|3" */
-const TOT=[3,5,10],WAT=['both','num','count'];
-const DEF={src:'gen',gen:['m','a','aa','n','s','i','k','r','p','oo','ee','t'],maxLen:4,letters:['b','d'],words:['maan','boom','kat','vis','roos','deur','huis','bal'],case:'lower',steps:8,getal:5,mix:'split',ops:['+','−'],tabs:[2],must:[],play:'steps',colors:['rood','blauw','geel','groen'],tot:5,wat:'both'};
-if(KLEIN)DEF.letters=['a','i','m','o','s'];
-if(KLEIN||GAME==='colors'||GAME==='count')DEF.steps=5; // the youngest: a short round
+const DEF=FlashCfg.def(GAME,KLEIN);
 
 /* settings sheet: only the part for this game.
    Letters and "Woorden maken" use one letter set (LSET), so the letters a child knows are chosen in one place. */
@@ -94,34 +89,8 @@ $('sheet').innerHTML=`<div class="panel">
 </div>`;
 Help.top($('sheet').querySelector('.sTop')); // its "?" and close button, as on every settings screen (assets/help.js)
 
-/* Rekenen used to have "Uitkomst van min tot max" (until v25); now one number the + and − sums are built on.
-   Old settings and old links carry max: that becomes the number (2 to 20). */
-function oldMax(s){if(s&&typeof s==='object'&&!('getal' in s)&&Number.isInteger(s.max))s.getal=Math.min(20,Math.max(2,s.max));return s}
-/* settings from storage or from a shared link: keep only values the game understands */
-function norm(s){
-  const c=Object.assign({},DEF,s&&typeof s==='object'?oldMax(Object.assign({},s)):{});
-  c.letters=Array.isArray(c.letters)?ALL.filter(l=>c.letters.includes(l)):[];if(c.letters.length<2)c.letters=[...DEF.letters];
-  c.ops=Array.isArray(c.ops)?OPS.filter(o=>c.ops.includes(o)):[];if(!c.ops.length)c.ops=['+'];
-  c.tabs=Array.isArray(c.tabs)?[...new Set(c.tabs.filter(n=>Number.isInteger(n)&&n>=1&&n<=100))]:[];if(!c.tabs.length)c.tabs=[2];
-  c.words=Array.isArray(c.words)?[...new Set(c.words.filter(w=>typeof w==='string').map(w=>w.trim().slice(0,30)).filter(Boolean))].slice(0,300):[];if(c.words.length<2)c.words=[...DEF.words];
-  if(![5,8,10,15].includes(c.steps))c.steps=DEF.steps;
-  if(!['lower','upper','mix'].includes(c.case))c.case='lower';
-  if(!(Number.isInteger(c.getal)&&c.getal>=2&&c.getal<=20))c.getal=DEF.getal;
-  if(!['split','tot'].includes(c.mix))c.mix='split'; // old 'mix' (Gemengd, removed), missing or unknown: Splitsen, the closest
-  delete c.min;delete c.max;
-  delete c.showAns; // there used to be 'Toon het antwoord klein (voor de ouder)'
-  if(!['steps','minute'].includes(c.play))c.play='steps'; // Woorden: 'minute' = read as many words as you can in 1 minute
-  delete c.who; // Rekenen used to have "Ouder tikt" next to "Kind typt"; the child now always types
-  if(!['list','gen'].includes(c.src))c.src='gen';
-  c.gen=Array.isArray(c.gen)?ALL.filter(l=>c.gen.includes(l)):[];if(!c.gen.length)c.gen=[...DEF.gen];
-  c.must=Array.isArray(c.must)?ALL.filter(l=>c.must.includes(l)&&c.gen.includes(l)):[];
-  if(![2,3,4,5].includes(c.maxLen))c.maxLen=4;
-  c.colors=Array.isArray(c.colors)?COLS.filter(k=>c.colors.includes(k)):[];if(c.colors.length<2)c.colors=[...DEF.colors];
-  if(!TOT.includes(c.tot))c.tot=DEF.tot;
-  if(!WAT.includes(c.wat))c.wat='both';
-  c.game=GAME;
-  return c;
-}
+const norm=s=>FlashCfg.norm(s,GAME,KLEIN); // settings from storage, a shared link or a saved exercise: only values the game understands
+const oldMax=FlashCfg.oldMax;
 let cfg;
 // older versions kept the first three games under one key ('klimslim-letters', before that 'bdhill'); the games for the youngest never used it
 try{const s=JSON.parse(localStorage.getItem(KEY)||(KLEIN||GAME==='colors'||GAME==='count'?null:localStorage.getItem('klimslim-letters')||localStorage.getItem('bdhill'))||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
@@ -222,30 +191,6 @@ function sum(){
   recent.push(x);if(recent.length>4)recent.shift();
   return x;
 }
-/* Woorden maken: real words (assets/woorden-nl.js, earliest learned first) that use only the chosen
-   letters and sounds. A word is read in sounds: aa, ee, oo, uu, ie, oe, eu, ui, ij, ei, ou, au count as one,
-   so "maan" needs m, aa and n. Words with ch, ng or nk are skipped: those sounds are not in the letter list.
-   must (★, long press on a chip): every word has at least one of them. With more than one ★ a word with all of them
-   is rare, so up to a quarter of the list is kept for those (b and d: "bed", "dab" next to "bal", "das"). */
-const GEN_MAX=40;
-function genWords(letters,maxLen,must=[]){
-  const known=new Set(letters),all=[],some=[];
-  for(const w of Object.keys(window.WOORDEN_NL||{})){
-    if(w.length>maxLen)continue;
-    let ok=true;const seen=new Set();
-    for(let i=0;i<w.length&&ok;){
-      const two=w.slice(i,i+2);
-      if(two==='ch'||two==='ng'||two==='nk')ok=false;
-      else if(DUO.includes(two)){ok=known.has(two);seen.add(two);i+=2}
-      else{ok=known.has(w[i]);seen.add(w[i]);i++}
-    }
-    if(!ok)continue;
-    if(must.every(l=>seen.has(l)))all.push(w);else if(must.some(l=>seen.has(l)))some.push(w);
-  }
-  if(must.length<2)return all.slice(0,GEN_MAX);
-  const a=all.slice(0,Math.max(GEN_MAX/4,GEN_MAX-some.length)),keep=new Set([...a,...some.slice(0,GEN_MAX-a.length)]);
-  return Object.keys(window.WOORDEN_NL).filter(w=>keep.has(w)); // earliest learned first, as before
-}
 /* one letter set for Letters and Woorden maken ('klimslim-letterset'). The first time it is made from what
    Woorden maken had (if that was in use), else from Letters. Woorden only takes it when it gives at least 2 words;
    otherwise it keeps its own letters (words() also falls back to the own words). */
@@ -313,15 +258,7 @@ let goal=0,moves=0,chain=Promise.resolve();
 function move(fn){moves++;const p=chain.then(fn).catch(()=>{}).then(()=>{moves--});chain=p;return p}
 /* score of this round, kept in the history (assets/saves.js) when the finish is reached */
 let score={right:0,wrong:0,t0:0};
-function info(c=cfg){
-  if(GAME==='math'){const pm=c.ops.some(o=>o==='+'||o==='−');
-    return c.ops.join(' ')+(pm?` · ${c.mix==='tot'?'tot':'met'} ${c.getal}${c.mix==='tot'?'':' · splitsen'}`:'')+(c.ops.some(o=>o==='×'||o==='÷')?` · tafel ${c.tabs.join(', ')}`:'')}
-  if(GAME==='letters')return c.letters.join(' ');
-  if(GAME==='colors')return c.colors.join(' ');
-  if(GAME==='count')return {both:'getallen en tellen',num:'getallen',count:'tellen'}[c.wat]+' tot '+c.tot;
-  const w=c===cfg?words():c.src==='gen'?genWords(c.gen,c.maxLen,c.must):c.words;
-  return (c.src==='gen'?'met '+c.gen.join(' ')+(c.must.length?' (met '+c.must.join(' of ')+')':'')+': ':'')+w.slice(0,6).join(', ')+(w.length>6?'…':'');
-}
+const info=(c=cfg)=>FlashCfg.describe(GAME,c,KLEIN); // one short line a parent recognises
 /* missed: the last answer was Fout. A Fout right after a Fout costs no step, so a child who gets
    half wrong still reaches the finish (one step back after Juist, then the rabbit waits) */
 let missed=false;

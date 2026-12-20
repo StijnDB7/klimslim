@@ -62,11 +62,11 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
 - Problem: the Android back button, Escape and focus rules of the full-screen settings are written twice; a third game with settings would copy them again.
 - Why not now: the flash-card version has extra cases (a challenge's options in a frame, `?bewaard=` addresses during an open screen); worth one helper next to `Help.top`, with its own testing.
 
-### 7. The flash-card settings are described in three places (new card)
+### 7. The flash-card settings are described in three places (done 2026-12-20, KLIM-52: `assets/flash-cfg.js`)
 - Files: `assets/flash.js` (`DEF`, `norm`, `info()`, `genWords`), `assets/uitdaging.js` (`own()`, `sum()`, `nWords()`), `bewaard.html` (`flashWhat()`).
 - Problem: three versions of "one line about these settings", two copies of the word finder and of the defaults and old-key fallbacks
   (`klimslim-letters`, `bdhill`, `max` → `getal`). They already differ a little ("met 5 · splitsen" in the history, "splitsen 5" in the challenge list).
-- Why not now: it changes texts parents see and the code of three pages; better as one shared file (`assets/flash-cfg.js`) in its own card.
+- Why not now: it changes texts parents see and the code of three pages; better as one shared file (`assets/flash-cfg.js`) in its own card. Done: all three now use `FlashCfg.describe` (the challenge list's wording, e.g. "+ · splitsen 5"); flash.js `info()` for Woorden now shows the letters instead of sample words.
 
 ### 8. flash.js with the challenge hooks (left as is)
 - File: `assets/flash.js` (590 lines).
@@ -125,7 +125,7 @@ Every finding below has the file, the problem and what was done: **fixed** (in t
 2. **verbind.html opsplitsen** (chore, normal): see finding 5. Step 1: `EXAMPLES`, `LANDEN`, `DEMIR` and `flagSheet` to `assets/bladen.js` (before the Landen card).
    - [x] Step 1 (2026-12-20). - [ ] Step 2: a state object, then one file per game. Every `?voorbeeld=` sheet, the Demir sheets, Delen and Bewaard must still work (the weetjes are gone, KLIM-55).
 3. **Eén helper voor het instellingenscherm** (chore, low): see finding 6. `Help.sheet(el, {open, close})` with the history step, Escape and focus, used by flash.js and telverbind.html.
-4. **Flash-instellingen op één plek** (chore, low): see finding 7. `assets/flash-cfg.js` with `DEF`, `norm`, the word finder and one `info()` line, used by flash.js, uitdaging.js and bewaard.html.
+4. **Flash-instellingen op één plek** (chore, low, done 2026-12-20): see finding 7. `assets/flash-cfg.js` with `DEF`, `norm`, the word finder and one `info()` line, used by flash.js, uitdaging.js and bewaard.html.
 5. **Fotospel: na Bewaren het adres van de bewaarde oefening** (bug, low): see finding 14.
 
 ## Notes

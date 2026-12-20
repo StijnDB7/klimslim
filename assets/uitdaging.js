@@ -76,9 +76,7 @@ window.Uitdaging = (() => {
   const home = age => 'uitdaging.html' + q(age);
   /* the page of the round now; letters for the 3-4 view is Letters with its own easy letters (letters.html?leeftijd=3) */
   /* sum(g, c, age): one line that says what a round will ask ('b d p q', '+ − · tot 10'): its own options c over this device's
-     settings for that game, as flash.js does, read with the same keys and defaults. Only for showing: flash.js norm() decides */
-  const ALL = [...'abcdefghijklmnopqrstuvwxyz', 'aa', 'ee', 'oo', 'uu', 'ie', 'oe', 'eu', 'ui', 'ij', 'ei', 'ou', 'au'];
-  const OPS = ['+', '−', '×', '÷'], COLS = ['rood', 'blauw', 'geel', 'groen', 'oranje', 'paars', 'roze', 'bruin', 'zwart', 'wit', 'grijs'];
+     settings for that game, as flash.js does, read with the same keys. The settings and the line itself are FlashCfg (assets/flash-cfg.js) */
   const SLUG = { letters: 'letters', words: 'woorden', math: 'rekenen', colors: 'kleuren', count: 'tellen' };
   function own(g, age) {
     const klein = g === 'letters' && age === 3;
@@ -89,49 +87,15 @@ window.Uitdaging = (() => {
     if (s.mode && !s.case) s.case = s.mode;
     const set = load('klimslim-letterset'); // Letters and Woorden maken share one letter set (LSET in flash.js)
     if (Array.isArray(set) && !klein) {
-      const l = ALL.filter(x => set.includes(x)), max = [2, 3, 4, 5].includes(s.maxLen) ? s.maxLen : 4, m = Array.isArray(s.must) ? s.must.filter(x => l.includes(x)) : [];
+      const F = window.FlashCfg, l = F.ALL.filter(x => set.includes(x)), max = [2, 3, 4, 5].includes(s.maxLen) ? s.maxLen : 4, m = Array.isArray(s.must) ? s.must.filter(x => l.includes(x)) : [];
       if (g === 'letters' && l.length >= 2) s.letters = l;
-      if (g === 'words' && nWords(l, max, m) >= 2) { s.gen = l; s.must = m } // as flash.js: only when the set gives at least 2 words
+      if (g === 'words' && (!window.WOORDEN_NL || F.genWords(l, max, m).length >= 2)) { s.gen = l; s.must = m } // as flash.js: only when the set gives at least 2 words (no word list here: take the set)
     }
     return s;
   }
-  /* how many words of assets/woorden-nl.js (loaded on uitdaging.html) Woorden maken finds with these letters; as genWords() in flash.js */
-  function nWords(letters, max, must) {
-    const W = window.WOORDEN_NL; if (!W) return 2; // no word list here: take the set, as most often
-    const known = new Set(letters), duo = ALL.filter(x => x.length > 1); let n = 0;
-    for (const w of Object.keys(W)) {
-      if (w.length > max) continue;
-      let ok = true; const seen = new Set();
-      for (let i = 0; i < w.length && ok;) {
-        const two = w.slice(i, i + 2);
-        if (two === 'ch' || two === 'ng' || two === 'nk') ok = false;
-        else if (duo.includes(two)) { ok = known.has(two); seen.add(two); i += 2 }
-        else { ok = known.has(w[i]); seen.add(w[i]); i++ }
-      }
-      if (ok && (must.length < 2 ? must.every(l => seen.has(l)) : must.some(l => seen.has(l))) && ++n >= 2) return n;
-    }
-    return n;
-  }
   function sum(g, c, age) {
     const s = Object.assign(own(g, age), c && typeof c === 'object' ? c : {});
-    const pick = (v, ok) => Array.isArray(v) ? ok.filter(x => v.includes(x)) : [];
-    const cs = s.case === 'upper' ? ' · hoofdletters' : s.case === 'mix' ? ' · klein en groot' : '';
-    if (g === 'letters') { const l = pick(s.letters, ALL); return (l.length >= 2 ? l : age === 3 ? ['a', 'i', 'm', 'o', 's'] : ['b', 'd']).join(' ') + cs }
-    if (g === 'words') {
-      if (s.src === 'list') { const w = Array.isArray(s.words) ? s.words.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()) : []; return (w.length >= 2 ? w : ['maan', 'boom', 'kat', 'vis', 'roos', 'deur', 'huis', 'bal']).join(', ') + cs }
-      let gen = pick(s.gen, ALL); if (!gen.length) gen = pick(['m', 'a', 'aa', 'n', 's', 'i', 'k', 'r', 'p', 'oo', 'ee', 't'], ALL);
-      const must = pick(s.must, gen), max = [2, 3, 4, 5].includes(s.maxLen) ? s.maxLen : 4;
-      return gen.join(' ') + (must.length ? ' · ★ ' + must.join(' ') : '') + ` · tot ${max} letters` + cs;
-    }
-    if (g === 'math') {
-      let ops = pick(s.ops, OPS); if (!ops.length) ops = ['+'];
-      const pm = ops.filter(o => o === '+' || o === '−'), tb = ops.filter(o => o === '×' || o === '÷'), n = int(s.getal, 2, 20) ? s.getal : 5;
-      let tabs = Array.isArray(s.tabs) ? [...new Set(s.tabs.filter(x => int(x, 1, 100)))] : []; if (!tabs.length) tabs = [2];
-      return [pm.length ? pm.join(' ') + (s.mix === 'tot' ? ' · tot ' : ' · splitsen ') + n : '', tb.length ? tb.join(' ') + ' · tafel ' + tabs.join(', ') : ''].filter(Boolean).join(' · ');
-    }
-    if (g === 'colors') { let k = pick(s.colors, COLS); if (k.length < 2) k = COLS.slice(0, 4); return k.length === COLS.length ? 'alle kleuren' : k.join(' ') }
-    const tot = [3, 5, 10].includes(s.tot) ? s.tot : 5;
-    return ({ num: 'getallen', count: 'tellen' }[s.wat] || 'getallen en tellen') + ' tot ' + tot;
+    return window.FlashCfg.describe(g, s, g === 'letters' && age === 3);
   }
 
   const page = r => { const g = r.rounds[r.at].g; return GAMES[g].page + (r.age === 3 ? '?leeftijd=3&' : '?') + 'uitdaging=spel' };
