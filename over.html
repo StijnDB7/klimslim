@@ -78,6 +78,10 @@ h2{margin:0 0 6px;font:700 clamp(26px,6vw,34px)/1.15 var(--ui)}
 .path{background:var(--dirt);color:var(--sandInk)}
 .path .in{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
 .path .phone{max-width:190px;transform:rotate(2deg)}
+.spaar{background:var(--dirt);color:var(--sandInk)}
+.spaar .lead{color:inherit}
+.spaar .try{background:var(--card)}
+.games.een{grid-template-columns:minmax(0,200px);justify-content:center}
 .path .in.end{display:block;text-align:center;padding-top:10px}
 .end h2{margin-bottom:16px}
 footer{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:18px;font-size:14px;color:var(--sandInk);border-top:2px dashed light-dark(#d3b678,#6b5a3c)}
@@ -149,6 +153,24 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit;fo
         <div class="game"><div class="phone"><img src="assets/over/benoemen.webp" alt="Benoemen: een prentje van een spin" width="360" height="761" loading="lazy"></div><b>Benoemen</b><span>Zeg hoe elk prentje heet.</span><a class="try" href="verbind.html?voorbeeld=prentjes" aria-label="Probeer Benoemen">Probeer</a></div>
         <div class="game"><div class="phone"><img src="assets/over/verbergen.webp" alt="Verbergen: een paars vakje verstopt de naam van een planeet" width="360" height="761" loading="lazy"></div><b>Verbergen</b><span>Wat staat er onder het paarse vakje?</span><a class="try" href="verbind.html?voorbeeld=zonnestelsel" aria-label="Probeer Verbergen">Probeer</a></div>
       </div>
+
+      <h2>Aardrijkskunde</h2>
+      <p class="lead">Waar ligt Spanje? Tik het land aan op de kaart, in vijf niveaus: eerst onze vakantielanden, later heel Europa en de wereld. Op het voorbeeldblad Wereldkaart wijs je de werelddelen aan.</p>
+      <div class="games een">
+        <div class="game"><div class="phone"><img src="assets/over/landen.webp" alt="Landen: een kaart van Europa met bolletjes, en de vraag Waar ligt Nederland?" width="360" height="761" loading="lazy"></div><b>Landen<span class="tag">beta</span></b><span>Waar ligt dit land? Tik het aan op de kaart.</span><a class="try" href="landen.html" aria-label="Probeer Landen">Probeer</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band spaar">
+    <div class="in">
+      <h2>Samen spelen en sparen</h2>
+      <p class="lead">Elke afgewerkte ronde levert wortels op. Met de wortels koop je iets leuks, en met de sneeuwballen ga je achter de vos aan.</p>
+      <div class="games">
+        <div class="game"><div class="phone"><img src="assets/over/uitdaging.webp" alt="Uitdaging: drie rondes, Letters, Woorden en Rekenen, onder elkaar en een knop Start" width="360" height="761" loading="lazy"></div><b>Uitdaging<span class="tag">beta</span></b><span>Kies een paar spelletjes na elkaar, verzamel sneeuwballen en ga achter de vos aan.</span><a class="try" href="uitdaging.html" aria-label="Probeer Uitdaging">Probeer</a></div>
+        <div class="game"><div class="phone"><img src="assets/over/wortels.webp" alt="Wie speelt er: de spelers Lotte en Milan, en de keuze tussen Samen en Elk apart" width="360" height="761" loading="lazy"></div><b>Wortels</b><span>Elke afgewerkte ronde levert wortels op, voor de familiepot of voor elk kind apart.</span><a class="try" href="./" aria-label="Open Huiswerk Konijn">Bekijk</a></div>
+        <div class="game"><div class="phone"><img src="assets/over/winkel.webp" alt="De Winkel: een plank met een knuffel, een zak sneeuwballen, een boek, een dansje en een koekje, elk met een prijs in wortels" width="360" height="761" loading="lazy"></div><b>Winkel<span class="tag">beta</span></b><span>Geef de wortels uit aan iets leuks thuis, zoals frietjes op vrijdag, of aan sneeuwballen.</span><a class="try" href="winkel.html" aria-label="Probeer Winkel">Probeer</a></div>
+      </div>
     </div>
   </section>
 
@@ -158,7 +180,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit;fo
       <p class="lead">Kort, rustig en zonder gedoe. Een rondje duurt een paar minuten.</p>
       <div class="list">
         <div class="item"><i style="background:var(--yes)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></svg></i><div><b>Lief voor je kind</b><p>Een fout is een klein stapje terug. Elk rondje haalt de finish.</p></div></div>
-        <div class="item"><i style="background:var(--g1)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><div><b>Alles blijft op je toestel</b><p>Geen account, geen cookies, geen reclame. Foto's verlaten je gsm niet, tenzij je zelf deelt.</p></div></div>
+        <div class="item"><i style="background:var(--g1)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><div><b>Alles blijft op je toestel</b><p>Geen account, geen cookies, geen reclame. Namen, wortels en foto's blijven op je gsm, tenzij je zelf een oefening deelt (de namen en wortels gaan nooit mee).</p></div></div>
         <div class="item"><i style="background:var(--pur)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></i><div><b>Een app op je beginscherm</b><p>Zet Huiswerk Konijn op je beginscherm. Daarna werkt het ook zonder internet.</p></div></div>
         <div class="item"><i style="background:var(--g2)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></i><div><b>Bewaren en vooruitgang</b><p>Bewaar een oefening en zie bij elke keer hoeveel juist en fout.</p></div></div>
       </div>
