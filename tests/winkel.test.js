@@ -175,4 +175,53 @@ test('the old klimslim-spelers data is read as before', () => {
   assert.deepStrictEqual(W.state(), old);
 });
 
+test('own things: add, price, buy, edit, remove', () => {
+  fam(100, 0, 0);
+  assert.strictEqual(S.customized(), false);
+  const it = S.saveItem({ name: '  Naar het zwembad ', w: '35' });
+  assert.strictEqual(it.name, 'Naar het zwembad');
+  assert.strictEqual(S.price(it), 35);
+  assert.ok(/^[a-z]{10}$/.test(it.id));
+  assert.strictEqual(S.shelf().length, S.WAREN.length + 1); // the standard shelf stays, the new thing is added
+  const r = S.buy(it.id);
+  assert.strictEqual(r.kind, 'treat');
+  assert.strictEqual(w('Anna'), 65);
+  S.saveItem({ id: it.id, name: 'Zwembad', w: 40 });
+  assert.strictEqual(S.price(S.find(it.id)), 40);
+  assert.strictEqual(S.shelf().length, S.WAREN.length + 1);
+  S.removeItem(it.id);
+  assert.ok(S.buy(it.id).error); // off the shelf: cannot be bought any more
+  assert.strictEqual(S.state().open.length, 1);
+  assert.strictEqual(S.state().open[0].name, 'Naar het zwembad'); // still on 'Nog te krijgen', and it can be undone
+  S.undo(r.buy.id);
+  assert.strictEqual(w('Anna'), 100);
+});
+
+test('own things: a standard thing can change price or go; reset brings the standard shelf back', () => {
+  fam(100, 0, 0);
+  S.saveItem({ id: 'koekje', name: 'Koekje', w: 7 });
+  assert.strictEqual(S.buy('koekje').price, 7);
+  S.removeItem('film');
+  assert.ok(!S.shelf().some(x => x.id === 'film'));
+  assert.ok(S.find('film')); // still known, for the list
+  const sn = S.shelf().find(x => x.id === 'sneeuwballen');
+  assert.strictEqual(sn.balls, 10); // the snowballs keep what they are
+  S.resetShelf();
+  assert.strictEqual(S.customized(), false);
+  assert.strictEqual(S.price(S.find('koekje')), 50);
+  assert.ok(S.shelf().some(x => x.id === 'film'));
+});
+
+test('own things: refused input and strange storage', () => {
+  assert.ok(S.saveItem({ name: '', w: 5 }).error);
+  assert.ok(S.saveItem({ name: 'x', w: 0 }).error);
+  assert.ok(S.saveItem({ name: 'x', w: 1.5 }).error);
+  assert.ok(S.saveItem({ name: 'x', w: 10000 }).error);
+  assert.strictEqual(S.customized(), false);
+  const x = S.norm({ shelf: [{ id: 'a', name: 'Een', w: 3 }, { id: 'a', name: 'Dubbel', w: 3 }, { id: 'B!', name: 'Slecht', w: 3 }, { id: 'c', name: '', w: 3 }, { id: 'd', name: 'Gratis', w: 0 }, { id: 'e', name: 'Bol', w: 4, pic: 'x1', balls: 'veel' }] });
+  assert.deepStrictEqual(x.shelf, [{ id: 'a', name: 'Een', w: 3 }, { id: 'e', name: 'Bol', w: 4 }]);
+  assert.strictEqual('shelf' in S.norm({ shelf: 'x' }), false);
+  assert.deepStrictEqual(S.norm({ shelf: [] }).shelf, []); // an empty shelf is allowed
+});
+
 console.log(`${n} tests ok`);

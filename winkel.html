@@ -50,6 +50,15 @@
 .ware[aria-disabled=true] .price{background:transparent;box-shadow:none;color:light-dark(#5b4523,#fff6df);font-weight:600;font-size:16px}
 .ware.got .pic{animation:wGot .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes wGot{40%{transform:scale(1.18) rotate(-6deg)}}
+/* the family changes the shelf: Aanpassen, then a thing opens its form; Iets toevoegen */
+.shelfBar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.shelfBar .spBtn{padding:0 18px;font-size:17px;min-height:48px}
+.shelfBar[hidden],#resetBtn[hidden]{display:none}
+#resetBtn{margin:0 auto}
+.shelf .empty{grid-column:1/-1;margin:0 0 12px;text-align:center;font:600 17px/1.3 var(--ui);color:light-dark(#2a1d00,#fff6df)}
+.shelf.editing .ware .pic{outline:3px dashed var(--wood);outline-offset:2px}
+.shelf.editing .ware::before{content:"✎";position:absolute;top:0;right:6px;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font:700 17px var(--ui);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+#form .spForm input+label,#form .spForm .l2{margin-top:12px}
 /* Nog te krijgen */
 .todo{padding:14px 14px 10px}
 .todo h2{margin:0 0 8px;font:600 20px var(--ui)}
@@ -97,6 +106,8 @@
     <div class="card bag" id="bag" hidden><span id="bagPic"></span><span class="n" id="bagN"></span><button class="big" id="hunt1">Op vossenjacht!</button></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="shelf" id="shelf" role="group" aria-label="De rekken"></div>
+    <div class="shelfBar"><button type="button" class="spBtn ok" id="addBtn" hidden>Iets toevoegen</button><button type="button" class="spBtn" id="editBtn" aria-pressed="false">Aanpassen</button></div>
+    <button type="button" class="spDel" id="resetBtn" hidden>Standaardrek terugzetten</button>
     <section class="card todo" id="todo" hidden aria-labelledby="todoT"><h2 id="todoT">Nog te krijgen</h2><ul id="todoList"></ul></section>
   </section>
 
@@ -109,6 +120,19 @@
     <p id="jHint" aria-live="polite"></p>
   </section>
 </main>
+
+<div class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="formT"><div class="panel">
+  <h2 id="formT" tabindex="-1"></h2>
+  <div class="spForm">
+    <label for="fName">Wat?</label>
+    <input id="fName" type="text" maxlength="40" autocomplete="off" enterkeyhint="next">
+    <label for="fW" class="l2">Prijs in wortels</label>
+    <input id="fW" type="number" inputmode="numeric" min="1" max="9999" step="1" enterkeyhint="done">
+    <p class="warn" id="fWarn" aria-live="polite"></p>
+    <div class="spBtns"><button type="button" class="spBtn ok" id="fSave">Bewaren</button><button type="button" class="spBtn" id="fNo">Annuleren</button></div>
+    <button type="button" class="spDel" id="fDel" hidden>Weghalen</button>
+  </div>
+</div></div>
 
 <div class="sheet" id="ask" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="panel ask">
   <div class="pic" id="askPic" aria-hidden="true"></div>
@@ -155,20 +179,30 @@ const PICS={
 };
 const pic=it=>PICS[it&&it.pic]||PICS.cadeau;
 
-/* the shelf, built once (so a button keeps its focus); state() sets what it costs and what is still needed */
-const items=Winkel.WAREN.filter(it=>Winkel.price(it)>0);
-$('shelf').innerHTML=items.map(it=>`<button type="button" class="ware" data-id="${esc(it.id)}"><span class="pic">${pic(it)}</span><span class="nm">${esc(it.name)}</span><span class="price"></span></button>`).join('');
+/* the shelf: built again only when what is on it changed (so a button keeps its focus); draw() sets what it costs and what is still needed.
+   A thing the family added has no drawing: it gets the present. Aanpassen: a tap opens the thing's form instead of buying */
+let editing=false,shelfKey='';
+function buildShelf(){
+  const items=Winkel.shelf().filter(it=>Winkel.price(it)>0),key=JSON.stringify(items.map(it=>[it.id,it.name,it.pic||'']));
+  if(key===shelfKey)return;shelfKey=key;
+  $('shelf').innerHTML=items.length?items.map(it=>`<button type="button" class="ware" data-id="${esc(it.id)}"><span class="pic">${pic(it)}</span><span class="nm">${esc(it.name)}</span><span class="price"></span></button>`).join('')
+    :'<p class="empty">Het rek is leeg. Tik op Aanpassen om iets toe te voegen.</p>';
+}
 $('bagPic').innerHTML=Uitdaging.BASKET;
 
 function draw(){
+  buildShelf();
+  $('shelf').classList.toggle('editing',editing);$('editBtn').textContent=editing?'Klaar':'Aanpassen';$('editBtn').setAttribute('aria-pressed',editing);
+  $('addBtn').hidden=!editing;$('resetBtn').hidden=!(editing&&Winkel.customized());
   const s=Wortels.state(),me=s.list.find(p=>p.id===s.cur),have=Wortels.shown(),apart=s.pot==='apart'&&me;
   $('purse').innerHTML=`${C}<b>${have}</b><span>${apart?'van '+esc(me.name):'in de familiepot'}</span>`;
   $('purse').setAttribute('aria-label',`${wortels(have)} ${apart?'van '+me.name:'in de familiepot'}`);
   for(const b of $('shelf').children){
     const it=Winkel.find(b.dataset.id),n=Winkel.price(it),need=n-have;
-    b.setAttribute('aria-disabled',need>0);
-    b.querySelector('.price').innerHTML=need>0?`nog ${need} ${C}`:`${C}${n}`;
-    b.setAttribute('aria-label',`${it.name}, ${wortels(n)}${need>0?`, nog ${need} nodig`:''}`);
+    const off=need>0&&!editing;
+    b.setAttribute('aria-disabled',off);
+    b.querySelector('.price').innerHTML=off?`nog ${need} ${C}`:`${C}${n}`;
+    b.setAttribute('aria-label',editing?`${it.name}, ${wortels(n)}, aanpassen`:`${it.name}, ${wortels(n)}${need>0?`, nog ${need} nodig`:''}`);
   }
   const nb=Winkel.balls();
   $('bag').hidden=!nb;$('bagN').textContent=balls(nb);
@@ -199,11 +233,12 @@ $('ask').addEventListener('click',e=>{
   const o=asking;asking=null;$('ask').classList.remove('on');
   refocus();o.go();
 });
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ask').classList.contains('on'))unask()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('ask').classList.contains('on'))unask();else if($('form').classList.contains('on'))closeForm()});
 
 $('shelf').addEventListener('click',e=>{
   const b=e.target.closest('.ware');if(!b||asking)return;
   const it=Winkel.find(b.dataset.id),n=Winkel.price(it);
+  if(editing)return openForm(it);
   if(b.getAttribute('aria-disabled')==='true'){say(`${it.name}: nog ${wortels(n-Wortels.shown())} nodig.`);return}
   const s=Wortels.state(),me=s.list.find(p=>p.id===s.cur);
   ask({item:it,title:`${esc(it.name)} kopen voor <span style="display:inline-flex;align-items:center;gap:4px">${n} ${C}</span>?`,sub:me?'Voor '+me.name:'',yes:'Kopen',
@@ -216,6 +251,36 @@ $('shelf').addEventListener('click',e=>{
       if(r.kind==='balls')say(`${balls(it.balls)} in de zak! Op vossenjacht?`);
       else{say(`${it.name}: staat bij Nog te krijgen.`);const li=$('todoList').firstElementChild;if(li&&!reduce())li.classList.add('new')}
     }});
+});
+/* the form for a thing of the shelf: name and price in wortels (no drawing). Weghalen asks first; a thing already bought stays on 'Nog te krijgen' */
+let formItem=null,formBack=null;
+function openForm(it){
+  formItem=it||null;formBack=document.activeElement;
+  $('formT').textContent=it?'Aanpassen':'Iets nieuws';
+  $('fName').value=it?it.name:'';$('fW').value=it?Winkel.price(it):'';$('fWarn').textContent='';$('fDel').hidden=!it;
+  $('form').classList.add('on');$('formT').focus();
+}
+function closeForm(){$('form').classList.remove('on');formItem=null;if(formBack&&formBack.isConnected&&formBack.focus)formBack.focus({preventScroll:true})}
+function saveForm(){
+  const r=Winkel.saveItem({id:formItem&&formItem.id,name:$('fName').value,w:$('fW').value.trim()===''?0:Number($('fW').value)});
+  if(r.error){$('fWarn').textContent=r.error;return}
+  const was=formItem;closeForm();say(was?`${r.name}: bewaard.`:`${r.name}: staat op het rek.`);draw();
+}
+$('addBtn').addEventListener('click',()=>openForm(null));
+$('editBtn').addEventListener('click',()=>{editing=!editing;draw();say('')});
+$('fSave').addEventListener('click',saveForm);$('fNo').addEventListener('click',closeForm);
+$('form').addEventListener('click',e=>{if(e.target===$('form'))closeForm()});
+$('fName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fW').focus()}});
+$('fW').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveForm()}});
+$('fDel').addEventListener('click',()=>{
+  const it=formItem;if(!it)return;closeForm();
+  ask({item:it,title:`${esc(it.name)} van het rek halen?`,sub:'Wat al gekocht is, blijft bij Nog te krijgen.',yes:'Weghalen',undo:true,
+    go(){Winkel.removeItem(it.id);draw();say(`${it.name}: van het rek.`)}});
+});
+$('resetBtn').addEventListener('click',()=>{
+  if(asking)return;
+  ask({item:null,title:'Het standaardrek terugzetten?',sub:'Je eigen dingen en prijzen verdwijnen van het rek.',yes:'Terugzetten',undo:true,
+    go(){Winkel.resetShelf();draw();say('Het standaardrek staat weer klaar.')}});
 });
 $('todoList').addEventListener('click',e=>{
   const g=e.target.closest('[data-got]'),u=e.target.closest('[data-undo]');
