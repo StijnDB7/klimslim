@@ -1,7 +1,7 @@
 ---
 title: De Winkel opent traag
 type: bug
-status: todo
+status: done
 priority: normal
 game: all
 added: 2026-12-20
@@ -26,3 +26,4 @@ Find out where the time goes on a real phone, then cut it. Suspects, in order:
 ## Notes
 - 2026-12-20: measured on a laptop with Playwright (4x slower CPU): the shop is not slower than the other pages. Fast 4G (40 ms, 1.5 Mbit/s): load 390 ms, first paint 228 ms (Rekenen 569 / 248 ms). Slow 4G (150 ms, 200 kbit/s, no compression): load 1.95 s, first paint 1.0 s (Rekenen 2.4 s / 0.98 s). No long tasks and no script errors; the shelf is drawn at once. So the delay is the loading (many files, network first), not the shop's own code. Not measured on a real phone, and the test server did not compress files like Cloudflare does.
 - 2026-12-20: the parent sent a phone screenshot (v101, iPhone): from home the shop first shows the bar with the name and wortels, but an empty purse and an empty shelf frame, until the page's own script has run. Cause: `winkel.html` ran its script only after 13 other scripts, including the fox hunt's. Fixed in v102: `snowball.js`, `uitdaging.js` and `jacht.js` load after the first draw (`loadHunt()`), and the shop stays hidden (`data-wait`) until the shelf is drawn, so no empty frame. Suspects 2 and 3 (network-first service worker, the `.html` redirect) are still open; check on the phone whether it is quick enough now, then set this to done.
+- 2026-12-20: v103, the parent chose it: `sw.js` opens every page from a saved, complete set of one version and fetches updates in the background, so no page waits for the network any more (suspects 2 and 3). Tested with Playwright and a Cloudflare-like server: with 0.8 s delay per request the shelf shows in 0.08 s; upgrade from the old `sw.js`, a new version, a download that fails halfway, a removed file and the server down all work. Not measured on a real phone.

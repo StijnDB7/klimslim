@@ -10,7 +10,8 @@ Use huiswerkkonijn.com for every absolute link (e.g. `og:image` in `over.html`).
 Pushing to `main` publishes to the public site. Push when the work is clear and checked; ask the user first only when in doubt
 (see "When to push" under Backlog).
 Every page shows a small version in the bottom right corner (`--ver` at the end of `assets/base.css`).
-Bump it in every commit: `v<commit count including this commit> · <dd-mm-yyyy>` (count = `git rev-list --count HEAD` + 1).
+Bump it in every commit: `v<commit count including this commit> · <dd-mm-yyyy>` (count = `git rev-list --count HEAD` + 1; in a shallow clone: the last `--ver` + 1).
+`sw.js` uses it to see that there is a new version: without a new `--ver`, phones keep the old files for up to a day. While testing a push, the new version shows on the second page load.
 
 The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and this file are in English.
 
@@ -69,8 +70,8 @@ The user interface is in Dutch (Flemish: dates use `nl-BE`). Code, comments and 
 | `demir/` | Not served. Brainstorm and goal list for the Demir sheets (minimumdoelen derde kleuterklas): `README.md`, `doelen.md` |
 | `assets/fonts/` | Fredoka (UI) and Andika (reading), SIL Open Font License, self-hosted |
 | `manifest.json`, `assets/icon-*.png`, `assets/apple-touch-icon.png` | Installable app: name, home-screen icons (the PNGs are drawn from `assets/icon.svg`) |
-| `tests/` | Not served. `node tests/winkel.test.js`: the money of the winkel (plain `assert`, a fake localStorage) |
-| `sw.js` | Offline support: keeps a copy of the site's own files on the device (never `/api/`); network first, the copy when offline. Its `FILES` list must name every page and asset |
+| `tests/` | Not served. `node tests/winkel.test.js`: the money of the winkel (plain `assert`, a fake localStorage). `node tests/sw.test.js`: `FILES` in `sw.js` is complete |
+| `sw.js` | Offline support: and quick pages: keeps a copy of the site's own files on the device (never `/api/`). Every page opens from the saved set (all `FILES` of one version together, never mixed); each page load compares `--ver` with the server and downloads a new set in the background, used from the next page on once complete. Files outside `FILES` (example sheets) are network first. Its `FILES` list must name every page and asset (`node tests/sw.test.js` checks it) |
 
 ## Design
 

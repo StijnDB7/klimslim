@@ -1,12 +1,18 @@
-/* Offline support. Keeps a copy of Huiswerk Konijn's own files on this device, so the games open without internet
-   after the first visit. Nothing is sent anywhere: only same-origin GET requests are handled, and /api/ is left alone.
-   Network first: online you always get the newest version (a push shows up on the next load);
-   only when the network fails is the saved copy used. Except the fonts, which never change: cache first, so a page
-   never waits for them and never swaps font while you look (if a font file ever changes, give it a new file name). No timeout on purpose: deciding per file would let a slow
-   connection mix new files with old ones (a new flash.js with an old share.js), which breaks the page.
+/* Offline support, and quick pages. Keeps a copy of Huiswerk Konijn's own files on this device, so every page opens at once
+   and also without internet after the first visit. Nothing is sent anywhere: only same-origin GET requests are handled, and /api/ is left alone.
+   Saved copy first, per set: all FILES of one version are saved together in one cache (a set). A page and its scripts always come from
+   the same set, so new files are never mixed with old ones (a new flash.js with an old share.js breaks the page).
+   Every time a page opens, check() compares --ver in assets/base.css on the server with the set in use. Is it another version, then the whole new set
+   is downloaded in the background, and only when it is complete do the pages opened after that use it. An open page keeps its own set.
+   So: ALWAYS bump --ver with a commit, or phones only notice it after a day (DAY: then the set is renewed anyway).
+   Files that are not in FILES (example sheets, pictures of over.html) are still network first, with the copy in EXTRA when offline.
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
-const CACHE='klimslim-sw-1';
+const SET='klimslim-set-';            // + the time it was made: one complete version of the site
+const META='klimslim-meta';           // one entry: which set is in use, {name, ver, at, prev}
+const EXTRA='klimslim-sw-1';          // the files outside FILES, as they were last seen (before v103: everything)
+const DAY=20*3600e3;
+const OLD=self.location.hostname==='klimslim.stijndb7.workers.dev'; // the old address only forwards (worker/index.js): never answer from a copy there
 const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','uitdaging.html','winkel.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/wortels.js','assets/spelers.js','assets/round.js','assets/help.js',
@@ -29,30 +35,76 @@ async function store(cache,k,res){
   await cache.put(k,new Response(body,{status:200,headers:{'content-type':res.headers.get('content-type')||body.type}}));
 }
 
-self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(cache=>Promise.all(FILES.map(f=>
-    fetch(new URL(f,self.registration.scope),{cache:'no-cache'}).then(r=>store(cache,key(r.url||f),r)).catch(()=>{})
-  ))).then(()=>self.skipWaiting()));
-});
+/* the set in use */
+const metaKey=()=>new URL('__set',self.registration.scope).href;
+let now=null;
+async function current(){
+  if(!now)now=await caches.match(metaKey(),{cacheName:META}).then(r=>r?r.json():null).catch(()=>null);
+  return now;
+}
+const fresh=f=>fetch(new URL(f,self.registration.scope),{cache:'no-cache'}); // asks the server, but an unchanged file is not sent again
+const verOf=css=>(/--ver:"([^"]*)"/.exec(css)||[])[1]||'';
+async function liveVer(){const r=await fresh('assets/base.css');if(!r.ok)throw new Error('no version');return verOf(await r.text())}
+
+/* download a whole new set; it only counts when every file came in and the site did not change meanwhile.
+   A file that is gone (404) is left out: the page then asks the network */
+async function build(){
+  const name=SET+Date.now(),old=await current();
+  try{
+    const cache=await caches.open(name);
+    await Promise.all(FILES.map(async f=>{
+      if(f.startsWith('assets/fonts/')){const r=await caches.match(key(f));if(r)return cache.put(key(f),r)} // fonts never change (a new font gets a new name)
+      const r=await fresh(f);
+      if(r.status===404)return;
+      if(!r.ok)throw new Error(f+' '+r.status);
+      await store(cache,key(f),r);
+    }));
+    const css=await cache.match(key('assets/base.css')),ver=css?verOf(await css.text()):'';
+    if(ver!==await liveVer())throw new Error('changed meanwhile');
+    const next={name,ver,at:Date.now(),prev:old?old.name:''};
+    await (await caches.open(META)).put(metaKey(),new Response(JSON.stringify(next),{headers:{'content-type':'application/json'}}));
+    now=next;
+  }catch(e){await caches.delete(name);throw e}
+  // the set before this one stays, for pages that are still open; older ones go
+  for(const k of await caches.keys())if(k.startsWith(SET)&&k<now.name&&k!==now.prev)await caches.delete(k);
+}
+let busy=null;
+function check(){
+  return busy||(busy=(async()=>{
+    const c=await current();
+    if(!c||Date.now()-c.at>DAY||await liveVer()!==c.ver)await build();
+  })().catch(()=>{}).finally(()=>{busy=null})); // offline or cut off: the set in use stays, the next page tries again
+}
+
+self.addEventListener('install',e=>{e.waitUntil((OLD?Promise.resolve():build()).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{
-  // only this script's own old caches ('klimslim' was the first name); 'klimslim-delen' belongs to share.js (opened links)
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k==='klimslim'||k.startsWith('klimslim-sw'))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  // only this script's own first cache ('klimslim'); 'klimslim-delen' belongs to share.js (opened links)
+  e.waitUntil(caches.delete('klimslim').then(()=>self.clients.claim()));
 });
 
-self.addEventListener('fetch',e=>{
-  const req=e.request;
-  const url=new URL(req.url);
-  // only the site's own files: never other sites, never the /api/ of the Worker (shared exercises)
-  if(req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith(new URL('api/',self.registration.scope).pathname))return;
-  const k=key(req.url);
-  // fonts never change: the saved copy right away (no network wait, no font swap on every page), else the network
-  if(url.pathname.includes('/assets/fonts/')){
-    e.respondWith(caches.match(k).then(r=>r||fetch(req).then(res=>{const c=res.clone();e.waitUntil(caches.open(CACHE).then(cache=>store(cache,k,c)));return res})));
-    return;
+/* which set an open page came from, so its scripts come from there too */
+const pages=new Map();
+async function answer(e,k){
+  const req=e.request,nav=req.mode==='navigate';
+  // a page inside a page (the settings in uitdaging.html) uses the set of the page around it
+  let set=(!nav||req.destination==='iframe')&&pages.get(e.clientId);
+  if(!set){const c=await current();set=c&&c.name}
+  if(nav&&set&&e.resultingClientId){pages.set(e.resultingClientId,set);if(pages.size>40)pages.delete(pages.keys().next().value)}
+  const hit=set&&await caches.match(k,{cacheName:set});
+  if(hit)return hit;
+  try{
+    const res=await fetch(req);
+    if(res.ok&&res.type==='basic'){const c=res.clone();e.waitUntil(caches.open(EXTRA).then(cache=>store(cache,key(res.url||req.url),c)).catch(()=>{}))}
+    return res;
+  }catch(err){
+    return await caches.match(k)||(nav&&await caches.match(key('./')))||Response.error();
   }
-  const net=fetch(req);
-  // registered first, so it clones the response before the page reads it; it may finish after the answer was given
-  e.waitUntil(net.then(res=>{if(!res.ok||res.type!=='basic')return;const c=res.clone();return caches.open(CACHE).then(cache=>store(cache,key(res.url||req.url),c))}).catch(()=>{}));
-  const saved=()=>caches.match(k).then(r=>r||(req.mode==='navigate'?caches.match(key('./')):undefined));
-  e.respondWith(net.catch(()=>saved().then(r=>r||Response.error())));
+}
+self.addEventListener('fetch',e=>{
+  const req=e.request,url=new URL(req.url);
+  // only the site's own files: never other sites, never the /api/ of the Worker (shared exercises)
+  if(OLD||req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith(new URL('api/',self.registration.scope).pathname))return;
+  const a=answer(e,key(req.url));
+  e.respondWith(a);
+  e.waitUntil(a.catch(()=>{}).then(()=>req.mode==='navigate'?check():undefined));
 });
