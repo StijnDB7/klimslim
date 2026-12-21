@@ -9,6 +9,9 @@
       answers a child needs after a Fout do not pay extra. RONDE is also the unit the winkel prices things in.
       A challenge (uitdaging.html) pays each of its rounds with this formula, plus STER per star, once at its end.
 
+      Pi (pi.html) has no fixed length: S is the furthest stone reached, and only lengte differs, so every extra stone earns less:
+        lengte = min(log2(1 + S / 5), 3)      without mistakes: 5 stones 10, 10: 16, 15: 20, 25: 26, 35 or more: 30; under 5 stones: 0
+
    2. The players and their wortels, kept on this device only (localStorage 'klimslim-spelers'; never in a shared link):
         {v: 1, list: [{id, name, w}], cur: id or null, pot: 'samen' | 'apart', loose: n}
       Wortels are always kept per player, also with Samen: the family pot is the sum of all players (plus loose), so switching
@@ -16,6 +19,7 @@
       to the first name added. Every write is in a try/catch: a full or blocked storage never stops a game.
 
    Wortels.ronde({steps, right, wrong}) -> n        Wortels.RONDE, Wortels.STER
+   Wortels.pi({steps, right, wrong}) -> n            the same for the game Pi, steps = the furthest stone (pay: Wortels.pi(...))
    Wortels.state() -> a copy of the stored state     Wortels.shown() -> the number at the top (the pot with Samen, the player's own with Elk apart)
    Wortels.pot(), Wortels.player(), Wortels.earn(n) -> shown
    Wortels.spend(n) -> false or {from: [{id, w}]}, Wortels.refund(from) -> shown (the winkel, assets/winkel.js)
@@ -23,13 +27,21 @@
    Every change fires the event 'wortels' on window (also when another tab changed it). */
 (function () {
   const RONDE = 10, STER = 2, MAXLEN = 3;
+  function loon(lengte, o) {
+    const J = Math.max(0, +o.right || 0), F = Math.max(0, +o.wrong || 0);
+    const juist = J + F ? J / (J + F) : 0;
+    return Math.round(RONDE * Math.min(lengte, MAXLEN) * (0.5 + 0.5 * juist));
+  }
   function ronde(o) {
     o = o || {};
     const S = Number.isFinite(+o.steps) && +o.steps > 0 ? +o.steps : 5;
-    const J = Math.max(0, +o.right || 0), F = Math.max(0, +o.wrong || 0);
-    const lengte = Math.min(S / 5, MAXLEN);
-    const juist = J + F ? J / (J + F) : 0;
-    return Math.round(RONDE * lengte * (0.5 + 0.5 * juist));
+    return loon(S / 5, o);
+  }
+  const PIMIN = 5;
+  function pi(o) {
+    o = o || {};
+    const S = +o.steps;
+    return Number.isFinite(S) && S >= PIMIN ? loon(Math.log2(1 + S / 5), o) : 0;
   }
 
   const KEY = 'klimslim-spelers', NAMELEN = 24, MAXP = 20;
@@ -125,7 +137,7 @@
   function setPot(m) { const s = load(); m = m === 'apart' ? 'apart' : 'samen'; if (s.pot !== m) { s.pot = m; save(s) } }
   const state = () => load();
 
-  const api = { RONDE, STER, ronde, state, shown, pot: () => pot(), player: () => player(), earn, spend, refund, add, rename, remove, choose, setPot, KEY };
+  const api = { RONDE, STER, ronde, pi, state, shown, pot: () => pot(), player: () => player(), earn, spend, refund, add, rename, remove, choose, setPot, KEY };
   if (typeof window !== 'undefined') window.Wortels = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

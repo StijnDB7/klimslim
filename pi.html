@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Pi · Huiswerk Konijn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* the number so far: two lines of a wooden card, the newest pairs always in view (it scrolls, so the child can look back) */
+#getal{border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:17px;padding:6px 12px}
+#num{height:92px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;font:700 34px/46px var(--read);color:var(--ink);display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:12px}
+#num::-webkit-scrollbar{display:none}
+#num span{height:46px}
+#num span:last-child:not(:first-child){color:var(--link)}
+#tip{margin:0;font:600 16px/1.3 var(--ui);color:var(--muted);text-align:center;min-height:1.3em}
+/* the 4 choices, and in the same place the 3 pairs after a mistake (so nothing jumps) */
+#spel{display:grid}
+#spel>*{grid-area:1/1;min-width:0}
+#spel>.weg{visibility:hidden}
+#keuze{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#keuze button,#drie b{font:700 40px/1 var(--read);border-radius:20px;color:var(--ink);background:var(--card);border:2.5px solid var(--wood);display:grid;place-items:center}
+#keuze button{min-height:clamp(80px,11svh,104px);padding:0;cursor:pointer;box-shadow:0 5px 0 var(--wood);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+#keuze button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--wood)}
+#keuze button.nope{background:var(--no);border-color:var(--noD);box-shadow:0 5px 0 var(--noD);color:#fff;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#fout{display:flex;flex-direction:column;gap:12px}
+#drie{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#drie b{font-size:46px}
+#drie b:first-child{border-color:var(--yes);border-width:4px}
+#fout .big{padding:14px 8px}
+#klaar{align-self:center;min-width:150px;min-height:48px;margin-top:2px;border:0;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12);font:600 18px var(--ui);cursor:pointer}
+#klaar:disabled{opacity:.45}
+@media (max-height:700px){#keuze button{min-height:62px}#num{height:46px}#fout{gap:8px}#fout .big{padding:9px 8px}}
+#eind{display:none;text-align:center;padding:18px 16px}
+#eind h2{margin:0;font:600 26px/1.25 var(--ui)}
+#eind h2:focus{outline:none}
+#eind p{margin:8px 0 0;font:600 18px var(--ui);color:var(--muted)}
+#again{display:none}
+#app.won #eind{display:block}#app.won #again{display:flex}
+#app.won #tip,#app.won #spel,#app.won #klaar{display:none}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="bar" data-q="pi" data-end="none"><h1>Pi</h1></div>
+
+  <div id="getal" class="card"><div id="num" role="group" aria-label="Pi tot nu toe" tabindex="0"></div></div>
+
+  <div id="hill"></div>
+
+  <p id="tip" role="status"></p>
+  <div id="spel">
+    <div id="keuze" role="group" aria-label="Welke twee cijfers komen nu?"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
+    <div id="fout" class="weg"><div id="drie"></div><button class="big" id="verder" type="button">Verder</button></div>
+  </div>
+  <button id="klaar" type="button">Klaar</button>
+
+  <div id="eind" class="card"><h2 id="eindT" tabindex="-1"></h2><p id="eindR"></p></div>
+  <button class="big warm" id="again" type="button">Nog eens!</button>
+</main>
+
+<script src="assets/reward.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
+<script src="assets/round.js"></script>
+<script src="assets/help.js"></script>
+<script src="assets/pi-cijfers.js"></script>
+<script src="assets/pi.js"></script>
+<script>
+/* Pi: how many digits of pi do you know? The child starts at 3 and taps the next two digits, 4 choices each time; the game
+   checks itself. The digits, the choices and the record: assets/pi-cijfers.js. The rabbit on its endless path: assets/pi.js.
+   After a mistake the next 3 pairs show until Verder, then the rabbit goes 3 stones back. A mistake never ends the game.
+   Differences from the game contract, all on purpose:
+   - no fixed length and no finish: the child stops with Klaar (or knows all 1000 digits). So no 'Stappen tot de finish', no settings;
+   - always its own (hidden) scene, not the reward chosen on home, so fight.js and snowball.js are not loaded;
+   - no Delen and no Bewaren (share.js is not loaded): there is nothing to set, and the record stays on this device;
+   - the wortels: S is the furthest stone of this game, with the logarithmic length of Wortels.pi; under 5 stones nothing.
+   Leaving with Terug pays and logs nothing; the record is written at every new stone, so it stays. A reload starts a new game. */
+{
+const $=id=>document.getElementById(id);
+const app=$('app'),knop=[...$('keuze').children];
+const reward=Reward($('hill'),{game:'pi',pairs:Pi.PAREN,best:Pi.record,back:Pi.terug});
+const DUBBEL=350; // ms: a second tap this soon after the buttons changed is a double tap, not an answer
+/* pos: the stone the child is at (the scene hops after it); ver: the furthest stone of this game; had: the record before it;
+   fase: 'kies' (4 choices), 'mis' (the wrong button shakes), 'drie' (the 3 pairs), 'einde' */
+let pos=0,ver=0,had=0,fase='einde',sinds=0,score={right:0,wrong:0,t0:0},ronde=0,wie='',chain=Promise.resolve();
+const nu=f=>{fase=f;sinds=performance.now()};
+const mag=f=>fase===f&&performance.now()-sinds>=DUBBEL;
+/* the hops, one after another; the answers do not wait for them */
+function move(fn){const r=ronde;chain=chain.then(()=>r===ronde?fn():null).catch(()=>{});return chain}
+
+function getal(){
+  const n=$('num'),want=pos+1; // '3,' and a span per pair
+  while(n.children.length>want)n.lastChild.remove();
+  while(n.children.length<want){const s=document.createElement('span'),i=n.children.length;s.textContent=i?Pi.PAREN[i-1]:'3,';n.appendChild(s)}
+  n.scrollTop=n.lastChild.offsetTop-n.firstChild.offsetTop+46-n.clientHeight; // whole lines of 46px
+}
+function vraag(){
+  $('fout').classList.add('weg');$('keuze').classList.remove('weg');
+  Pi.keuzes(pos).forEach((p,i)=>{knop[i].textContent=p;knop[i].classList.remove('nope')});
+  $('klaar').disabled=!ver;nu('kies');
+}
+function start(){
+  ronde++;pos=ver=0;had=Pi.record();wie=Pi.wie();score={right:0,wrong:0,t0:0};chain=Promise.resolve();
+  app.classList.remove('won');reward.reset();getal();vraag();sinds=0;
+  $('tip').textContent='Pi begint met 3. Welke twee cijfers komen nu?';
+}
+$('keuze').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!mag('kies'))return;
+  if(!score.t0)score.t0=Date.now();
+  if(b.textContent===Pi.PAREN[pos])juist();else mis(b);
+});
+function juist(){
+  score.right++;pos++;getal();
+  if(pos>ver){ver=pos;Pi.haal(ver);if(had&&ver===had+1)$('tip').textContent='Verder dan ooit!';else $('tip').textContent=''}
+  else $('tip').textContent='';
+  const hop=move(()=>reward.up());
+  if(pos>=Pi.MAX)einde(hop);else vraag();
+}
+function mis(b){
+  const r=ronde;score.wrong++;nu('mis');b.classList.add('nope');$('tip').textContent='';
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  setTimeout(()=>{
+    if(r!==ronde||fase!=='mis')return;
+    $('drie').replaceChildren(...Pi.volgende(pos).map(p=>{const x=document.createElement('b');x.textContent=p;return x}));
+    $('keuze').classList.add('weg');$('fout').classList.remove('weg');nu('drie');
+    $('tip').textContent='Zo gaat pi verder. Zeg het samen.';$('verder').focus({preventScroll:true});
+  },800);
+}
+$('verder').addEventListener('click',()=>{
+  if(!mag('drie'))return;
+  pos=Pi.terug(pos);getal();$('tip').textContent='';move(()=>reward.down());vraag();knop[0].focus({preventScroll:true});
+});
+$('klaar').addEventListener('click',()=>{if(ver&&fase!=='einde')einde(chain)});
+/* the end, once: only a running game can end, and a new one starts at 3 */
+function einde(hops){
+  const r=ronde,S=ver,n=S*2,{right,wrong,t0}=score;nu('einde');
+  $('eindT').textContent=`Je kent ${n} cijfers van pi!`;
+  $('eindR').textContent=S>had?(had?`Nieuw record! Het vorige was ${had*2} cijfers.`:'Dat is je eerste record!'):`Record: ${had*2} cijfers`;
+  Round.end({app,reward,play:{game:'pi',name:null,kind:'pi',ms:Date.now()-t0,right,wrong,skip:0,info:n+' cijfers'},
+    pay:Wortels.pi({steps:S,right,wrong}),wait:hops,alive:()=>r===ronde})
+    .then(()=>{if(r===ronde){sinds=performance.now();$('eindT').focus({preventScroll:true})}});
+}
+$('again').addEventListener('click',()=>{if(mag('einde'))start()});
+/* the browser kept this page and somebody else plays now: a new game for the new player */
+addEventListener('pageshow',e=>{if(e.persisted&&Pi.wie()!==wie)start()});
+start();
+}
+</script>
+</body>
+</html>

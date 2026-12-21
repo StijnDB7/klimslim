@@ -13,10 +13,10 @@ const META='klimslim-meta';           // one entry: which set is in use, {name, 
 const EXTRA='klimslim-sw-1';          // the files outside FILES, as they were last seen (before v103: everything)
 const DAY=20*3600e3;
 const OLD=self.location.hostname==='klimslim.stijndb7.workers.dev'; // the old address only forwards (worker/index.js): never answer from a copy there
-const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','uitdaging.html','winkel.html','bewaard.html','hulp.html','over.html','manifest.json',
+const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','pi.html','uitdaging.html','winkel.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/wortels.js','assets/spelers.js','assets/round.js','assets/help.js',
-  'assets/flash-cfg.js','assets/flash.js','assets/uitdaging.js','assets/jacht.js','assets/winkel.js','assets/winkel-data.js','assets/detect.js','assets/woorden-nl.js','assets/dingen.js','assets/kaart.js','assets/bladen.js',
+  'assets/flash-cfg.js','assets/flash.js','assets/uitdaging.js','assets/jacht.js','assets/winkel.js','assets/winkel-data.js','assets/detect.js','assets/woorden-nl.js','assets/dingen.js','assets/kaart.js','assets/bladen.js','assets/pi-cijfers.js','assets/pi.js',
   'voorbeelden/wereldkaart.svg','voorbeelden/landen-west.svg','voorbeelden/landen-europa.svg','voorbeelden/landen-wereld.svg',
   'assets/fonts/andika-400.woff2','assets/fonts/andika-700.woff2','assets/fonts/fredoka.woff2',
   'assets/icon.svg','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/apple-touch-icon.png'];

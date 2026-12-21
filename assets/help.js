@@ -246,6 +246,21 @@ window.Help = (() => {
       ],
       tip: 'Elk niveau brengt nieuwe landen en neemt de landen van de vorige mee: ongeveer 3 op de 5 vragen gaan over de nieuwe landen, de rest is herhaling. **1**: België, Nederland, Frankrijk, Duitsland, Spanje en Italië (een kaart van West-Europa). **2**: het Verenigd Koninkrijk, Portugal, Oostenrijk, Griekenland, Zwitserland, Turkije en Luxemburg (vanaf hier de kaart van Europa). **3**: Ierland, Denemarken, Noorwegen, Zweden, Finland, IJsland, Polen, Tsjechië en Kroatië. **4**: de andere landen van Europa, zonder de dwergstaten. **5**: de wereld: de landen van de Wereldkaart (België, China, Japan, Canada, India, Brazilië, de Verenigde Staten en Rusland) en Marokko, Egypte, Zuid-Afrika, Mexico, Argentinië en Australië (de herhaling speelt op de kaart van Europa). Het niveau verandert nooit vanzelf: kies zelf een hoger niveau bij het tandwiel. Een ronde is 5 landen (of 8, 10, 15: Stappen tot de finish). Op niveau 1 staan er hoogstens 6 rondjes, daarna 8; landen die heel dicht bij elkaar liggen, komen soms niet samen op de kaart.'
     },
+    /* Pi (pi.html): the digits of pi in pairs, an endless path (assets/pi.js, assets/pi-cijfers.js) */
+    pi: {
+      group: 'demir', tag: 'Hoe ver raak jij?', beta: true,
+      href: 'pi.html', color: 'var(--pur)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5Q5 6 8 6h12"/><path d="M9.5 6Q9.5 14 6.5 18.5"/><path d="M15.5 6v9.5Q15.5 18.5 18.5 18"/></svg>',
+      name: 'Pi',
+      intro: 'Hoeveel cijfers van pi ken jij? Pi begint met 3,14 en stopt nooit.',
+      steps: [
+        'Je start bij **3,** en je kind tikt welke twee cijfers er nu komen: kies uit 4 knoppen.',
+        'Juist: het konijn springt een steen verder, en op de steen staan de twee cijfers.',
+        'Fout: je ziet de volgende 3 stukjes van pi. Zeg ze samen hardop en tik **Verder**. Ze gaan weer weg, het konijn gaat 3 stenen terug, en je speelt gewoon door.',
+        'De **vlag** staat op de verste steen waar deze speler ooit was. Raak je erover?',
+        'Genoeg gespeeld? Tik **Klaar**: dan zie je hoeveel cijfers je kent.'
+      ],
+      tip: 'Er is geen klok en geen finish. De eerste keer is het gokken: door elke fout leer je de volgende 3 stukjes, en door de stap terug oefen je ze meteen. **Klaar** geeft wortels vanaf 5 stenen: 5 stenen zonder fouten geven er 10, 15 stenen 20, en vanaf 35 stenen 30 (het meeste). Met **Terug** krijg je geen wortels, maar het record blijft. Elke speler heeft een eigen record, alleen op dit toestel. Huiswerk Konijn kent 1000 cijfers.'
+    },
     planeten: {
       group: 'demir', tag: 'Welke planeet is dit?',
       href: 'verbind.html?voorbeeld=planeten', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M3 15c0-3 4-4.500 9-4.500s9 1.500 9 4.500c0 1.800-3 3-6.500 3.300"/></svg>',
