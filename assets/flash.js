@@ -157,7 +157,7 @@ function cased(t){if(GAME==='colors')return t;if(GAME==='count')return t[0]==='�
    Never the same sum twice in a row, not 4 + 3 right after 3 + 4. A Fout comes back later (retry in pick()). */
 const pmOps=()=>cfg.ops.filter(o=>o==='+'||o==='−'),tbOps=()=>cfg.ops.filter(o=>o==='×'||o==='÷');
 const split=(op,n,a)=>op==='+'?{t:`${a} + ${n-a}`,r:n,a,b:n-a,op,n}:{t:`${n} − ${a}`,r:n-a,a,b:n-a,op,n};
-function table(){const op=tbOps()[ri(0,tbOps().length-1)],n=cfg.tabs[ri(0,cfg.tabs.length-1)],k=ri(1,10);return op==='×'?{t:`${n} × ${k}`,r:n*k}:{t:`${n*k} ÷ ${n}`,r:k}}
+function table(){const op=tbOps()[ri(0,tbOps().length-1)],n=cfg.tabs[ri(0,cfg.tabs.length-1)],k=ri(1,10);return op==='×'?{t:`${k} × ${n}`,r:n*k}:{t:`${n*k} ÷ ${n}`,r:k}}
 function anySum(n=cfg.getal){const o=pmOps();return split(o[ri(0,o.length-1)],n,ri(1,n-1))}
 /* Tot N: a sum with no number above N; the result (+) or start (−) evenly from lo to N */
 function totSum(){

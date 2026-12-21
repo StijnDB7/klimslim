@@ -66,7 +66,7 @@ window.Help = (() => {
         'Je kind tikt het antwoord met de cijfers onder de kaart.',
         'Huiswerk Konijn kijkt zelf na. Is het fout, dan mag je kind nog eens proberen.'
       ],
-      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ typ je de tafels: 6 geeft 6 × 1 tot 6 × 10, meerdere tafels kan ook (2, 5, 10). Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
+      tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ typ je de tafels: 6 geeft 1 × 6 tot 10 × 6, meerdere tafels kan ook (2, 5, 10). Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
     /* for the youngest (3-4) */
     kleuren: {
