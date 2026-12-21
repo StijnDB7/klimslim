@@ -7,16 +7,16 @@
    The same shelf for the whole family. To add a thing or change a price, change one line here. */
 (function () {
   const WAREN = [
-    { id: 'knuffel', name: 'Knuffel van papa', rondes: 1, pic: 'hart' },
-    { id: 'sneeuwballen', name: 'Zak met 10 sneeuwballen', rondes: 2, pic: 'sneeuw', balls: 10 },
-    { id: 'boek', name: 'Boek kiezen om te lezen', rondes: 3, pic: 'boek' },
-    { id: 'dansje', name: 'Gek dansje van papa', rondes: 4, pic: 'dans' },
-    { id: 'koekje', name: 'Koekje', rondes: 5, pic: 'koekje' },
-    { id: 'spel', name: 'Samen een gezelschapsspel spelen', rondes: 6, pic: 'spel' },
-    { id: 'bedtijd', name: 'Kwartier later naar bed', rondes: 10, pic: 'maan' },
-    { id: 'film', name: 'Film kiezen', rondes: 15, pic: 'film' },
-    { id: 'frietjes', name: 'Frietjes op vrijdag', rondes: 20, pic: 'friet' },
-    { id: 'ijsjes', name: 'IJsjes als ontbijt', rondes: 30, pic: 'ijs' }
+    { id: 'knuffel', name: 'Knuffel van papa', rondes: 2, pic: 'hart' },
+    { id: 'sneeuwballen', name: 'Zak met 10 sneeuwballen', rondes: 4, pic: 'sneeuw', balls: 10 },
+    { id: 'boek', name: 'Boek kiezen om te lezen', rondes: 6, pic: 'boek' },
+    { id: 'dansje', name: 'Gek dansje van papa', rondes: 8, pic: 'dans' },
+    { id: 'koekje', name: 'Koekje', rondes: 10, pic: 'koekje' },
+    { id: 'spel', name: 'Samen een gezelschapsspel spelen', rondes: 12, pic: 'spel' },
+    { id: 'bedtijd', name: 'Kwartier later naar bed', rondes: 20, pic: 'maan' },
+    { id: 'film', name: 'Film kiezen', rondes: 30, pic: 'film' },
+    { id: 'frietjes', name: 'Frietjes op vrijdag', rondes: 40, pic: 'friet' },
+    { id: 'ijsjes', name: 'IJsjes als ontbijt', rondes: 60, pic: 'ijs' }
   ];
   if (typeof window !== 'undefined') window.WINKEL_WAREN = WAREN;
   if (typeof module !== 'undefined') module.exports = WAREN;

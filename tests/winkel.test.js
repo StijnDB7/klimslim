@@ -15,109 +15,109 @@ const set = (list, cur, pot, loose) => localStorage.setItem(W.KEY, JSON.stringif
 const fam = (a, b, c, pot = 'samen', cur = 'a') => set([{ id: 'a', name: 'Anna', w: a }, { id: 'b', name: 'Ben', w: b }, { id: 'c', name: 'Cas', w: c }], cur, pot);
 
 test('prices come from RONDE', () => {
-  const want = { knuffel: 10, sneeuwballen: 20, boek: 30, dansje: 40, koekje: 50, spel: 60, bedtijd: 100, film: 150, frietjes: 200, ijsjes: 300 };
+  const want = { knuffel: 20, sneeuwballen: 40, boek: 60, dansje: 80, koekje: 100, spel: 120, bedtijd: 200, film: 300, frietjes: 400, ijsjes: 600 };
   assert.deepStrictEqual(Object.fromEntries(S.WAREN.map(x => [x.id, S.price(x)])), want);
-  assert.strictEqual(S.price(S.find('koekje')), 5 * W.RONDE);
+  assert.strictEqual(S.price(S.find('koekje')), 10 * W.RONDE);
 });
 
 test('Samen: the buyer first, then the one with the most', () => {
-  fam(20, 10, 40);
-  const r = S.buy('koekje'); // 50: Anna 20, then Cas (40) 30, Ben untouched
+  fam(40, 20, 80);
+  const r = S.buy('koekje'); // 100: Anna 40, then Cas (80) 60, Ben untouched
   assert.strictEqual(r.kind, 'treat');
-  assert.deepStrictEqual(r.buy.from, [{ id: 'a', w: 20 }, { id: 'c', w: 30 }]);
-  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [0, 10, 10]);
+  assert.deepStrictEqual(r.buy.from, [{ id: 'a', w: 40 }, { id: 'c', w: 60 }]);
+  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [0, 20, 20]);
   assert.strictEqual(r.buy.who, 'Anna');
   assert.strictEqual(S.state().open.length, 1);
 });
 
 test('Samen: a tie keeps the list order', () => {
-  fam(0, 30, 30);
-  assert.deepStrictEqual(S.buy('dansje').buy.from, [{ id: 'b', w: 30 }, { id: 'c', w: 10 }]);
+  fam(0, 60, 60);
+  assert.deepStrictEqual(S.buy('dansje').buy.from, [{ id: 'b', w: 60 }, { id: 'c', w: 20 }]);
 });
 
 test('Elk apart: only the buyer pays, and not more than she has', () => {
-  fam(30, 100, 100, 'apart');
+  fam(60, 200, 200, 'apart');
   assert.ok(S.buy('koekje').error);
-  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [30, 100, 100]);
+  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [60, 200, 200]);
   assert.strictEqual(S.state().open.length, 0);
   const r = S.buy('boek');
-  assert.deepStrictEqual(r.buy.from, [{ id: 'a', w: 30 }]);
-  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [0, 100, 100]);
+  assert.deepStrictEqual(r.buy.from, [{ id: 'a', w: 60 }]);
+  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [0, 200, 200]);
 });
 
 test('not enough in the family pot: nothing changes', () => {
-  fam(10, 10, 10);
+  fam(20, 20, 20);
   assert.ok(S.buy('koekje').error);
-  assert.strictEqual(sum(), 30);
+  assert.strictEqual(sum(), 60);
 });
 
 test('Gekregen takes it off the list and keeps the wortels spent', () => {
-  fam(200, 0, 0);
+  fam(400, 0, 0);
   const b = S.buy('film').buy;
   assert.ok(S.given(b.id));
   assert.strictEqual(S.state().open.length, 0);
-  assert.strictEqual(sum(), 50);
+  assert.strictEqual(sum(), 100);
   assert.strictEqual(S.undo(b.id), null); // given: it cannot be undone any more
-  assert.strictEqual(sum(), 50);
+  assert.strictEqual(sum(), 100);
 });
 
 test('undo gives back exactly what each player paid', () => {
-  fam(20, 10, 40);
+  fam(40, 20, 80);
   const b = S.buy('koekje').buy;
-  W.earn(5); // Anna plays on in between
+  W.earn(10); // Anna plays on in between
   assert.ok(S.undo(b.id));
-  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [25, 10, 40]);
+  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [50, 20, 80]);
   assert.strictEqual(S.state().open.length, 0);
   assert.strictEqual(S.undo(b.id), null); // a second tap gives nothing twice
-  assert.strictEqual(sum(), 75);
+  assert.strictEqual(sum(), 150);
 });
 
 test('the switch changes between buying and undoing', () => {
-  fam(20, 10, 40);
-  const b = S.buy('koekje').buy; // Samen: Anna 20, Cas 30
+  fam(40, 20, 80);
+  const b = S.buy('koekje').buy; // Samen: Anna 40, Cas 60
   W.setPot('apart');
   S.undo(b.id);
-  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [20, 10, 40]);
+  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [40, 20, 80]);
   W.setPot('samen'); W.choose('b');
-  const c = S.buy('boek').buy; // Ben 10, Cas 20
-  assert.deepStrictEqual(c.from, [{ id: 'b', w: 10 }, { id: 'c', w: 20 }]);
+  const c = S.buy('boek').buy; // Ben 20, Cas 40
+  assert.deepStrictEqual(c.from, [{ id: 'b', w: 20 }, { id: 'c', w: 40 }]);
   W.setPot('apart'); W.choose('c');
-  assert.ok(S.buy('knuffel').buy); // Cas pays her own 10 of her 20
+  assert.ok(S.buy('knuffel').buy); // Cas pays her own 20 of her 40
   W.setPot('samen');
   S.undo(c.id);
-  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [20, 10, 30]);
+  assert.deepStrictEqual([w('Anna'), w('Ben'), w('Cas')], [40, 20, 60]);
   for (const p of st().list) assert.ok(p.w >= 0);
 });
 
 test('a deleted player: with Samen to the one who plays, with Elk apart to the family pot (loose)', () => {
-  fam(0, 0, 60);
-  const b = S.buy('koekje').buy; // Cas 50
-  assert.deepStrictEqual(b.from, [{ id: 'c', w: 50 }]);
-  W.remove('c'); // Samen: Cas's 10 go to Anna (who plays)
-  assert.strictEqual(w('Anna'), 10);
+  fam(0, 0, 120);
+  const b = S.buy('koekje').buy; // Cas 100
+  assert.deepStrictEqual(b.from, [{ id: 'c', w: 100 }]);
+  W.remove('c'); // Samen: Cas's 20 go to Anna (who plays)
+  assert.strictEqual(w('Anna'), 20);
   S.undo(b.id);
-  assert.strictEqual(w('Anna'), 60);
-  assert.strictEqual(sum(), 60);
+  assert.strictEqual(w('Anna'), 120);
+  assert.strictEqual(sum(), 120);
 
-  fam(0, 0, 60, 'apart', 'c');
+  fam(0, 0, 120, 'apart', 'c');
   const d = S.buy('koekje').buy;
-  W.remove('c'); // Elk apart: Cas's 10 go with her
+  W.remove('c'); // Elk apart: Cas's 20 go with her
   S.undo(d.id);
   assert.deepStrictEqual([w('Anna'), w('Ben')], [0, 0]);
-  assert.strictEqual(st().loose, 50); // not lost, not given to another child
+  assert.strictEqual(st().loose, 100); // not lost, not given to another child
 });
 
 test('without players: from loose and back', () => {
-  set([], null, 'samen', 35);
+  set([], null, 'samen', 70);
   const b = S.buy('boek').buy;
-  assert.deepStrictEqual(b.from, [{ id: null, w: 30 }]);
+  assert.deepStrictEqual(b.from, [{ id: null, w: 60 }]);
   assert.strictEqual(b.who, '');
   S.undo(b.id);
-  assert.strictEqual(st().loose, 35);
+  assert.strictEqual(st().loose, 70);
 });
 
 test('snowballs go into the buyer\'s bag, not on the list; the hunt uses them', () => {
-  fam(50, 30, 0);
+  fam(100, 60, 0);
   const r = S.buy('sneeuwballen');
   assert.strictEqual(r.kind, 'balls');
   assert.strictEqual(S.state().open.length, 0);
@@ -126,7 +126,7 @@ test('snowballs go into the buyer\'s bag, not on the list; the hunt uses them', 
   assert.deepStrictEqual([S.balls('a'), S.balls('b')], [10, 20]);
   S.useBalls('b', 3); assert.strictEqual(S.balls('b'), 17);
   S.useBalls('b', 99); assert.strictEqual(S.balls('b'), 0);
-  assert.deepStrictEqual([w('Anna'), w('Ben')], [20, 0]); // Anna 20 for hers; Ben's 30 and then 10 from Anna for his two
+  assert.deepStrictEqual([w('Anna'), w('Ben')], [40, 0]); // Anna 40 for hers; Ben's 60 and then 20 from Anna for his two
 });
 
 test('snowballs bought before the first name go to the first player', () => {
@@ -154,7 +154,7 @@ test('never below 0, whatever the order', () => {
       assert.ok(st().loose >= 0);
     }
     ids.forEach(id => S.undo(id));
-    const balls = Object.values(S.state().balls).reduce((t, v) => t + v, 0) / 10 * 20; // snowballs are never given back
+    const balls = Object.values(S.state().balls).reduce((t, v) => t + v, 0) / 10 * 40; // snowballs are never given back
     const kept = sum() + balls;
     assert.ok(kept <= start, 'wortels made out of nothing');
   }
@@ -208,7 +208,7 @@ test('own things: a standard thing can change price or go; reset brings the stan
   assert.strictEqual(sn.balls, 10); // the snowballs keep what they are
   S.resetShelf();
   assert.strictEqual(S.customized(), false);
-  assert.strictEqual(S.price(S.find('koekje')), 50);
+  assert.strictEqual(S.price(S.find('koekje')), 100);
   assert.ok(S.shelf().some(x => x.id === 'film'));
 });
 
