@@ -9,10 +9,13 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    // the pages also go through the Worker, only to send the old workers.dev address to huiswerkkonijn.com;
-    // the other files (scripts, pictures) are served straight away, as before
-    "run_worker_first": ["/api/*", "/", "/index.html", "/letters.html", "/woorden.html", "/rekenen.html", "/verbind.html", "/bewaard.html", "/hulp.html", "/over.html"]
+    // only /api/* runs the Worker (free plan: 100,000 Worker requests a day); every page, script, style, font and picture is served as a static file
+    "run_worker_first": ["/api/*"]
   },
+  // the site lives on its own domain; the old klimslim.stijndb7.workers.dev address is switched off (December 2026, nobody used it)
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [ { "pattern": "huiswerkkonijn.com", "custom_domain": true } ],
   "kv_namespaces": [
     { "binding": "SHARES", "id": "08c2375a0cca406f8962dfa340decba3" }
   ],

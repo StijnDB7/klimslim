@@ -12,7 +12,6 @@ const SET='klimslim-set-';            // + the time it was made: one complete ve
 const META='klimslim-meta';           // one entry: which set is in use, {name, ver, at, prev}
 const EXTRA='klimslim-sw-1';          // the files outside FILES, as they were last seen (before v103: everything)
 const DAY=20*3600e3;
-const OLD=self.location.hostname==='klimslim.stijndb7.workers.dev'; // the old address only forwards (worker/index.js): never answer from a copy there
 const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','pi.html','uitdaging.html','winkel.html','bewaard.html','hulp.html','over.html','manifest.json',
   'assets/base.css','assets/flash.css','assets/fonts.css',
   'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/wortels.js','assets/spelers.js','assets/round.js','assets/help.js',
@@ -76,7 +75,7 @@ function check(){
   })().catch(()=>{}).finally(()=>{busy=null})); // offline or cut off: the set in use stays, the next page tries again
 }
 
-self.addEventListener('install',e=>{e.waitUntil((OLD?Promise.resolve():build()).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(build().then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{
   // only this script's own first cache ('klimslim'); 'klimslim-delen' belongs to share.js (opened links)
   e.waitUntil(caches.delete('klimslim').then(()=>self.clients.claim()));
@@ -103,7 +102,7 @@ async function answer(e,k){
 self.addEventListener('fetch',e=>{
   const req=e.request,url=new URL(req.url);
   // only the site's own files: never other sites, never the /api/ of the Worker (shared exercises)
-  if(OLD||req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith(new URL('api/',self.registration.scope).pathname))return;
+  if(req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith(new URL('api/',self.registration.scope).pathname))return;
   const a=answer(e,key(req.url));
   e.respondWith(a);
   e.waitUntil(a.catch(()=>{}).then(()=>req.mode==='navigate'?check():undefined));

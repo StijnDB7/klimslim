@@ -5,7 +5,7 @@
 
 Small homework games for young children (about 3 to 8), played on a parent's phone or tablet.
 The child answers out loud; the parent taps **Juist** or **Fout**; a little reward scene moves forward or back.
-Live on Cloudflare Workers at **https://huiswerkkonijn.com** (custom domain; the old klimslim.stijndb7.workers.dev address forwards its pages there, `OLD_HOST` in `worker/index.js`), connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off.
+Live on Cloudflare Workers at **https://huiswerkkonijn.com** (custom domain, set in `wrangler.jsonc`; the old klimslim.stijndb7.workers.dev address is switched off with `workers_dev: false`; only `/api/*` runs the Worker, `run_worker_first`), connected to the GitHub repo StijnDB7/klimslim, branch `main`; GitHub Pages is switched off.
 Use huiswerkkonijn.com for every absolute link (e.g. `og:image` in `over.html`).
 Pushing to `main` publishes to the public site. Push when the work is clear and checked; ask the user first only when in doubt
 (see "When to push" under Backlog).
@@ -248,4 +248,4 @@ Never force-push.
 
 - The code review of December 2026 (`backlog/code-review-2026-12.md`) lists what is still copied or too big (verbind.html: its sheets are in `assets/bladen.js` now, the games still share one block; the flash-card settings in three places, reward scenes and a reset during a hop), with a card for each.
 
-- Branch previews: Preview URLs are on in Cloudflare (a pushed branch should get `<branch>-klimslim.stijndb7.workers.dev`), but not tried yet.
+- Branch previews: Preview URLs are on in Cloudflare (a pushed branch should get `<branch>-klimslim.stijndb7.workers.dev`; `preview_urls: true` in `wrangler.jsonc` keeps them on although `workers_dev` is false), but not tried yet.
