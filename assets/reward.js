@@ -172,7 +172,9 @@
     const api = {
       get pos() { return inner.pos }, get steps() { return inner.steps }, get busy() { return inner.busy },
       get game() { return id },
-      up: () => quiet(inner.up()).then(r => r === undefined ? inner.pos >= inner.steps : r), down: () => quiet(inner.down()),
+      up: o => quiet(inner.up(o)).then(r => r === undefined ? inner.pos >= inner.steps : r), down: () => quiet(inner.down()),
+      /* only the scene 'pi' has these (pi.html): the fox after a mistake, a light bulb on a stone reached with a hint */
+      fox: () => quiet(inner.fox && inner.fox()), lamp: (i, on) => { if (inner.lamp) inner.lamp(i, on) },
       win(text) { wonText = text || 'Hoera!'; quiet(inner.win(text)) },
       reset() { wonText = null; epoch++; inner.reset() },
       setSteps: n => inner.setSteps(n), idleWalk: () => inner.idleWalk(),

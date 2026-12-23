@@ -5,7 +5,9 @@
    A flag stands on the furthest stone ever; from there on it moves along, the first time with a short cheer.
    Every 5 stones something small grows on the bank. Only the stones in view are in the page, so a long path stays quick.
    Never in the chooser (hidden). Not like the other scenes: there is no finish (steps = the number of pairs we have), and
-   down() goes 3 stones back.
+   down() goes 3 stones back. fox() is the joke after a mistake: the fox jumps out of the water and nips the rabbit's behind
+   (or peeks first, or misses and falls flat; a still picture with reduced motion). lamp(i, on) puts a light bulb on stone i: reached with a hint.
+   up({flag: false}) hops without the flag following (a stone reached with a hint is not a record yet).
    Reward(el, {game: 'pi', steps, pairs: ['14', ...], best: () => the furthest stone (read at a reset), back: pos => the stone after a mistake})
    Needs reward.js and rabbit.js (the drawing of the rabbit and the carrot) first. */
 (function () {
@@ -20,6 +22,10 @@
 .piCheer{opacity:0;transition:opacity .2s}.piCheer.on{opacity:1}
 .piPath .piCheer text{font-family:var(--ui);fill:#fff;stroke:#1d2b3a;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
 #hill[data-reward=pi] .count{top:8px;bottom:auto}
+.piPath .say text{fill:#fff}.piPath .rbSay text{fill:#e23b2e}
+.piBulb{pointer-events:none}
+.piBit{display:none}.piBit.on{display:inline}
+.piFoxRing{fill:none;stroke:#fff;stroke-width:2;opacity:0}
 `;
   function addCss() {
     if (document.getElementById('pi-css')) return;
@@ -38,6 +44,7 @@
   const SVG = (kit, draw) => `
 <svg class="rbRace piPath" viewBox="0 43 360 207" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <defs>${kit.SKY_DEFS}
+  <clipPath id="piFoxClip"><rect x="-300" y="0" width="1000" height="208"/></clipPath>
   <linearGradient id="gMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hillTop)"/><stop offset="1" style="stop-color:var(--hillBot)"/></linearGradient>
 </defs>
 <g transform="translate(0 34)">${kit.SKY}</g>
@@ -51,8 +58,13 @@ ${strip('piNear', NEARW, TUFTS)}
 <g class="piWave" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:light-dark(#d9f1ff,#4a6da8)">${strip('piRip', NEARW, RIPPLES)}</g>
 <g id="piWorld"><path id="piBank" d="M-400,176 H-52 Q-30,190 -44,212 Q-34,236 -58,252 H-400Z" fill="url(#gMeadow)"/><g id="piStones"></g>
 <g id="piFlag"><line y2="-62" stroke="#7a5532" stroke-width="3" stroke-linecap="round"/><circle cy="-63" r="2.8" fill="#ffc928"/><path class="piFlag" d="M1,-61 C9,-64 16,-57 27,-59 L22,-51.5 L27,-44 C16,-42 9,-49 1,-46Z" style="fill:var(--no)" stroke="#1d2b3a" stroke-width=".6"/></g></g>
+<g clip-path="url(#piFoxClip)"><g id="piFox" style="display:none">${draw.fox()}
+  <g class="piBit" id="piFluff" transform="translate(24 -14)"><circle r="3" fill="#fff"/><circle cx="2.6" cy="1" r="2.2" fill="#fff"/><circle cx="-1" cy="2.4" r="2" fill="#fff"/></g>
+  <g class="piBit" id="piCarrotBit" transform="translate(23 -13) rotate(18)"><path d="M-1,0 l-5,-3.4 M-1,0 l-5.4,.8 M-1,0 l-3.6,4" stroke="#3fae3a" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M-1,-2.4 L10,0 L-1,2.4Z" fill="#ff8a1f"/></g>
+</g></g>
 <ellipse id="rbShadow" rx="16" ry="3.4" fill="#000" opacity=".18"/>
 <g id="rabbit">${draw.rabbit()}</g>
+<g id="piSplash" opacity="0" fill="#fff"><ellipse class="piFoxRing" cy="0" rx="18" ry="4"/><circle cx="-16" cy="-6" r="2.4"/><circle cx="-9" cy="-13" r="2"/><circle cx="12" cy="-10" r="2.2"/><circle cx="18" cy="-4" r="1.8"/><circle cx="2" cy="-16" r="1.8"/></g>
 <g id="piCheer" class="piCheer" transform="translate(180 92)"><text text-anchor="middle" font-size="30" font-weight="700">Nieuw record!</text></g>
 </svg>`;
 
@@ -63,7 +75,10 @@ ${strip('piNear', NEARW, TUFTS)}
     host.innerHTML = SVG(kit, draw) + '<span class="count"></span>';
     const svg = host.querySelector('svg'), q = s => svg.querySelector(s), count = host.querySelector('.count');
     const rabbit = q('#rabbit'), shadow = q('#rbShadow'), world = q('#piWorld'), stonesG = q('#piStones'), side = q('#piSide'), flagG = q('#piFlag'), cheer = q('#piCheer');
-    let pos = 0, moving = false, at = 0, flag = 0, first = true, cheerTimer = 0; // at: where the rabbit is now, in stones; first: no cheer yet in this game
+    const foxEl = q('#piFox'), splash = q('#piSplash'), bits = [q('#piFluff'), q('#piCarrotBit')];
+    const lamps = new Set(); // stones reached with a hint, not counted yet
+    let drag = true;         // does the flag follow the rabbit on this hop
+    let fixed = 0, pos = 0, moving = false, at = 0, flag = 0, first = true, cheerTimer = 0; // at: where the rabbit is now, in stones; first: no cheer yet in this game
     const cls = (add, ...c) => c.forEach(n => rabbit.classList.toggle(n, add));
     const put = (el, x, y, s) => el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})${s || ''}`);
 
@@ -73,14 +88,15 @@ ${strip('piNear', NEARW, TUFTS)}
     function stone(i) {
       const w = 27 + (i * 7) % 4, el = g(stonesG, `<ellipse cy="33" rx="${w + 5}" ry="7" fill="#fff" opacity=".35"/>
         <path d="M${-w},2 Q${-w - 2},33 ${-w + 7},34 H${w - 7} Q${w + 2},33 ${w},2Z" fill="#d3cabb"/><ellipse cy="1" rx="${w}" ry="7.5" fill="#f1eadd"/>
-        <text y="27.5" text-anchor="middle" font-size="${i ? 23 : 26}"></text>`);
+        <text y="27.5" text-anchor="middle" font-size="${i ? 23 : 26}"></text>
+        <g class="piBulb" transform="translate(${w - 9} -6)" style="display:none"><circle r="9.5" fill="#fff" stroke="#1d2b3a" stroke-width="1.2"/><path d="M-3.4,3.6 H3.4 M-2.4,6 H2.4" stroke="#1d2b3a" stroke-width="1.4" stroke-linecap="round"/><path d="M-4.2,.6 Q-5.6,-3 -2.6,-5.4 Q0,-7.4 2.6,-5.4 Q5.6,-3 4.2,.6 Q3,2.4 2.6,3.6 H-2.6 Q-3,2.4 -4.2,.6Z" fill="#ffd23f" stroke="#1d2b3a" stroke-width="1"/></g>`);
       put(el, i * GAP, GROUND);
       const kind = i && i % 5 === 0 ? (i / 5) % 3 : -1;
       const extra = kind < 0 ? null : g(side, kind === 1 ? draw.carrot(false) : kind === 2 ? FLOWER : MUSHROOM);
-      const s = { el, text: el.querySelector('text'), extra, i };
+      const s = { el, text: el.querySelector('text'), bulb: el.querySelector('.piBulb'), extra, i };
       stones.set(i, s); label(s); return s;
     }
-    const label = s => { s.text.textContent = !s.i ? '3,' : s.i <= pos ? pairs[s.i - 1] : '' };
+    const label = s => { s.text.textContent = !s.i ? '3,' : s.i <= pos ? pairs[s.i - 1] : ''; s.bulb.style.display = lamps.has(s.i) ? '' : 'none' };
     function view(x, lift, flip) {
       at = x;
       const cam = x * GAP - RX, mid = Math.round(x), mod = (v, m) => ((v % m) + m) % m;
@@ -93,7 +109,7 @@ ${strip('piNear', NEARW, TUFTS)}
       }
       put(rabbit, RX, GROUND - lift, ` scale(${flip ? -RS : RS} ${RS})`);
       put(shadow, RX, GROUND + 1, ` scale(${Math.max(.45, 1 - lift / 60).toFixed(3)})`);
-      const f = Math.max(flag, x); flagG.style.display = f > 0 ? '' : 'none'; put(flagG, f * GAP + 21, GROUND);
+      const f = drag ? Math.max(flag, x) : flag; flagG.style.display = f > 0 ? '' : 'none'; put(flagG, f * GAP + 21, GROUND);
     }
     function say() {
       count.textContent = `Steen ${pos}` + (flag > pos ? ` · vlag op ${flag}` : '');
@@ -108,12 +124,13 @@ ${strip('piNear', NEARW, TUFTS)}
 
     const api = {
       get pos() { return pos }, get steps() { return steps }, get busy() { return moving },
-      async up() {
+      async up(o) {
         if (moving || pos >= steps) return pos >= steps;
-        moving = true; cls(false, 'rb-idle', 'rb-plaster'); cls(true, 'rb-hop');
+        const fl = !(o && o.flag === false); // the flag follows, unless the stone does not count yet (a hint)
+        moving = true; cls(false, 'rb-idle', 'rb-plaster'); cls(true, 'rb-hop'); drag = fl;
         await hop(pos + 1, 330, 20);
-        cls(false, 'rb-hop'); pos++;
-        if (pos > flag) { const had = flag; flag = pos; if (had && first) record(); else first = false }
+        cls(false, 'rb-hop'); pos++; drag = true;
+        if (fl && pos > flag) { const had = flag; flag = pos; if (had && first) record(); else first = false }
         say(); moving = false;
         return pos >= steps;
       },
@@ -125,10 +142,42 @@ ${strip('piNear', NEARW, TUFTS)}
         while (pos > to) { cls(true, 'rb-hop'); const n = pos - 1; await hop(n, 260, 12, true); pos = n; say() }
         cls(false, 'rb-hop'); view(pos, 0); say(); moving = false;
       },
+      lamp(i, on) { if (on) lamps.add(i); else lamps.delete(i); const s = stones.get(i); if (s) label(s) },
+      /* the fox: out of the water behind the rabbit, a nip, and back in. About a second; nothing else moves meanwhile */
+      async fox() {
+        if (moving) return;
+        moving = true; cls(false, 'rb-idle', 'rb-party', 'rb-munch');
+        const fx = RX - 46, UNDER = 262, TOP = 200, r = Math.random(), kind = r < .2 ? 'miss' : r < .45 ? 'peek' : 'bite';
+        const place = (y, rot) => put(foxEl, fx, y, ` scale(1.25)${rot ? ` rotate(${rot})` : ''}`);
+        const ring = on => { splash.setAttribute('opacity', on); put(splash, fx, 208) };
+        const bit = bits[Math.random() < .5 ? 0 : 1];
+        foxEl.style.display = ''; foxEl.setAttribute('class', ''); bits.forEach(b => b.classList.remove('on')); place(UNDER);
+        const jump = (ms, from, to, high) => tween(ms, k => place(from + (to - from) * k - Math.sin(Math.PI * k) * high));
+        if (kit.reduce()) { // a still picture: the fox next to the rabbit, the rabbit surprised
+          place(TOP + 8); cls(true, 'rb-ouch'); foxEl.classList.add('fox-giggle'); if (kind !== 'miss') bit.classList.add('on');
+          await new Promise(res => { fixed = setTimeout(res, 1000) });
+        } else if (kind === 'miss') { // too high: the fox goes over the rabbit's rear and falls flat in the water
+          ring(1); foxEl.classList.add('fox-giggle');
+          await tween(560, k => place(UNDER - Math.sin(Math.PI * k) * 86, k > .5 ? -80 * (k - .5) * 2 : 0)); // and splash, flat on his nose
+          cls(true, 'rb-party'); await sleep(260); cls(false, 'rb-party');
+        } else {
+          if (kind === 'peek') { place(224); ring(1); await sleep(380); } // only ears and eyes above the water
+          ring(1); await jump(kind === 'peek' ? 220 : 300, kind === 'peek' ? 224 : UNDER, TOP, 0);
+          foxEl.classList.add('fox-bite'); await sleep(110);
+          cls(true, 'rb-ouch'); try { navigator.vibrate && navigator.vibrate(30) } catch (e) { }
+          const up = tween(340, k => view(at, Math.sin(Math.PI * k) * 30)); // the rabbit jumps up
+          await sleep(120); foxEl.classList.remove('fox-bite'); foxEl.classList.add('fox-giggle'); bit.classList.add('on');
+          await up; view(at, 0); cls(false, 'rb-ouch'); await sleep(120);
+          await tween(230, k => place(TOP + (UNDER - TOP) * k * k)); // and down again
+        }
+        clearTimeout(fixed); ring(0); foxEl.style.display = 'none'; foxEl.setAttribute('class', ''); cls(false, 'rb-ouch');
+        moving = false;
+      },
       win(text) { cls(false, 'rb-idle'); cls(true, 'rb-party'); kit.party(host, text) },
       reset() {
         kit.clearParty(host); clearTimeout(cheerTimer); cheer.classList.remove('on');
         cls(false, 'rb-party', 'rb-hop', 'rb-rub', 'rb-plaster', 'rb-idle');
+        clearTimeout(fixed); foxEl.style.display = 'none'; foxEl.setAttribute('class', ''); splash.setAttribute('opacity', 0); cls(false, 'rb-ouch'); lamps.clear(); drag = true;
         pos = 0; moving = false; flag = Math.max(0, best() | 0); first = true; view(0, 0); say();
       },
       setSteps() { }, idleWalk() { cls(true, 'rb-idle') }

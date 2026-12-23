@@ -277,6 +277,6 @@ ${L.land || LAND(kit)}
     putFox(-50); putRabbit(xAt(pos)); layout(); label();
     return api;
   }
-  // draw: the rabbit and a carrot for another scene (pi.js); css() adds their styles (the svg needs the class rbRace, the rabbit the id rabbit)
-  Reward.register('rabbit', { name: 'Konijn', create, race: create, draw: { css: addCss, rabbit: () => RABBIT({}), carrot: CARROT } });
+  // draw: the rabbit, a carrot and the little fox for another scene (pi.js); css() adds their styles (the svg needs the class rbRace, the rabbit the id rabbit)
+  Reward.register('rabbit', { name: 'Konijn', create, race: create, draw: { css: addCss, rabbit: () => RABBIT({}), carrot: CARROT, fox: () => FOX({}) } });
 })();

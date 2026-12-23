@@ -255,11 +255,12 @@ window.Help = (() => {
       steps: [
         'Je start bij **3,** en je kind tikt welke twee cijfers er nu komen: kies uit 4 knoppen.',
         'Juist: het konijn springt een steen verder, en op de steen staan de twee cijfers.',
-        'Fout: je ziet de volgende 3 stukjes van pi. Zeg ze samen hardop en tik **Verder**. Ze gaan weer weg, het konijn gaat 3 stenen terug, en je speelt gewoon door.',
+        'Fout: een grappige vos springt uit het water en knabbelt aan het konijn (au!). Je ziet de volgende 3 stukjes van pi. Zeg ze samen hardop en tik **Verder**. Ze gaan weer weg, het konijn gaat 3 stenen terug, en je speelt gewoon door.',
+        'Weet je het niet? Tik **Hint**: het goede antwoord licht op. Het konijn springt gewoon verder, maar die steen krijgt een lampje en telt nog niet mee. Kom je er later zonder hint langs, dan telt hij wel.',
         'De **vlag** staat op de verste steen waar deze speler ooit was. Raak je erover?',
         'Genoeg gespeeld? Tik **Klaar**: dan zie je hoeveel cijfers je kent.'
       ],
-      tip: 'Er is geen klok en geen finish. De eerste keer is het gokken: door elke fout leer je de volgende 3 stukjes, en door de stap terug oefen je ze meteen. **Klaar** geeft wortels vanaf 5 stenen: 5 stenen zonder fouten geven er 10, 15 stenen 20, en vanaf 35 stenen 30 (het meeste). Met **Terug** krijg je geen wortels, maar het record blijft. Elke speler heeft een eigen record, alleen op dit toestel. Huiswerk Konijn kent 1000 cijfers.'
+      tip: 'Er is geen klok en geen finish. De eerste keer is het gokken: door elke fout leer je de volgende 3 stukjes, en door de stap terug oefen je ze meteen. Een hint mag zo vaak je wil, maar alleen stenen zonder hint tellen mee voor het aantal cijfers, het record en de wortels. **Klaar** geeft wortels vanaf 5 stenen: 5 stenen zonder fouten geven er 10, 15 stenen 20, en vanaf 35 stenen 30 (het meeste). Met **Terug** krijg je geen wortels, maar het record blijft. Elke speler heeft een eigen record, alleen op dit toestel. Huiswerk Konijn kent 1000 cijfers.'
     },
     planeten: {
       group: 'demir', tag: 'Welke planeet is dit?',

@@ -6,6 +6,10 @@
    Pi.keuzes(i, rnd)   the four choices for pair i, in random order: the right one once, three believable wrong ones
    Pi.volgende(i)      the 3 pairs shown after a mistake on pair i, the missed one first (fewer at the very end)
    Pi.terug(pos)       the stone after a mistake: 3 back, never before the start
+   Pi.spel()           what counts in one game: {ok: stones reached without a hint, lamp: stones reached with a hint, not counted yet}
+   Pi.raak(g, n, hint) the child reached stone n; true when it counts now for the first time. With a hint it does not count yet
+                       (it gets a light bulb); passing it again without a hint counts it, once and takes the bulb away
+   Pi.score(g)         the stones that count = what the end screen, the record and the wortels use (never more than the stones reached)
    Pi.record()         the furthest stone of the player who plays now; Pi.haal(n) keeps n when it is further -> the record
                        (localStorage 'klimslim-pi' = {v: 1, best: {<player id, or '-' for nobody>: n}}, only on this device).
                        A record from before the first name goes to the first player, as the loose wortels do. */
@@ -39,6 +43,15 @@
   const volgende = i => PAREN.slice(i, i + 3);
   const terug = pos => Math.max(0, pos - TERUG);
 
+  const spel = () => ({ ok: new Set(), lamp: new Set() });
+  function raak(g, n, hint) {
+    if (hint) { if (!g.ok.has(n)) g.lamp.add(n); return false }
+    g.lamp.delete(n);
+    if (g.ok.has(n)) return false;
+    g.ok.add(n); return true;
+  }
+  const score = g => g.ok.size;
+
   const KEY = 'klimslim-pi';
   function norm(s) {
     const best = {}, o = s && typeof s === 'object' && s.best && typeof s.best === 'object' ? s.best : {};
@@ -64,7 +77,7 @@
     const s = load(); s.best[wie()] = n; save(s); return n;
   }
 
-  const api = { CIJFERS, PAREN, MAX, KEY, keuzes, volgende, terug, norm, record, haal, wie };
+  const api = { CIJFERS, PAREN, MAX, KEY, keuzes, volgende, terug, spel, raak, score, norm, record, haal, wie };
   if (typeof window !== 'undefined') window.Pi = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

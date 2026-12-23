@@ -79,6 +79,37 @@ test('the record: per player, only ever further, kept in storage', () => {
   assert.deepStrictEqual(JSON.parse(data.get(P.KEY)), { v: 1, best: { [a]: 12, [b]: 3 } });
 });
 
+test('hints: a stone reached with a hint does not count until it is passed again without one', () => {
+  const g = P.spel();
+  assert.strictEqual(P.raak(g, 1, true), false);
+  assert.strictEqual(P.score(g), 0);
+  assert.deepStrictEqual([...g.lamp], [1]);
+  assert.strictEqual(P.raak(g, 2, false), true);
+  assert.strictEqual(P.score(g), 1);
+  assert.strictEqual(P.raak(g, 1, false), true); // back on stone 1 without a hint: it counts now, the bulb goes
+  assert.strictEqual(P.score(g), 2);
+  assert.strictEqual(g.lamp.size, 0);
+  assert.strictEqual(P.raak(g, 1, false), false); // only once
+  assert.strictEqual(P.raak(g, 2, true), false); // a hint on a stone that already counts changes nothing
+  assert.strictEqual(P.score(g), 2);
+  assert.strictEqual(g.lamp.size, 0);
+});
+
+test('hints: a game with only hints gives no record and no wortels; a mixed game counts only the stones without', () => {
+  const g = P.spel();
+  for (let n = 1; n <= 40; n++) P.raak(g, n, true);
+  assert.strictEqual(P.score(g), 0);
+  assert.strictEqual(W.pi({ steps: P.score(g), right: 0, wrong: 0 }), 0);
+  const h = P.spel();
+  for (let n = 1; n <= 12; n++) P.raak(h, n, n % 3 === 0);
+  assert.strictEqual(P.score(h), 8);
+  assert.strictEqual(P.haal(P.score(h)), Math.max(8, P.record())); // the record only ever goes further
+  // a mistake sends the rabbit back: the same stones again never count twice
+  for (let n = 10; n <= 12; n++) P.raak(h, n, false);
+  assert.strictEqual(P.score(h), 9); // 12 is new, 10 and 11 were counted already
+  assert.deepStrictEqual([...h.lamp].sort((x, y) => x - y), [3, 6, 9]);
+});
+
 test('norm: broken or strange storage', () => {
   for (const bad of [null, 5, 'x', [], { best: 'x' }, { best: { a: -1, b: 1.5, c: 501, 'D!': 4, e: '9' } }]) assert.deepStrictEqual(P.norm(bad), { v: 1, best: {} });
   data.set(P.KEY, '{not json'); assert.doesNotThrow(() => P.record());
