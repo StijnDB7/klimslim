@@ -1,0 +1,37 @@
+/* Gekke zinnen (gekkezinnen.html). --gz* are the paper of the pictures and the landscape of the scenes; the drawings keep their own colours */
+:root{--gzPaper:light-dark(#fffdf8,#dbe6f5);--gzSky:light-dark(#cdeafd,#6c87b8);--gzGras:light-dark(#8fdc6c,#4f9f57)}
+#zin{padding:10px 14px 11px;text-align:center;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);display:flex;flex-direction:column;justify-content:center;min-height:132px}
+#zin p{margin:0;text-wrap:balance}
+#naam{font:500 14px/1.3 var(--ui);color:var(--muted)}
+#tekst{font:700 26px/1.25 var(--read);user-select:text}
+#tekst.lang{font-size:22px;line-height:1.3}
+#nl{font:400 15px/1.35 var(--read);color:var(--muted);margin-top:3px!important}
+/* Ouder aan de overkant: the sentence upside down, it is at the top already */
+.across #zin{transform:rotate(180deg)}
+.across #zin{box-shadow:0 -5px 0 var(--wood)}
+#vraag{margin:0;text-align:center;font:600 20px/1.2 var(--ui)}
+#plek{--h:min(276px,34svh);min-height:var(--h);display:flex;flex-direction:column;gap:12px}
+#keuze{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:var(--h)}
+#keuze.drie{grid-template-columns:repeat(3,minmax(0,1fr));height:min(190px,var(--h));margin:auto 0}
+#keuze[hidden],#toneel[hidden],#next[hidden]{display:none}
+#keuze button{position:relative;min-width:44px;min-height:44px;padding:6px;border:3px solid var(--line);border-radius:18px;background:var(--gzPaper);cursor:pointer;overflow:hidden;transition:opacity .2s}
+#keuze button svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);display:block}
+#keuze.doen{height:auto;margin:auto 0}
+#keuze.doen button{background:var(--gzSky);aspect-ratio:360/216}
+#keuze.doen button svg{inset:0;width:100%;height:100%}
+#keuze button.ok{border-color:var(--yes);box-shadow:0 0 0 3px var(--yes)}
+#keuze.klaar button:not(.ok){opacity:.35}
+#keuze button.nope{animation:gzNope .4s}
+@keyframes gzNope{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+/* the hint: a gentle wiggle of the right picture; without motion a warm edge */
+#keuze button.wiebel{animation:gzWiebel 1.1s ease-in-out}
+@keyframes gzWiebel{20%,60%{transform:rotate(-3deg)}40%,80%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#keuze button.wiebel{border-color:#ffb020;box-shadow:0 0 0 3px #ffb020}}
+#toneel{border-radius:22px;overflow:hidden;box-shadow:0 5px 0 rgba(20,50,90,.12);aspect-ratio:360/216;background:var(--gzSky)}
+#toneel svg{display:block;width:100%;height:100%}
+.gzSky{fill:var(--gzSky)}.gzGras{fill:var(--gzGras)}
+#keuze .eyes{animation:none}
+#next{width:100%;padding:12px 8px 11px;font-size:20px}
+#again{display:none;margin-top:auto}.won #again{display:flex}
+.won #next{display:none}
+@media (max-height:700px){#zin{min-height:112px;padding:7px 12px}#tekst{font-size:22px}#tekst.lang{font-size:19px}#nl{font-size:14px}#vraag{font-size:18px}}

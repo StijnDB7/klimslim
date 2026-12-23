@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Gekke zinnen · Huiswerk Konijn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/gekke.css">
+</head>
+<body>
+<main id="app">
+  <div class="bar" data-q="gekkezinnen" data-end="gear" data-turn="de zin omdraaien"><h1>Gekke zinnen</h1></div>
+
+  <!-- for the parent: the sentence to read aloud, and small what it means -->
+  <div id="zin" class="card"><p id="naam"></p><p id="tekst"></p><p id="nl" lang="nl"></p></div>
+  <p id="vraag" aria-live="polite"></p>
+  <!-- for the child: the pictures to choose from, then the scene -->
+  <div id="plek"><div id="keuze" role="group" aria-labelledby="vraag"></div><div id="toneel" hidden></div>
+    <button class="big" id="next" hidden>Volgende zin</button></div>
+
+  <div id="hill"></div>
+
+  <button class="big warm" id="again">Nog eens!</button>
+</main>
+
+<!-- the settings: a full screen (.sheet.full in base.css) -->
+<div id="sheet" class="sheet full" role="dialog" aria-modal="true" aria-labelledby="st"><div class="panel">
+  <div class="sTop" data-q="gekkezinnen"><div class="sCol"><h2 id="st" tabindex="-1">Gekke zinnen</h2></div></div>
+  <div class="sBody" id="sBody"><div class="sCol">
+  <h3 id="taalLbl" style="margin-top:4px">Taal</h3>
+  <div class="seg" id="taal" role="group" aria-labelledby="taalLbl"><button data-t="fr">Frans</button><button data-t="en">Engels</button></div>
+  </div></div>
+  <div class="sFoot"><div class="sCol"><div class="warn" id="warn" role="alert"></div><button class="done" id="done">Start</button></div></div>
+</div></div>
+
+<script src="assets/reward.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/fight.js"></script>
+<script src="assets/snowball.js"></script>
+<script src="assets/share.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
+<script src="assets/round.js"></script>
+<script src="assets/help.js"></script>
+<script src="assets/gekke-data.js"></script>
+<script src="assets/gekke-prent.js"></script>
+<script src="assets/gekke.js"></script>
+</body>
+</html>

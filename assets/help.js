@@ -105,6 +105,21 @@ window.Help = (() => {
       ],
       tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft niet op Juist of Fout te tikken. Het konijn gaat hier nooit een stap terug. Tel samen hardop en laat je kind elk ding aanwijzen.'
     },
+    /* French and English: a parent reads a silly sentence, the child taps who and what, and the scene plays (gekkezinnen.html, assets/gekke*.js) */
+    gekkezinnen: {
+      group: 'lezen', tag: 'Frans en Engels met een ondeugend konijn', beta: true,
+      href: 'gekkezinnen.html', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.500h16a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-8L7 21v-4.500H4A1.500 1.500 0 0 1 2.500 15V6A1.500 1.500 0 0 1 4 4.500z"/><path d="M8.500 8.500v.6M15.500 8.500v.6"/><path d="M8 11.700q4 3.600 8 0z" fill="#fff"/></svg>',
+      name: 'Gekke zinnen',
+      intro: 'Frans of Engels leren met gekke zinnen: jij leest voor, je kind tikt de juiste prentjes, en dan gebeurt het echt.',
+      steps: [
+        'Kies **Frans** of **Engels** en tik **Start**.',
+        'Lees de zin bovenaan luid voor. Eronder staat klein wat hij betekent: dat is alleen voor jou.',
+        'Je kind tikt **wie** het doet, en daarna **wat**, **waar** of **wie nog**. Soms kiest je kind ook wat er gebeurt.',
+        'Juist: het tafereel speelt. Lees de zin gerust nog eens en tik **Volgende zin**. Fout: het prentje schudt even, probeer nog eens.',
+        'Een ronde is 5 zinnen: om de beurt een verhaaltje en een gekke mix.'
+      ],
+      tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft alleen voor te lezen. Wijs niet mee, maar lees de zin gerust nog eens, traag en met veel theater. De eerste rondes gebruiken weinig woorden, daarna komen er hoogstens 3 per ronde bij: eerst dieren en dingen, dan kleuren, dan getallen. Bij een nieuw woord kent je kind de andere prentjes al. Twijfelt je kind lang, dan wiebelt het juiste prentje even. Woorden komen terug, en een woord dat fout ging sneller. Dat onthoudt Huiswerk Konijn per speler en per taal, alleen op dit toestel. Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staat de zin rechtop voor jou.'
+    },
     /* a few flash-card rounds after each other, then a fox hunt with the snowballs they earned (uitdaging.html, assets/uitdaging.js, assets/jacht.js) */
     uitdaging: {
       group: 'lezen', tag: 'Rondes spelen, sneeuwballen verdienen en de vos bekogelen',
@@ -389,6 +404,7 @@ window.Help = (() => {
     const wb = help && window.Spelers ? Spelers.badge({ pick: 'pick' in el.dataset }) : null; // data-pick (the winkel): the name opens the list
     if (wb) help.before(wb);
     if (help && document.getElementById('yes') && !document.getElementById('across')) (wb || help).before(across());
+    else if (help && 'turn' in el.dataset) (wb || help).before(across(el.dataset.turn));
   }
   function top(el) {
     if (built.has(el)) return; built.add(el);
@@ -396,12 +412,14 @@ window.Help = (() => {
   }
   /* Ouder aan de overkant: on a page with Juist and Fout (#yes), a button left of "?" moves them to the top edge, turned 180°,
      for a parent sitting across the table; the card and the scene keep facing the child (CSS: .across in base.css).
-     One choice for every game on this device ('klimslim-overkant'); a page hides #across where its game checks itself. */
-  function across() {
+     One choice for every game on this device ('klimslim-overkant'); a page hides #across where its game checks itself.
+     A page without Juist and Fout but with something else for the parent (the sentence of Gekke zinnen) asks for the same button with
+     data-turn="<what it turns, for the label>" on its bar, and turns that part itself with .across in its own CSS. */
+  function across(what = 'Juist en Fout omdraaien') {
     const b = document.createElement('button'), KEY = 'klimslim-overkant';
     let on = false; try { on = localStorage.getItem(KEY) === '1' } catch (x) {}
     const set = () => { document.documentElement.classList.toggle('across', on); b.setAttribute('aria-pressed', on) };
-    b.className = 'icon'; b.id = 'across'; b.setAttribute('aria-label', 'Ouder aan de overkant: Juist en Fout omdraaien');
+    b.className = 'icon'; b.id = 'across'; b.setAttribute('aria-label', 'Ouder aan de overkant: ' + what);
     b.innerHTML = ICON.turn;
     b.addEventListener('click', () => { on = !on; set(); try { localStorage.setItem(KEY, on ? '1' : '0') } catch (x) {} });
     set(); return b;

@@ -1,0 +1,992 @@
+Gekke zinnen: every sentence, French | English | Dutch. Made by node tests/gekke-lijst.js from assets/gekke-data.js.
+
+== Verhaal: De grote koekjesroof
+Le lapin vole les biscuits du renard. | The rabbit steals the fox's cookies. | Het konijn steelt de koekjes van de vos.
+Le renard court après le lapin. | The fox chases the rabbit. | De vos zit het konijn achterna.
+Le lapin se cache derrière la vache. | The rabbit hides behind the cow. | Het konijn verstopt zich achter de koe.
+La vache fait un gros prout. | The cow does a big fart. | De koe laat een grote scheet.
+Le renard tombe dans le caca. | The fox falls into the poop. | De vos valt in de kaka.
+
+== Verhaal: Wie liet die scheet?
+L'éléphant fait un gros prout. | The elephant does a big fart. | De olifant laat een grote scheet.
+Le singe se cache sous le lit. | The monkey hides under the bed. | De aap verstopt zich onder het bed.
+La poule tombe dans le gâteau. | The chicken falls into the cake. | De kip valt in de taart.
+Papa court après l'éléphant. | Dad chases the elephant. | Papa zit de olifant achterna.
+Papa marche dans le caca. | Dad steps in the poop. | Papa trapt in de kaka.
+
+== Verhaal: Het feest van de kikker
+La grenouille danse avec le canard. | The frog dances with the duck. | De kikker danst met de eend.
+Le canard embrasse la grenouille. | The duck kisses the frog. | De eend kust de kikker.
+Le chien mange le gâteau de la grenouille. | The dog eats the frog's cake. | De hond eet de taart van de kikker op.
+La grenouille court après le chien. | The frog chases the dog. | De kikker zit de hond achterna.
+Le chien se cache derrière l'éléphant. | The dog hides behind the elephant. | De hond verstopt zich achter de olifant.
+
+== Verhaal: De gestolen tractor
+Le cochon vole le tracteur rouge. | The pig steals the red tractor. | Het varken steelt de rode tractor.
+Le mouton court après le cochon. | The sheep chases the pig. | Het schaap zit het varken achterna.
+Le cochon saute par-dessus la vache. | The pig jumps over the cow. | Het varken springt over de koe.
+Le cochon tombe dans le gâteau. | The pig falls into the cake. | Het varken valt in de taart.
+Le mouton embrasse le cochon. | The sheep kisses the pig. | Het schaap kust het varken.
+
+== Verhaal: De sokken van papa
+Le chat vole les chaussettes bleues de papa. | The cat steals Dad's blue socks. | De kat steelt de blauwe sokken van papa.
+Papa court après le chat. | Dad chases the cat. | Papa zit de kat achterna.
+Le chat saute par-dessus le bus. | The cat jumps over the bus. | De kat springt over de bus.
+Papa tombe dans les toilettes. | Dad falls into the toilet. | Papa valt in het toilet.
+La vache mange les chaussettes bleues de papa. | The cow eats Dad's blue socks. | De koe eet de blauwe sokken van papa op.
+
+== Verhaal: Opa op reis
+Papi conduit la voiture jaune. | Grandpa drives the yellow car. | Opa rijdt met de gele auto.
+Le chien mange la culotte de papi. | The dog eats Grandpa's underpants. | De hond eet de onderbroek van opa op.
+Papi court après le chien. | Grandpa chases the dog. | Opa zit de hond achterna.
+Le chien saute par-dessus le train. | The dog jumps over the train. | De hond springt over de trein.
+Papi dort dans le bateau. | Grandpa sleeps in the boat. | Opa slaapt in de boot.
+
+== Verhaal: Mamie op stap
+Mamie conduit le camion de pompiers. | Grandma drives the fire engine. | Oma rijdt met de brandweerwagen.
+Le crocodile danse avec mamie. | The crocodile dances with Grandma. | De krokodil danst met oma.
+Mamie lance trois tartes sur le crocodile. | Grandma throws three pies at the crocodile. | Oma gooit drie taarten naar de krokodil.
+Le crocodile met une culotte rose sur sa tête. | The crocodile puts pink underpants on his head. | De krokodil zet een roze onderbroek op zijn hoofd.
+Mamie dort dans la fusée. | Grandma sleeps in the rocket. | Oma slaapt in de raket.
+
+== Verhaal: De wortels van mama
+Le lapin vole les cinq carottes de maman. | The rabbit steals Mom's five carrots. | Het konijn steelt de vijf wortels van mama.
+Maman lance deux tartes sur le lapin. | Mom throws two pies at the rabbit. | Mama gooit twee taarten naar het konijn.
+Le lapin met un gâteau sur sa tête. | The rabbit puts a cake on his head. | Het konijn zet een taart op zijn hoofd.
+Maman danse avec le lapin. | Mom dances with the rabbit. | Mama danst met het konijn.
+Le lapin marche dans le caca. | The rabbit steps in the poop. | Het konijn trapt in de kaka.
+
+== Mix: steal
+L'éléphant vole le bateau rouge. | The elephant steals the red boat. | De olifant steelt de rode boot.
+L'éléphant vole le gâteau du lapin. | The elephant steals the rabbit's cake. | De olifant steelt de taart van het konijn.
+L'éléphant vole le tracteur de la vache. | The elephant steals the cow's tractor. | De olifant steelt de tractor van de koe.
+L'éléphant vole le tracteur orange. | The elephant steals the orange tractor. | De olifant steelt de oranje tractor.
+L'éléphant vole les neuf chaussettes de papi. | The elephant steals Grandpa's nine socks. | De olifant steelt de negen sokken van opa.
+L'éléphant vole les quatre biscuits de papi. | The elephant steals Grandpa's four cookies. | De olifant steelt de vier koekjes van opa.
+L'éléphant vole les quatre culottes de papa. | The elephant steals Dad's four pairs of underpants. | De olifant steelt de vier onderbroeken van papa.
+La grenouille vole la culotte rose du chat. | The frog steals the cat's pink underpants. | De kikker steelt de roze onderbroek van de kat.
+La grenouille vole la voiture jaune. | The frog steals the yellow car. | De kikker steelt de gele auto.
+La grenouille vole le bateau de la vache. | The frog steals the cow's boat. | De kikker steelt de boot van de koe.
+La grenouille vole le bateau rose. | The frog steals the pink boat. | De kikker steelt de roze boot.
+La grenouille vole le gâteau du lapin. | The frog steals the rabbit's cake. | De kikker steelt de taart van het konijn.
+La poule vole la culotte bleue du chien. | The chicken steals the dog's blue underpants. | De kip steelt de blauwe onderbroek van de hond.
+La poule vole la voiture bleue. | The chicken steals the blue car. | De kip steelt de blauwe auto.
+La poule vole la voiture de la vache. | The chicken steals the cow's car. | De kip steelt de auto van de koe.
+La poule vole le gâteau du lapin. | The chicken steals the rabbit's cake. | De kip steelt de taart van het konijn.
+La poule vole le train bleu. | The chicken steals the blue train. | De kip steelt de blauwe trein.
+La poule vole les six biscuits de la vache. | The chicken steals the cow's six cookies. | De kip steelt de zes koekjes van de koe.
+La vache vole la tarte du renard. | The cow steals the fox's pie. | De koe steelt de taart van de vos.
+La vache vole le bateau noir. | The cow steals the black boat. | De koe steelt de zwarte boot.
+La vache vole le gâteau du cochon. | The cow steals the pig's cake. | De koe steelt de taart van het varken.
+La vache vole le gâteau du renard. | The cow steals the fox's cake. | De koe steelt de taart van de vos.
+La vache vole le tracteur blanc. | The cow steals the white tractor. | De koe steelt de witte tractor.
+La vache vole le tracteur jaune. | The cow steals the yellow tractor. | De koe steelt de gele tractor.
+La vache vole le train. | The cow steals the train. | De koe steelt de trein.
+La vache vole les carottes du renard. | The cow steals the fox's carrots. | De koe steelt de wortels van de vos.
+La vache vole les chaussettes bleues du cochon. | The cow steals the pig's blue socks. | De koe steelt de blauwe sokken van het varken.
+La vache vole les chaussettes noires du cochon. | The cow steals the pig's black socks. | De koe steelt de zwarte sokken van het varken.
+La vache vole les deux biscuits de papa. | The cow steals Dad's two cookies. | De koe steelt de twee koekjes van papa.
+La vache vole les deux biscuits du cochon. | The cow steals the pig's two cookies. | De koe steelt de twee koekjes van het varken.
+La vache vole les dix biscuits du cochon. | The cow steals the pig's ten cookies. | De koe steelt de tien koekjes van het varken.
+La vache vole les sept chaussettes de papa. | The cow steals Dad's seven socks. | De koe steelt de zeven sokken van papa.
+La vache vole les six biscuits du cochon. | The cow steals the pig's six cookies. | De koe steelt de zes koekjes van het varken.
+Le canard vole la culotte verte de papi. | The duck steals Grandpa's green underpants. | De eend steelt de groene onderbroek van opa.
+Le canard vole la fusée orange. | The duck steals the orange rocket. | De eend steelt de oranje raket.
+Le canard vole la fusée verte. | The duck steals the green rocket. | De eend steelt de groene raket.
+Le canard vole le camion de pompiers de la vache. | The duck steals the cow's fire engine. | De eend steelt de brandweerwagen van de koe.
+Le canard vole les biscuits du lapin. | The duck steals the rabbit's cookies. | De eend steelt de koekjes van het konijn.
+Le canard vole les neuf biscuits du mouton. | The duck steals the sheep's nine cookies. | De eend steelt de negen koekjes van het schaap.
+Le canard vole les trois carottes du mouton. | The duck steals the sheep's three carrots. | De eend steelt de drie wortels van het schaap.
+Le chat vole la culotte orange de maman. | The cat steals Mom's orange underpants. | De kat steelt de oranje onderbroek van mama.
+Le chat vole la voiture orange. | The cat steals the orange car. | De kat steelt de oranje auto.
+Le chat vole le gâteau de la vache. | The cat steals the cow's cake. | De kat steelt de taart van de koe.
+Le chat vole le gâteau du lapin. | The cat steals the rabbit's cake. | De kat steelt de taart van het konijn.
+Le chat vole le tracteur vert. | The cat steals the green tractor. | De kat steelt de groene tractor.
+Le chat vole les six carottes du cochon. | The cat steals the pig's six carrots. | De kat steelt de zes wortels van het varken.
+Le chien vole la culotte noire de mamie. | The dog steals Grandma's black underpants. | De hond steelt de zwarte onderbroek van oma.
+Le chien vole la fusée de la vache. | The dog steals the cow's rocket. | De hond steelt de raket van de koe.
+Le chien vole le bus rose. | The dog steals the pink bus. | De hond steelt de roze bus.
+Le chien vole le gâteau du lapin. | The dog steals the rabbit's cake. | De hond steelt de taart van het konijn.
+Le chien vole le tracteur noir. | The dog steals the black tractor. | De hond steelt de zwarte tractor.
+Le chien vole les dix biscuits de mamie. | The dog steals Grandma's ten cookies. | De hond steelt de tien koekjes van oma.
+Le chien vole les quatre carottes de mamie. | The dog steals Grandma's four carrots. | De hond steelt de vier wortels van oma.
+Le cochon vole la fusée blanche. | The pig steals the white rocket. | Het varken steelt de witte raket.
+Le cochon vole la voiture blanche. | The pig steals the white car. | Het varken steelt de witte auto.
+Le cochon vole le bateau. | The pig steals the boat. | Het varken steelt de boot.
+Le cochon vole le tracteur orange. | The pig steals the orange tractor. | Het varken steelt de oranje tractor.
+Le cochon vole le tracteur rose. | The pig steals the pink tractor. | Het varken steelt de roze tractor.
+Le cochon vole le tracteur. | The pig steals the tractor. | Het varken steelt de tractor.
+Le cochon vole les biscuits du lapin. | The pig steals the rabbit's cookies. | Het varken steelt de koekjes van het konijn.
+Le cochon vole les carottes de la vache. | The pig steals the cow's carrots. | Het varken steelt de wortels van de koe.
+Le cochon vole les chaussettes blanches du lapin. | The pig steals the rabbit's white socks. | Het varken steelt de witte sokken van het konijn.
+Le cochon vole les chaussettes de la vache. | The pig steals the cow's socks. | Het varken steelt de sokken van de koe.
+Le cochon vole les chaussettes jaunes du lapin. | The pig steals the rabbit's yellow socks. | Het varken steelt de gele sokken van het konijn.
+Le cochon vole les huit chaussettes du chien. | The pig steals the dog's eight socks. | Het varken steelt de acht sokken van de hond.
+Le cochon vole les sept biscuits du lapin. | The pig steals the rabbit's seven cookies. | Het varken steelt de zeven koekjes van het konijn.
+Le cochon vole les trois biscuits du chien. | The pig steals the dog's three cookies. | Het varken steelt de drie koekjes van de hond.
+Le cochon vole les trois biscuits du lapin. | The pig steals the rabbit's three cookies. | Het varken steelt de drie koekjes van het konijn.
+Le crocodile vole la fusée jaune. | The crocodile steals the yellow rocket. | De krokodil steelt de gele raket.
+Le crocodile vole la tarte de la vache. | The crocodile steals the cow's pie. | De krokodil steelt de taart van de koe.
+Le crocodile vole les biscuits du lapin. | The crocodile steals the rabbit's cookies. | De krokodil steelt de koekjes van het konijn.
+Le crocodile vole les neuf carottes du chat. | The crocodile steals the cat's nine carrots. | De krokodil steelt de negen wortels van de kat.
+Le crocodile vole les trois chaussettes du chat. | The crocodile steals the cat's three socks. | De krokodil steelt de drie sokken van de kat.
+Le lapin vole la culotte du cochon. | The rabbit steals the pig's underpants. | Het konijn steelt de onderbroek van het varken.
+Le lapin vole la voiture rose. | The rabbit steals the pink car. | Het konijn steelt de roze auto.
+Le lapin vole le bus. | The rabbit steals the bus. | Het konijn steelt de bus.
+Le lapin vole le camion de pompiers. | The rabbit steals the fire engine. | Het konijn steelt de brandweerwagen.
+Le lapin vole le gâteau du renard. | The rabbit steals the fox's cake. | Het konijn steelt de taart van de vos.
+Le lapin vole le tracteur rouge. | The rabbit steals the red tractor. | Het konijn steelt de rode tractor.
+Le lapin vole le tracteur vert. | The rabbit steals the green tractor. | Het konijn steelt de groene tractor.
+Le lapin vole les chaussettes du cochon. | The rabbit steals the pig's socks. | Het konijn steelt de sokken van het varken.
+Le lapin vole les chaussettes orange du renard. | The rabbit steals the fox's orange socks. | Het konijn steelt de oranje sokken van de vos.
+Le lapin vole les chaussettes roses du renard. | The rabbit steals the fox's pink socks. | Het konijn steelt de roze sokken van de vos.
+Le lapin vole les cinq chaussettes du renard. | The rabbit steals the fox's five socks. | Het konijn steelt de vijf sokken van de vos.
+Le lapin vole les huit biscuits du renard. | The rabbit steals the fox's eight cookies. | Het konijn steelt de acht koekjes van de vos.
+Le lapin vole les quatre biscuits du renard. | The rabbit steals the fox's four cookies. | Het konijn steelt de vier koekjes van de vos.
+Le mouton vole la culotte blanche du crocodile. | The sheep steals the crocodile's white underpants. | Het schaap steelt de witte onderbroek van de krokodil.
+Le mouton vole le bus blanc. | The sheep steals the white bus. | Het schaap steelt de witte bus.
+Le mouton vole les biscuits de la vache. | The sheep steals the cow's cookies. | Het schaap steelt de koekjes van de koe.
+Le mouton vole les biscuits du lapin. | The sheep steals the rabbit's cookies. | Het schaap steelt de koekjes van het konijn.
+Le mouton vole les cinq carottes du lapin. | The sheep steals the rabbit's five carrots. | Het schaap steelt de vijf wortels van het konijn.
+Le mouton vole les deux culottes de mamie. | The sheep steals Grandma's two pairs of underpants. | Het schaap steelt de twee onderbroeken van oma.
+Le renard vole la culotte du lapin. | The fox steals the rabbit's underpants. | De vos steelt de onderbroek van het konijn.
+Le renard vole la fusée. | The fox steals the rocket. | De vos steelt de raket.
+Le renard vole la tarte du lapin. | The fox steals the rabbit's pie. | De vos steelt de taart van het konijn.
+Le renard vole la voiture. | The fox steals the car. | De vos steelt de auto.
+Le renard vole le tracteur bleu. | The fox steals the blue tractor. | De vos steelt de blauwe tractor.
+Le renard vole le tracteur noir. | The fox steals the black tractor. | De vos steelt de zwarte tractor.
+Le renard vole le train noir. | The fox steals the black train. | De vos steelt de zwarte trein.
+Le renard vole le train vert. | The fox steals the green train. | De vos steelt de groene trein.
+Le renard vole les biscuits de la vache. | The fox steals the cow's cookies. | De vos steelt de koekjes van de koe.
+Le renard vole les biscuits du lapin. | The fox steals the rabbit's cookies. | De vos steelt de koekjes van het konijn.
+Le renard vole les chaussettes rouges de la vache. | The fox steals the cow's red socks. | De vos steelt de rode sokken van de koe.
+Le renard vole les chaussettes vertes de la vache. | The fox steals the cow's green socks. | De vos steelt de groene sokken van de koe.
+Le renard vole les cinq biscuits de la vache. | The fox steals the cow's five cookies. | De vos steelt de vijf koekjes van de koe.
+Le renard vole les neuf biscuits de la vache. | The fox steals the cow's nine cookies. | De vos steelt de negen koekjes van de koe.
+Le renard vole les six chaussettes de l'éléphant. | The fox steals the elephant's six socks. | De vos steelt de zes sokken van de olifant.
+Le singe vole la culotte rouge du canard. | The monkey steals the duck's red underpants. | De aap steelt de rode onderbroek van de eend.
+Le singe vole le bus de la vache. | The monkey steals the cow's bus. | De aap steelt de bus van de koe.
+Le singe vole le bus orange. | The monkey steals the orange bus. | De aap steelt de oranje bus.
+Le singe vole le bus rouge. | The monkey steals the red bus. | De aap steelt de rode bus.
+Le singe vole les biscuits du lapin. | The monkey steals the rabbit's cookies. | De aap steelt de koekjes van het konijn.
+Le singe vole les cinq biscuits de maman. | The monkey steals Mom's five cookies. | De aap steelt de vijf koekjes van mama.
+Le singe vole les dix chaussettes de maman. | The monkey steals Mom's ten socks. | De aap steelt de tien sokken van mama.
+Maman vole le bateau vert. | Mom steals the green boat. | Mama steelt de groene boot.
+Maman vole le gâteau du lapin. | Mom steals the rabbit's cake. | Mama steelt de taart van het konijn.
+Maman vole le tracteur rose. | Mom steals the pink tractor. | Mama steelt de roze tractor.
+Maman vole les carottes de la vache. | Mom steals the cow's carrots. | Mama steelt de wortels van de koe.
+Maman vole les dix carottes du crocodile. | Mom steals the crocodile's ten carrots. | Mama steelt de tien wortels van de krokodil.
+Maman vole les quatre chaussettes du crocodile. | Mom steals the crocodile's four socks. | Mama steelt de vier sokken van de krokodil.
+Maman vole les trois culottes de la vache. | Mom steals the cow's three pairs of underpants. | Mama steelt de drie onderbroeken van de koe.
+Mamie vole la culotte de la vache. | Grandma steals the cow's underpants. | Oma steelt de onderbroek van de koe.
+Mamie vole la fusée rose. | Grandma steals the pink rocket. | Oma steelt de roze raket.
+Mamie vole le bateau bleu. | Grandma steals the blue boat. | Oma steelt de blauwe boot.
+Mamie vole le gâteau du lapin. | Grandma steals the rabbit's cake. | Oma steelt de taart van het konijn.
+Mamie vole les deux chaussettes du canard. | Grandma steals the duck's two socks. | Oma steelt de twee sokken van de eend.
+Mamie vole les huit carottes du canard. | Grandma steals the duck's eight carrots. | Oma steelt de acht wortels van de eend.
+Papa vole la culotte jaune du mouton. | Dad steals the sheep's yellow underpants. | Papa steelt de gele onderbroek van het schaap.
+Papa vole le train de la vache. | Dad steals the cow's train. | Papa steelt de trein van de koe.
+Papa vole le train jaune. | Dad steals the yellow train. | Papa steelt de gele trein.
+Papa vole les biscuits du lapin. | Dad steals the rabbit's cookies. | Papa steelt de koekjes van het konijn.
+Papa vole les sept biscuits du singe. | Dad steals the monkey's seven cookies. | Papa steelt de zeven koekjes van de aap.
+Papi vole le train rouge. | Grandpa steals the red train. | Opa steelt de rode trein.
+Papi vole les biscuits du lapin. | Grandpa steals the rabbit's cookies. | Opa steelt de koekjes van het konijn.
+Papi vole les chaussettes de la vache. | Grandpa steals the cow's socks. | Opa steelt de sokken van de koe.
+Papi vole les sept carottes de la poule. | Grandpa steals the chicken's seven carrots. | Opa steelt de zeven wortels van de kip.
+
+== Mix: chase
+L'éléphant court après la vache. | The elephant chases the cow. | De olifant zit de koe achterna.
+L'éléphant court après le lapin. | The elephant chases the rabbit. | De olifant zit het konijn achterna.
+La grenouille court après la vache. | The frog chases the cow. | De kikker zit de koe achterna.
+La grenouille court après le lapin. | The frog chases the rabbit. | De kikker zit het konijn achterna.
+La poule court après la vache. | The chicken chases the cow. | De kip zit de koe achterna.
+La poule court après le lapin. | The chicken chases the rabbit. | De kip zit het konijn achterna.
+La vache court après le cochon. | The cow chases the pig. | De koe zit het varken achterna.
+La vache court après le lapin. | The cow chases the rabbit. | De koe zit het konijn achterna.
+La vache court après le renard. | The cow chases the fox. | De koe zit de vos achterna.
+Le canard court après la vache. | The duck chases the cow. | De eend zit de koe achterna.
+Le canard court après le lapin. | The duck chases the rabbit. | De eend zit het konijn achterna.
+Le chat court après la vache. | The cat chases the cow. | De kat zit de koe achterna.
+Le chat court après le lapin. | The cat chases the rabbit. | De kat zit het konijn achterna.
+Le chien court après la vache. | The dog chases the cow. | De hond zit de koe achterna.
+Le chien court après le lapin. | The dog chases the rabbit. | De hond zit het konijn achterna.
+Le cochon court après la vache. | The pig chases the cow. | Het varken zit de koe achterna.
+Le cochon court après le lapin. | The pig chases the rabbit. | Het varken zit het konijn achterna.
+Le cochon court après le renard. | The pig chases the fox. | Het varken zit de vos achterna.
+Le crocodile court après la vache. | The crocodile chases the cow. | De krokodil zit de koe achterna.
+Le crocodile court après le lapin. | The crocodile chases the rabbit. | De krokodil zit het konijn achterna.
+Le lapin court après la vache. | The rabbit chases the cow. | Het konijn zit de koe achterna.
+Le lapin court après le cochon. | The rabbit chases the pig. | Het konijn zit het varken achterna.
+Le lapin court après le renard. | The rabbit chases the fox. | Het konijn zit de vos achterna.
+Le mouton court après la vache. | The sheep chases the cow. | Het schaap zit de koe achterna.
+Le mouton court après le lapin. | The sheep chases the rabbit. | Het schaap zit het konijn achterna.
+Le renard court après l'éléphant. | The fox chases the elephant. | De vos zit de olifant achterna.
+Le renard court après la grenouille. | The fox chases the frog. | De vos zit de kikker achterna.
+Le renard court après la poule. | The fox chases the chicken. | De vos zit de kip achterna.
+Le renard court après la vache. | The fox chases the cow. | De vos zit de koe achterna.
+Le renard court après le canard. | The fox chases the duck. | De vos zit de eend achterna.
+Le renard court après le chat. | The fox chases the cat. | De vos zit de kat achterna.
+Le renard court après le chien. | The fox chases the dog. | De vos zit de hond achterna.
+Le renard court après le cochon. | The fox chases the pig. | De vos zit het varken achterna.
+Le renard court après le crocodile. | The fox chases the crocodile. | De vos zit de krokodil achterna.
+Le renard court après le lapin. | The fox chases the rabbit. | De vos zit het konijn achterna.
+Le renard court après le mouton. | The fox chases the sheep. | De vos zit het schaap achterna.
+Le renard court après le singe. | The fox chases the monkey. | De vos zit de aap achterna.
+Le renard court après maman. | The fox chases Mom. | De vos zit mama achterna.
+Le renard court après mamie. | The fox chases Grandma. | De vos zit oma achterna.
+Le renard court après papa. | The fox chases Dad. | De vos zit papa achterna.
+Le renard court après papi. | The fox chases Grandpa. | De vos zit opa achterna.
+Le singe court après la vache. | The monkey chases the cow. | De aap zit de koe achterna.
+Le singe court après le lapin. | The monkey chases the rabbit. | De aap zit het konijn achterna.
+Maman court après la vache. | Mom chases the cow. | Mama zit de koe achterna.
+Maman court après le lapin. | Mom chases the rabbit. | Mama zit het konijn achterna.
+Mamie court après la vache. | Grandma chases the cow. | Oma zit de koe achterna.
+Mamie court après le lapin. | Grandma chases the rabbit. | Oma zit het konijn achterna.
+Papa court après la vache. | Dad chases the cow. | Papa zit de koe achterna.
+Papa court après le lapin. | Dad chases the rabbit. | Papa zit het konijn achterna.
+Papi court après la vache. | Grandpa chases the cow. | Opa zit de koe achterna.
+Papi court après le lapin. | Grandpa chases the rabbit. | Opa zit het konijn achterna.
+
+== Mix: hide
+L'éléphant se cache derrière la grenouille. | The elephant hides behind the frog. | De olifant verstopt zich achter de kikker.
+L'éléphant se cache derrière la poule. | The elephant hides behind the chicken. | De olifant verstopt zich achter de kip.
+L'éléphant se cache derrière le canard. | The elephant hides behind the duck. | De olifant verstopt zich achter de eend.
+L'éléphant se cache derrière le chat. | The elephant hides behind the cat. | De olifant verstopt zich achter de kat.
+L'éléphant se cache derrière le chien. | The elephant hides behind the dog. | De olifant verstopt zich achter de hond.
+L'éléphant se cache derrière le cochon. | The elephant hides behind the pig. | De olifant verstopt zich achter het varken.
+L'éléphant se cache derrière le crocodile. | The elephant hides behind the crocodile. | De olifant verstopt zich achter de krokodil.
+L'éléphant se cache derrière le mouton. | The elephant hides behind the sheep. | De olifant verstopt zich achter het schaap.
+L'éléphant se cache derrière le renard. | The elephant hides behind the fox. | De olifant verstopt zich achter de vos.
+L'éléphant se cache derrière le singe. | The elephant hides behind the monkey. | De olifant verstopt zich achter de aap.
+L'éléphant se cache derrière le train blanc. | The elephant hides behind the white train. | De olifant verstopt zich achter de witte trein.
+L'éléphant se cache derrière le train. | The elephant hides behind the train. | De olifant verstopt zich achter de trein.
+L'éléphant se cache derrière maman. | The elephant hides behind Mom. | De olifant verstopt zich achter mama.
+L'éléphant se cache derrière mamie. | The elephant hides behind Grandma. | De olifant verstopt zich achter oma.
+L'éléphant se cache derrière papa. | The elephant hides behind Dad. | De olifant verstopt zich achter papa.
+L'éléphant se cache derrière papi. | The elephant hides behind Grandpa. | De olifant verstopt zich achter opa.
+L'éléphant se cache sous le lit. | The elephant hides under the bed. | De olifant verstopt zich onder het bed.
+La grenouille se cache derrière le cochon. | The frog hides behind the pig. | De kikker verstopt zich achter het varken.
+La grenouille se cache derrière le singe. | The frog hides behind the monkey. | De kikker verstopt zich achter de aap.
+La grenouille se cache sous le lit. | The frog hides under the bed. | De kikker verstopt zich onder het bed.
+La poule se cache derrière la voiture orange. | The chicken hides behind the orange car. | De kip verstopt zich achter de oranje auto.
+La poule se cache derrière le camion de pompiers. | The chicken hides behind the fire engine. | De kip verstopt zich achter de brandweerwagen.
+La poule se cache derrière le cochon. | The chicken hides behind the pig. | De kip verstopt zich achter het varken.
+La poule se cache derrière le singe. | The chicken hides behind the monkey. | De kip verstopt zich achter de aap.
+La poule se cache sous le lit. | The chicken hides under the bed. | De kip verstopt zich onder het bed.
+La vache se cache derrière le bateau noir. | The cow hides behind the black boat. | De koe verstopt zich achter de zwarte boot.
+La vache se cache derrière le bateau. | The cow hides behind the boat. | De koe verstopt zich achter de boot.
+La vache se cache derrière le bus. | The cow hides behind the bus. | De koe verstopt zich achter de bus.
+La vache se cache derrière le cochon. | The cow hides behind the pig. | De koe verstopt zich achter het varken.
+La vache se cache derrière le lapin. | The cow hides behind the rabbit. | De koe verstopt zich achter het konijn.
+La vache se cache derrière le renard. | The cow hides behind the fox. | De koe verstopt zich achter de vos.
+La vache se cache derrière le tracteur. | The cow hides behind the tractor. | De koe verstopt zich achter de tractor.
+La vache se cache sous le lit. | The cow hides under the bed. | De koe verstopt zich onder het bed.
+Le canard se cache derrière le cochon. | The duck hides behind the pig. | De eend verstopt zich achter het varken.
+Le canard se cache derrière le singe. | The duck hides behind the monkey. | De eend verstopt zich achter de aap.
+Le canard se cache derrière le train jaune. | The duck hides behind the yellow train. | De eend verstopt zich achter de gele trein.
+Le canard se cache derrière les toilettes. | The duck hides behind the toilet. | De eend verstopt zich achter het toilet.
+Le canard se cache sous le lit. | The duck hides under the bed. | De eend verstopt zich onder het bed.
+Le chat se cache derrière la voiture. | The cat hides behind the car. | De kat verstopt zich achter de auto.
+Le chat se cache derrière le cochon. | The cat hides behind the pig. | De kat verstopt zich achter het varken.
+Le chat se cache derrière le singe. | The cat hides behind the monkey. | De kat verstopt zich achter de aap.
+Le chat se cache sous le lit. | The cat hides under the bed. | De kat verstopt zich onder het bed.
+Le chien se cache derrière le cochon. | The dog hides behind the pig. | De hond verstopt zich achter het varken.
+Le chien se cache derrière le singe. | The dog hides behind the monkey. | De hond verstopt zich achter de aap.
+Le chien se cache derrière le tracteur. | The dog hides behind the tractor. | De hond verstopt zich achter de tractor.
+Le chien se cache sous le lit. | The dog hides under the bed. | De hond verstopt zich onder het bed.
+Le cochon se cache derrière la vache. | The pig hides behind the cow. | Het varken verstopt zich achter de koe.
+Le cochon se cache derrière la voiture. | The pig hides behind the car. | Het varken verstopt zich achter de auto.
+Le cochon se cache derrière le bus. | The pig hides behind the bus. | Het varken verstopt zich achter de bus.
+Le cochon se cache derrière le camion de pompiers. | The pig hides behind the fire engine. | Het varken verstopt zich achter de brandweerwagen.
+Le cochon se cache derrière le lapin. | The pig hides behind the rabbit. | Het varken verstopt zich achter het konijn.
+Le cochon se cache derrière le renard. | The pig hides behind the fox. | Het varken verstopt zich achter de vos.
+Le cochon se cache derrière le tracteur bleu. | The pig hides behind the blue tractor. | Het varken verstopt zich achter de blauwe tractor.
+Le cochon se cache sous le lit. | The pig hides under the bed. | Het varken verstopt zich onder het bed.
+Le crocodile se cache derrière le camion de pompiers. | The crocodile hides behind the fire engine. | De krokodil verstopt zich achter de brandweerwagen.
+Le crocodile se cache derrière le cochon. | The crocodile hides behind the pig. | De krokodil verstopt zich achter het varken.
+Le crocodile se cache derrière le singe. | The crocodile hides behind the monkey. | De krokodil verstopt zich achter de aap.
+Le crocodile se cache derrière le tracteur noir. | The crocodile hides behind the black tractor. | De krokodil verstopt zich achter de zwarte tractor.
+Le crocodile se cache sous le lit. | The crocodile hides under the bed. | De krokodil verstopt zich onder het bed.
+Le lapin se cache derrière l'éléphant. | The rabbit hides behind the elephant. | Het konijn verstopt zich achter de olifant.
+Le lapin se cache derrière la fusée verte. | The rabbit hides behind the green rocket. | Het konijn verstopt zich achter de groene raket.
+Le lapin se cache derrière la fusée. | The rabbit hides behind the rocket. | Het konijn verstopt zich achter de raket.
+Le lapin se cache derrière la vache. | The rabbit hides behind the cow. | Het konijn verstopt zich achter de koe.
+Le lapin se cache derrière la voiture. | The rabbit hides behind the car. | Het konijn verstopt zich achter de auto.
+Le lapin se cache derrière le cochon. | The rabbit hides behind the pig. | Het konijn verstopt zich achter het varken.
+Le lapin se cache derrière le renard. | The rabbit hides behind the fox. | Het konijn verstopt zich achter de vos.
+Le lapin se cache derrière les toilettes. | The rabbit hides behind the toilet. | Het konijn verstopt zich achter het toilet.
+Le lapin se cache sous le lit. | The rabbit hides under the bed. | Het konijn verstopt zich onder het bed.
+Le mouton se cache derrière la voiture rose. | The sheep hides behind the pink car. | Het schaap verstopt zich achter de roze auto.
+Le mouton se cache derrière le bus. | The sheep hides behind the bus. | Het schaap verstopt zich achter de bus.
+Le mouton se cache derrière le cochon. | The sheep hides behind the pig. | Het schaap verstopt zich achter het varken.
+Le mouton se cache derrière le singe. | The sheep hides behind the monkey. | Het schaap verstopt zich achter de aap.
+Le mouton se cache sous le lit. | The sheep hides under the bed. | Het schaap verstopt zich onder het bed.
+Le renard se cache derrière la vache. | The fox hides behind the cow. | De vos verstopt zich achter de koe.
+Le renard se cache derrière le bus rouge. | The fox hides behind the red bus. | De vos verstopt zich achter de rode bus.
+Le renard se cache derrière le cochon. | The fox hides behind the pig. | De vos verstopt zich achter het varken.
+Le renard se cache derrière le lapin. | The fox hides behind the rabbit. | De vos verstopt zich achter het konijn.
+Le renard se cache derrière le tracteur. | The fox hides behind the tractor. | De vos verstopt zich achter de tractor.
+Le renard se cache derrière le train. | The fox hides behind the train. | De vos verstopt zich achter de trein.
+Le renard se cache derrière les toilettes. | The fox hides behind the toilet. | De vos verstopt zich achter het toilet.
+Le renard se cache sous le lit. | The fox hides under the bed. | De vos verstopt zich onder het bed.
+Le singe se cache derrière la fusée rouge. | The monkey hides behind the red rocket. | De aap verstopt zich achter de rode raket.
+Le singe se cache derrière le bateau. | The monkey hides behind the boat. | De aap verstopt zich achter de boot.
+Le singe se cache derrière le cochon. | The monkey hides behind the pig. | De aap verstopt zich achter het varken.
+Le singe se cache derrière le lapin. | The monkey hides behind the rabbit. | De aap verstopt zich achter het konijn.
+Le singe se cache sous le lit. | The monkey hides under the bed. | De aap verstopt zich onder het bed.
+Maman se cache derrière la fusée. | Mom hides behind the rocket. | Mama verstopt zich achter de raket.
+Maman se cache derrière le cochon. | Mom hides behind the pig. | Mama verstopt zich achter het varken.
+Maman se cache derrière le singe. | Mom hides behind the monkey. | Mama verstopt zich achter de aap.
+Maman se cache sous le lit. | Mom hides under the bed. | Mama verstopt zich onder het bed.
+Mamie se cache derrière le bateau. | Grandma hides behind the boat. | Oma verstopt zich achter de boot.
+Mamie se cache derrière le cochon. | Grandma hides behind the pig. | Oma verstopt zich achter het varken.
+Mamie se cache derrière le singe. | Grandma hides behind the monkey. | Oma verstopt zich achter de aap.
+Mamie se cache sous le lit. | Grandma hides under the bed. | Oma verstopt zich onder het bed.
+Papa se cache derrière la fusée. | Dad hides behind the rocket. | Papa verstopt zich achter de raket.
+Papa se cache derrière le bateau bleu. | Dad hides behind the blue boat. | Papa verstopt zich achter de blauwe boot.
+Papa se cache derrière le cochon. | Dad hides behind the pig. | Papa verstopt zich achter het varken.
+Papa se cache derrière le singe. | Dad hides behind the monkey. | Papa verstopt zich achter de aap.
+Papa se cache sous le lit. | Dad hides under the bed. | Papa verstopt zich onder het bed.
+Papi se cache derrière le bus vert. | Grandpa hides behind the green bus. | Opa verstopt zich achter de groene bus.
+Papi se cache derrière le cochon. | Grandpa hides behind the pig. | Opa verstopt zich achter het varken.
+Papi se cache derrière le singe. | Grandpa hides behind the monkey. | Opa verstopt zich achter de aap.
+Papi se cache derrière le train. | Grandpa hides behind the train. | Opa verstopt zich achter de trein.
+Papi se cache sous le lit. | Grandpa hides under the bed. | Opa verstopt zich onder het bed.
+
+== Mix: fart
+L'éléphant fait un gros prout. | The elephant does a big fart. | De olifant laat een grote scheet.
+La grenouille fait un gros prout. | The frog does a big fart. | De kikker laat een grote scheet.
+La poule fait un gros prout. | The chicken does a big fart. | De kip laat een grote scheet.
+La vache fait un gros prout. | The cow does a big fart. | De koe laat een grote scheet.
+Le canard fait un gros prout. | The duck does a big fart. | De eend laat een grote scheet.
+Le chat fait un gros prout. | The cat does a big fart. | De kat laat een grote scheet.
+Le chien fait un gros prout. | The dog does a big fart. | De hond laat een grote scheet.
+Le cochon fait un gros prout. | The pig does a big fart. | Het varken laat een grote scheet.
+Le crocodile fait un gros prout. | The crocodile does a big fart. | De krokodil laat een grote scheet.
+Le lapin fait un gros prout. | The rabbit does a big fart. | Het konijn laat een grote scheet.
+Le mouton fait un gros prout. | The sheep does a big fart. | Het schaap laat een grote scheet.
+Le renard fait un gros prout. | The fox does a big fart. | De vos laat een grote scheet.
+Le singe fait un gros prout. | The monkey does a big fart. | De aap laat een grote scheet.
+Maman fait un gros prout. | Mom does a big fart. | Mama laat een grote scheet.
+Mamie fait un gros prout. | Grandma does a big fart. | Oma laat een grote scheet.
+Papa fait un gros prout. | Dad does a big fart. | Papa laat een grote scheet.
+Papi fait un gros prout. | Grandpa does a big fart. | Opa laat een grote scheet.
+
+== Mix: fall
+L'éléphant tombe dans le caca. | The elephant falls into the poop. | De olifant valt in de kaka.
+L'éléphant tombe dans le gâteau. | The elephant falls into the cake. | De olifant valt in de taart.
+L'éléphant tombe dans les toilettes. | The elephant falls into the toilet. | De olifant valt in het toilet.
+La grenouille tombe dans le caca. | The frog falls into the poop. | De kikker valt in de kaka.
+La grenouille tombe dans le gâteau. | The frog falls into the cake. | De kikker valt in de taart.
+La grenouille tombe dans les toilettes. | The frog falls into the toilet. | De kikker valt in het toilet.
+La poule tombe dans le caca. | The chicken falls into the poop. | De kip valt in de kaka.
+La poule tombe dans le gâteau. | The chicken falls into the cake. | De kip valt in de taart.
+La poule tombe dans les toilettes. | The chicken falls into the toilet. | De kip valt in het toilet.
+La vache tombe dans le caca. | The cow falls into the poop. | De koe valt in de kaka.
+La vache tombe dans le gâteau. | The cow falls into the cake. | De koe valt in de taart.
+La vache tombe dans les toilettes. | The cow falls into the toilet. | De koe valt in het toilet.
+Le canard tombe dans le caca. | The duck falls into the poop. | De eend valt in de kaka.
+Le canard tombe dans le gâteau. | The duck falls into the cake. | De eend valt in de taart.
+Le canard tombe dans les toilettes. | The duck falls into the toilet. | De eend valt in het toilet.
+Le chat tombe dans le caca. | The cat falls into the poop. | De kat valt in de kaka.
+Le chat tombe dans le gâteau. | The cat falls into the cake. | De kat valt in de taart.
+Le chat tombe dans les toilettes. | The cat falls into the toilet. | De kat valt in het toilet.
+Le chien tombe dans le caca. | The dog falls into the poop. | De hond valt in de kaka.
+Le chien tombe dans le gâteau. | The dog falls into the cake. | De hond valt in de taart.
+Le chien tombe dans les toilettes. | The dog falls into the toilet. | De hond valt in het toilet.
+Le cochon tombe dans le caca. | The pig falls into the poop. | Het varken valt in de kaka.
+Le cochon tombe dans le gâteau. | The pig falls into the cake. | Het varken valt in de taart.
+Le cochon tombe dans les toilettes. | The pig falls into the toilet. | Het varken valt in het toilet.
+Le crocodile tombe dans le caca. | The crocodile falls into the poop. | De krokodil valt in de kaka.
+Le crocodile tombe dans le gâteau. | The crocodile falls into the cake. | De krokodil valt in de taart.
+Le crocodile tombe dans les toilettes. | The crocodile falls into the toilet. | De krokodil valt in het toilet.
+Le lapin tombe dans le caca. | The rabbit falls into the poop. | Het konijn valt in de kaka.
+Le lapin tombe dans le gâteau. | The rabbit falls into the cake. | Het konijn valt in de taart.
+Le lapin tombe dans les toilettes. | The rabbit falls into the toilet. | Het konijn valt in het toilet.
+Le mouton tombe dans le caca. | The sheep falls into the poop. | Het schaap valt in de kaka.
+Le mouton tombe dans le gâteau. | The sheep falls into the cake. | Het schaap valt in de taart.
+Le mouton tombe dans les toilettes. | The sheep falls into the toilet. | Het schaap valt in het toilet.
+Le renard tombe dans le caca. | The fox falls into the poop. | De vos valt in de kaka.
+Le renard tombe dans le gâteau. | The fox falls into the cake. | De vos valt in de taart.
+Le renard tombe dans les toilettes. | The fox falls into the toilet. | De vos valt in het toilet.
+Le singe tombe dans le caca. | The monkey falls into the poop. | De aap valt in de kaka.
+Le singe tombe dans le gâteau. | The monkey falls into the cake. | De aap valt in de taart.
+Le singe tombe dans les toilettes. | The monkey falls into the toilet. | De aap valt in het toilet.
+Maman tombe dans le caca. | Mom falls into the poop. | Mama valt in de kaka.
+Maman tombe dans le gâteau. | Mom falls into the cake. | Mama valt in de taart.
+Maman tombe dans les toilettes. | Mom falls into the toilet. | Mama valt in het toilet.
+Mamie tombe dans le caca. | Grandma falls into the poop. | Oma valt in de kaka.
+Mamie tombe dans le gâteau. | Grandma falls into the cake. | Oma valt in de taart.
+Mamie tombe dans les toilettes. | Grandma falls into the toilet. | Oma valt in het toilet.
+Papa tombe dans le caca. | Dad falls into the poop. | Papa valt in de kaka.
+Papa tombe dans le gâteau. | Dad falls into the cake. | Papa valt in de taart.
+Papa tombe dans les toilettes. | Dad falls into the toilet. | Papa valt in het toilet.
+Papi tombe dans le caca. | Grandpa falls into the poop. | Opa valt in de kaka.
+Papi tombe dans le gâteau. | Grandpa falls into the cake. | Opa valt in de taart.
+Papi tombe dans les toilettes. | Grandpa falls into the toilet. | Opa valt in het toilet.
+
+== Mix: step
+L'éléphant marche dans le caca. | The elephant steps in the poop. | De olifant trapt in de kaka.
+L'éléphant marche dans le gâteau. | The elephant steps in the cake. | De olifant trapt in de taart.
+La grenouille marche dans le caca. | The frog steps in the poop. | De kikker trapt in de kaka.
+La grenouille marche dans le gâteau. | The frog steps in the cake. | De kikker trapt in de taart.
+La poule marche dans le caca. | The chicken steps in the poop. | De kip trapt in de kaka.
+La poule marche dans le gâteau. | The chicken steps in the cake. | De kip trapt in de taart.
+La vache marche dans la tarte. | The cow steps in the pie. | De koe trapt in de taart.
+La vache marche dans le caca. | The cow steps in the poop. | De koe trapt in de kaka.
+La vache marche dans le gâteau. | The cow steps in the cake. | De koe trapt in de taart.
+Le canard marche dans la tarte. | The duck steps in the pie. | De eend trapt in de taart.
+Le canard marche dans le caca. | The duck steps in the poop. | De eend trapt in de kaka.
+Le canard marche dans le gâteau. | The duck steps in the cake. | De eend trapt in de taart.
+Le chat marche dans le caca. | The cat steps in the poop. | De kat trapt in de kaka.
+Le chat marche dans le gâteau. | The cat steps in the cake. | De kat trapt in de taart.
+Le chien marche dans le caca. | The dog steps in the poop. | De hond trapt in de kaka.
+Le chien marche dans le gâteau. | The dog steps in the cake. | De hond trapt in de taart.
+Le cochon marche dans la tarte. | The pig steps in the pie. | Het varken trapt in de taart.
+Le cochon marche dans le caca. | The pig steps in the poop. | Het varken trapt in de kaka.
+Le cochon marche dans le gâteau. | The pig steps in the cake. | Het varken trapt in de taart.
+Le crocodile marche dans la tarte. | The crocodile steps in the pie. | De krokodil trapt in de taart.
+Le crocodile marche dans le caca. | The crocodile steps in the poop. | De krokodil trapt in de kaka.
+Le crocodile marche dans le gâteau. | The crocodile steps in the cake. | De krokodil trapt in de taart.
+Le lapin marche dans le caca. | The rabbit steps in the poop. | Het konijn trapt in de kaka.
+Le lapin marche dans le gâteau. | The rabbit steps in the cake. | Het konijn trapt in de taart.
+Le mouton marche dans la tarte. | The sheep steps in the pie. | Het schaap trapt in de taart.
+Le mouton marche dans le caca. | The sheep steps in the poop. | Het schaap trapt in de kaka.
+Le mouton marche dans le gâteau. | The sheep steps in the cake. | Het schaap trapt in de taart.
+Le renard marche dans la tarte. | The fox steps in the pie. | De vos trapt in de taart.
+Le renard marche dans le caca. | The fox steps in the poop. | De vos trapt in de kaka.
+Le renard marche dans le gâteau. | The fox steps in the cake. | De vos trapt in de taart.
+Le singe marche dans la tarte. | The monkey steps in the pie. | De aap trapt in de taart.
+Le singe marche dans le caca. | The monkey steps in the poop. | De aap trapt in de kaka.
+Le singe marche dans le gâteau. | The monkey steps in the cake. | De aap trapt in de taart.
+Maman marche dans le caca. | Mom steps in the poop. | Mama trapt in de kaka.
+Maman marche dans le gâteau. | Mom steps in the cake. | Mama trapt in de taart.
+Mamie marche dans le caca. | Grandma steps in the poop. | Oma trapt in de kaka.
+Mamie marche dans le gâteau. | Grandma steps in the cake. | Oma trapt in de taart.
+Papa marche dans la tarte. | Dad steps in the pie. | Papa trapt in de taart.
+Papa marche dans le caca. | Dad steps in the poop. | Papa trapt in de kaka.
+Papa marche dans le gâteau. | Dad steps in the cake. | Papa trapt in de taart.
+Papi marche dans la tarte. | Grandpa steps in the pie. | Opa trapt in de taart.
+Papi marche dans le caca. | Grandpa steps in the poop. | Opa trapt in de kaka.
+Papi marche dans le gâteau. | Grandpa steps in the cake. | Opa trapt in de taart.
+
+== Mix: kiss
+L'éléphant embrasse le cochon. | The elephant kisses the pig. | De olifant kust het varken.
+L'éléphant embrasse le renard. | The elephant kisses the fox. | De olifant kust de vos.
+La grenouille embrasse le cochon. | The frog kisses the pig. | De kikker kust het varken.
+La grenouille embrasse le renard. | The frog kisses the fox. | De kikker kust de vos.
+La poule embrasse le cochon. | The chicken kisses the pig. | De kip kust het varken.
+La poule embrasse le renard. | The chicken kisses the fox. | De kip kust de vos.
+La vache embrasse l'éléphant. | The cow kisses the elephant. | De koe kust de olifant.
+La vache embrasse la grenouille. | The cow kisses the frog. | De koe kust de kikker.
+La vache embrasse la poule. | The cow kisses the chicken. | De koe kust de kip.
+La vache embrasse le canard. | The cow kisses the duck. | De koe kust de eend.
+La vache embrasse le chat. | The cow kisses the cat. | De koe kust de kat.
+La vache embrasse le chien. | The cow kisses the dog. | De koe kust de hond.
+La vache embrasse le cochon. | The cow kisses the pig. | De koe kust het varken.
+La vache embrasse le crocodile. | The cow kisses the crocodile. | De koe kust de krokodil.
+La vache embrasse le lapin. | The cow kisses the rabbit. | De koe kust het konijn.
+La vache embrasse le mouton. | The cow kisses the sheep. | De koe kust het schaap.
+La vache embrasse le singe. | The cow kisses the monkey. | De koe kust de aap.
+La vache embrasse maman. | The cow kisses Mom. | De koe kust mama.
+La vache embrasse mamie. | The cow kisses Grandma. | De koe kust oma.
+La vache embrasse papa. | The cow kisses Dad. | De koe kust papa.
+La vache embrasse papi. | The cow kisses Grandpa. | De koe kust opa.
+Le canard embrasse le cochon. | The duck kisses the pig. | De eend kust het varken.
+Le canard embrasse le renard. | The duck kisses the fox. | De eend kust de vos.
+Le chat embrasse le cochon. | The cat kisses the pig. | De kat kust het varken.
+Le chat embrasse le renard. | The cat kisses the fox. | De kat kust de vos.
+Le chien embrasse le cochon. | The dog kisses the pig. | De hond kust het varken.
+Le chien embrasse le renard. | The dog kisses the fox. | De hond kust de vos.
+Le cochon embrasse le lapin. | The pig kisses the rabbit. | Het varken kust het konijn.
+Le cochon embrasse le renard. | The pig kisses the fox. | Het varken kust de vos.
+Le crocodile embrasse le cochon. | The crocodile kisses the pig. | De krokodil kust het varken.
+Le crocodile embrasse le renard. | The crocodile kisses the fox. | De krokodil kust de vos.
+Le lapin embrasse la vache. | The rabbit kisses the cow. | Het konijn kust de koe.
+Le lapin embrasse le renard. | The rabbit kisses the fox. | Het konijn kust de vos.
+Le mouton embrasse le cochon. | The sheep kisses the pig. | Het schaap kust het varken.
+Le mouton embrasse le renard. | The sheep kisses the fox. | Het schaap kust de vos.
+Le renard embrasse la vache. | The fox kisses the cow. | De vos kust de koe.
+Le renard embrasse le cochon. | The fox kisses the pig. | De vos kust het varken.
+Le singe embrasse le cochon. | The monkey kisses the pig. | De aap kust het varken.
+Le singe embrasse le renard. | The monkey kisses the fox. | De aap kust de vos.
+Maman embrasse le cochon. | Mom kisses the pig. | Mama kust het varken.
+Maman embrasse le renard. | Mom kisses the fox. | Mama kust de vos.
+Mamie embrasse le cochon. | Grandma kisses the pig. | Oma kust het varken.
+Mamie embrasse le renard. | Grandma kisses the fox. | Oma kust de vos.
+Papa embrasse le cochon. | Dad kisses the pig. | Papa kust het varken.
+Papa embrasse le renard. | Dad kisses the fox. | Papa kust de vos.
+Papi embrasse le cochon. | Grandpa kisses the pig. | Opa kust het varken.
+Papi embrasse le renard. | Grandpa kisses the fox. | Opa kust de vos.
+
+== Mix: dance
+L'éléphant danse avec la vache. | The elephant dances with the cow. | De olifant danst met de koe.
+L'éléphant danse avec le lapin. | The elephant dances with the rabbit. | De olifant danst met het konijn.
+La grenouille danse avec l'éléphant. | The frog dances with the elephant. | De kikker danst met de olifant.
+La grenouille danse avec la vache. | The frog dances with the cow. | De kikker danst met de koe.
+La poule danse avec l'éléphant. | The chicken dances with the elephant. | De kip danst met de olifant.
+La poule danse avec la vache. | The chicken dances with the cow. | De kip danst met de koe.
+La vache danse avec le lapin. | The cow dances with the rabbit. | De koe danst met het konijn.
+La vache danse avec le renard. | The cow dances with the fox. | De koe danst met de vos.
+Le canard danse avec l'éléphant. | The duck dances with the elephant. | De eend danst met de olifant.
+Le canard danse avec la vache. | The duck dances with the cow. | De eend danst met de koe.
+Le chat danse avec l'éléphant. | The cat dances with the elephant. | De kat danst met de olifant.
+Le chat danse avec la vache. | The cat dances with the cow. | De kat danst met de koe.
+Le chien danse avec l'éléphant. | The dog dances with the elephant. | De hond danst met de olifant.
+Le chien danse avec la vache. | The dog dances with the cow. | De hond danst met de koe.
+Le cochon danse avec l'éléphant. | The pig dances with the elephant. | Het varken danst met de olifant.
+Le cochon danse avec la grenouille. | The pig dances with the frog. | Het varken danst met de kikker.
+Le cochon danse avec la poule. | The pig dances with the chicken. | Het varken danst met de kip.
+Le cochon danse avec la vache. | The pig dances with the cow. | Het varken danst met de koe.
+Le cochon danse avec le canard. | The pig dances with the duck. | Het varken danst met de eend.
+Le cochon danse avec le chat. | The pig dances with the cat. | Het varken danst met de kat.
+Le cochon danse avec le chien. | The pig dances with the dog. | Het varken danst met de hond.
+Le cochon danse avec le crocodile. | The pig dances with the crocodile. | Het varken danst met de krokodil.
+Le cochon danse avec le mouton. | The pig dances with the sheep. | Het varken danst met het schaap.
+Le cochon danse avec le renard. | The pig dances with the fox. | Het varken danst met de vos.
+Le cochon danse avec le singe. | The pig dances with the monkey. | Het varken danst met de aap.
+Le cochon danse avec maman. | The pig dances with Mom. | Het varken danst met mama.
+Le cochon danse avec mamie. | The pig dances with Grandma. | Het varken danst met oma.
+Le cochon danse avec papa. | The pig dances with Dad. | Het varken danst met papa.
+Le cochon danse avec papi. | The pig dances with Grandpa. | Het varken danst met opa.
+Le crocodile danse avec l'éléphant. | The crocodile dances with the elephant. | De krokodil danst met de olifant.
+Le crocodile danse avec la vache. | The crocodile dances with the cow. | De krokodil danst met de koe.
+Le lapin danse avec la vache. | The rabbit dances with the cow. | Het konijn danst met de koe.
+Le lapin danse avec le cochon. | The rabbit dances with the pig. | Het konijn danst met het varken.
+Le mouton danse avec l'éléphant. | The sheep dances with the elephant. | Het schaap danst met de olifant.
+Le mouton danse avec la vache. | The sheep dances with the cow. | Het schaap danst met de koe.
+Le renard danse avec le cochon. | The fox dances with the pig. | De vos danst met het varken.
+Le renard danse avec le lapin. | The fox dances with the rabbit. | De vos danst met het konijn.
+Le singe danse avec l'éléphant. | The monkey dances with the elephant. | De aap danst met de olifant.
+Le singe danse avec la vache. | The monkey dances with the cow. | De aap danst met de koe.
+Maman danse avec l'éléphant. | Mom dances with the elephant. | Mama danst met de olifant.
+Maman danse avec la vache. | Mom dances with the cow. | Mama danst met de koe.
+Mamie danse avec l'éléphant. | Grandma dances with the elephant. | Oma danst met de olifant.
+Mamie danse avec la vache. | Grandma dances with the cow. | Oma danst met de koe.
+Papa danse avec l'éléphant. | Dad dances with the elephant. | Papa danst met de olifant.
+Papa danse avec la vache. | Dad dances with the cow. | Papa danst met de koe.
+Papi danse avec l'éléphant. | Grandpa dances with the elephant. | Opa danst met de olifant.
+Papi danse avec la vache. | Grandpa dances with the cow. | Opa danst met de koe.
+
+== Mix: eat
+L'éléphant mange des chaussettes bleues. | The elephant eats blue socks. | De olifant eet blauwe sokken op.
+L'éléphant mange deux biscuits. | The elephant eats two cookies. | De olifant eet twee koekjes op.
+L'éléphant mange huit carottes. | The elephant eats eight carrots. | De olifant eet acht wortels op.
+L'éléphant mange la culotte du renard. | The elephant eats the fox's underpants. | De olifant eet de onderbroek van de vos op.
+L'éléphant mange le gâteau. | The elephant eats the cake. | De olifant eet de taart op.
+La grenouille mange des chaussettes noires. | The frog eats black socks. | De kikker eet zwarte sokken op.
+La grenouille mange dix carottes. | The frog eats ten carrots. | De kikker eet tien wortels op.
+La grenouille mange le gâteau. | The frog eats the cake. | De kikker eet de taart op.
+La grenouille mange les biscuits du renard. | The frog eats the fox's cookies. | De kikker eet de koekjes van de vos op.
+La grenouille mange quatre biscuits. | The frog eats four cookies. | De kikker eet vier koekjes op.
+La grenouille mange une culotte jaune. | The frog eats yellow underpants. | De kikker eet een gele onderbroek op.
+La poule mange des chaussettes roses. | The chicken eats pink socks. | De kip eet roze sokken op.
+La poule mange les carottes. | The chicken eats the carrots. | De kip eet de wortels op.
+La poule mange les chaussettes du renard. | The chicken eats the fox's socks. | De kip eet de sokken van de vos op.
+La poule mange neuf carottes. | The chicken eats nine carrots. | De kip eet negen wortels op.
+La poule mange trois biscuits. | The chicken eats three cookies. | De kip eet drie koekjes op.
+La poule mange une culotte rouge. | The chicken eats red underpants. | De kip eet een rode onderbroek op.
+La vache mange deux biscuits. | The cow eats two cookies. | De koe eet twee koekjes op.
+La vache mange dix biscuits. | The cow eats ten cookies. | De koe eet tien koekjes op.
+La vache mange les biscuits du lapin. | The cow eats the rabbit's cookies. | De koe eet de koekjes van het konijn op.
+La vache mange les biscuits. | The cow eats the cookies. | De koe eet de koekjes op.
+La vache mange les carottes. | The cow eats the carrots. | De koe eet de wortels op.
+La vache mange sept carottes. | The cow eats seven carrots. | De koe eet zeven wortels op.
+La vache mange six biscuits. | The cow eats six cookies. | De koe eet zes koekjes op.
+La vache mange un biscuit. | The cow eats one cookie. | De koe eet één koekje op.
+Le canard mange des chaussettes blanches. | The duck eats white socks. | De eend eet witte sokken op.
+Le canard mange deux carottes. | The duck eats two carrots. | De eend eet twee wortels op.
+Le canard mange huit tartes. | The duck eats eight pies. | De eend eet acht taarten op.
+Le canard mange les biscuits. | The duck eats the cookies. | De eend eet de koekjes op.
+Le canard mange les chaussettes du renard. | The duck eats the fox's socks. | De eend eet de sokken van de vos op.
+Le canard mange une culotte rose. | The duck eats pink underpants. | De eend eet een roze onderbroek op.
+Le chat mange le gâteau. | The cat eats the cake. | De kat eet de taart op.
+Le chat mange les chaussettes du renard. | The cat eats the fox's socks. | De kat eet de sokken van de vos op.
+Le chat mange six biscuits. | The cat eats six cookies. | De kat eet zes koekjes op.
+Le chat mange une culotte blanche. | The cat eats white underpants. | De kat eet een witte onderbroek op.
+Le chat mange une tarte. | The cat eats one pie. | De kat eet één taart op.
+Le chien mange cinq biscuits. | The dog eats five cookies. | De hond eet vijf koekjes op.
+Le chien mange des chaussettes orange. | The dog eats orange socks. | De hond eet oranje sokken op.
+Le chien mange la culotte du renard. | The dog eats the fox's underpants. | De hond eet de onderbroek van de vos op.
+Le chien mange les carottes. | The dog eats the carrots. | De hond eet de wortels op.
+Le chien mange une culotte verte. | The dog eats green underpants. | De hond eet een groene onderbroek op.
+Le cochon mange cinq tartes. | The pig eats five pies. | Het varken eet vijf taarten op.
+Le cochon mange des chaussettes rouges. | The pig eats red socks. | Het varken eet rode sokken op.
+Le cochon mange dix biscuits. | The pig eats ten cookies. | Het varken eet tien koekjes op.
+Le cochon mange la tarte. | The pig eats the pie. | Het varken eet de taart op.
+Le cochon mange les chaussettes de la vache. | The pig eats the cow's socks. | Het varken eet de sokken van de koe op.
+Le cochon mange les chaussettes du renard. | The pig eats the fox's socks. | Het varken eet de sokken van de vos op.
+Le cochon mange sept biscuits. | The pig eats seven cookies. | Het varken eet zeven koekjes op.
+Le cochon mange trois biscuits. | The pig eats three cookies. | Het varken eet drie koekjes op.
+Le crocodile mange cinq carottes. | The crocodile eats five carrots. | De krokodil eet vijf wortels op.
+Le crocodile mange la tarte. | The crocodile eats the pie. | De krokodil eet de taart op.
+Le crocodile mange les chaussettes du renard. | The crocodile eats the fox's socks. | De krokodil eet de sokken van de vos op.
+Le lapin mange huit biscuits. | The rabbit eats eight cookies. | Het konijn eet acht koekjes op.
+Le lapin mange la culotte du cochon. | The rabbit eats the pig's underpants. | Het konijn eet de onderbroek van het varken op.
+Le lapin mange le gâteau. | The rabbit eats the cake. | Het konijn eet de taart op.
+Le lapin mange les chaussettes de la vache. | The rabbit eats the cow's socks. | Het konijn eet de sokken van de koe op.
+Le lapin mange quatre biscuits. | The rabbit eats four cookies. | Het konijn eet vier koekjes op.
+Le lapin mange six carottes. | The rabbit eats six carrots. | Het konijn eet zes wortels op.
+Le mouton mange la tarte. | The sheep eats the pie. | Het schaap eet de taart op.
+Le mouton mange les biscuits du renard. | The sheep eats the fox's cookies. | Het schaap eet de koekjes van de vos op.
+Le mouton mange neuf tartes. | The sheep eats nine pies. | Het schaap eet negen taarten op.
+Le mouton mange trois carottes. | The sheep eats three carrots. | Het schaap eet drie wortels op.
+Le mouton mange une culotte noire. | The sheep eats black underpants. | Het schaap eet een zwarte onderbroek op.
+Le renard mange cinq biscuits. | The fox eats five cookies. | De vos eet vijf koekjes op.
+Le renard mange la culotte du cochon. | The fox eats the pig's underpants. | De vos eet de onderbroek van het varken op.
+Le renard mange la tarte. | The fox eats the pie. | De vos eet de taart op.
+Le renard mange le gâteau. | The fox eats the cake. | De vos eet de taart op.
+Le renard mange les biscuits. | The fox eats the cookies. | De vos eet de koekjes op.
+Le renard mange neuf biscuits. | The fox eats nine cookies. | De vos eet negen koekjes op.
+Le renard mange quatre tartes. | The fox eats four pies. | De vos eet vier taarten op.
+Le renard mange un biscuit. | The fox eats one cookie. | De vos eet één koekje op.
+Le singe mange des chaussettes jaunes. | The monkey eats yellow socks. | De aap eet gele sokken op.
+Le singe mange les biscuits du renard. | The monkey eats the fox's cookies. | De aap eet de koekjes van de vos op.
+Le singe mange les biscuits. | The monkey eats the cookies. | De aap eet de koekjes op.
+Le singe mange six tartes. | The monkey eats six pies. | De aap eet zes taarten op.
+Maman mange huit biscuits. | Mom eats eight cookies. | Mama eet acht koekjes op.
+Maman mange la culotte du renard. | Mom eats the fox's underpants. | Mama eet de onderbroek van de vos op.
+Maman mange le gâteau. | Mom eats the cake. | Mama eet de taart op.
+Maman mange trois tartes. | Mom eats three pies. | Mama eet drie taarten op.
+Mamie mange deux tartes. | Grandma eats two pies. | Oma eet twee taarten op.
+Mamie mange les biscuits du renard. | Grandma eats the fox's cookies. | Oma eet de koekjes van de vos op.
+Mamie mange les carottes. | Grandma eats the carrots. | Oma eet de wortels op.
+Mamie mange sept biscuits. | Grandma eats seven cookies. | Oma eet zeven koekjes op.
+Papa mange des chaussettes vertes. | Dad eats green socks. | Papa eet groene sokken op.
+Papa mange la culotte du renard. | Dad eats the fox's underpants. | Papa eet de onderbroek van de vos op.
+Papa mange la tarte. | Dad eats the pie. | Papa eet de taart op.
+Papa mange sept tartes. | Dad eats seven pies. | Papa eet zeven taarten op.
+Papa mange une carotte. | Dad eats one carrot. | Papa eet één wortel op.
+Papa mange une culotte bleue. | Dad eats blue underpants. | Papa eet een blauwe onderbroek op.
+Papi mange dix tartes. | Grandpa eats ten pies. | Opa eet tien taarten op.
+Papi mange la culotte du renard. | Grandpa eats the fox's underpants. | Opa eet de onderbroek van de vos op.
+Papi mange les biscuits. | Grandpa eats the cookies. | Opa eet de koekjes op.
+Papi mange quatre carottes. | Grandpa eats four carrots. | Opa eet vier wortels op.
+Papi mange une culotte orange. | Grandpa eats orange underpants. | Opa eet een oranje onderbroek op.
+
+== Mix: jump
+L'éléphant saute par-dessus le bateau vert. | The elephant jumps over the green boat. | De olifant springt over de groene boot.
+L'éléphant saute par-dessus le bus bleu. | The elephant jumps over the blue bus. | De olifant springt over de blauwe bus.
+L'éléphant saute par-dessus le renard. | The elephant jumps over the fox. | De olifant springt over de vos.
+L'éléphant saute par-dessus le tracteur. | The elephant jumps over the tractor. | De olifant springt over de tractor.
+La grenouille saute par-dessus la fusée bleue. | The frog jumps over the blue rocket. | De kikker springt over de blauwe raket.
+La grenouille saute par-dessus la voiture rouge. | The frog jumps over the red car. | De kikker springt over de rode auto.
+La grenouille saute par-dessus le bateau. | The frog jumps over the boat. | De kikker springt over de boot.
+La grenouille saute par-dessus le renard. | The frog jumps over the fox. | De kikker springt over de vos.
+La poule saute par-dessus la voiture. | The chicken jumps over the car. | De kip springt over de auto.
+La poule saute par-dessus le renard. | The chicken jumps over the fox. | De kip springt over de vos.
+La poule saute par-dessus le tracteur blanc. | The chicken jumps over the white tractor. | De kip springt over de witte tractor.
+La poule saute par-dessus le tracteur jaune. | The chicken jumps over the yellow tractor. | De kip springt over de gele tractor.
+La vache saute par-dessus la fusée. | The cow jumps over the rocket. | De koe springt over de raket.
+La vache saute par-dessus la voiture jaune. | The cow jumps over the yellow car. | De koe springt over de gele auto.
+La vache saute par-dessus la voiture rouge. | The cow jumps over the red car. | De koe springt over de rode auto.
+La vache saute par-dessus la voiture. | The cow jumps over the car. | De koe springt over de auto.
+La vache saute par-dessus le gâteau. | The cow jumps over the cake. | De koe springt over de taart.
+La vache saute par-dessus le lapin. | The cow jumps over the rabbit. | De koe springt over het konijn.
+Le canard saute par-dessus le camion de pompiers. | The duck jumps over the fire engine. | De eend springt over de brandweerwagen.
+Le canard saute par-dessus le renard. | The duck jumps over the fox. | De eend springt over de vos.
+Le canard saute par-dessus le train bleu. | The duck jumps over the blue train. | De eend springt over de blauwe trein.
+Le chat saute par-dessus le renard. | The cat jumps over the fox. | De kat springt over de vos.
+Le chat saute par-dessus le tracteur vert. | The cat jumps over the green tractor. | De kat springt over de groene tractor.
+Le chat saute par-dessus le train rose. | The cat jumps over the pink train. | De kat springt over de roze trein.
+Le chat saute par-dessus les toilettes. | The cat jumps over the toilet. | De kat springt over het toilet.
+Le chien saute par-dessus la fusée. | The dog jumps over the rocket. | De hond springt over de raket.
+Le chien saute par-dessus le bateau jaune. | The dog jumps over the yellow boat. | De hond springt over de gele boot.
+Le chien saute par-dessus le renard. | The dog jumps over the fox. | De hond springt over de vos.
+Le cochon saute par-dessus la fusée noire. | The pig jumps over the black rocket. | Het varken springt over de zwarte raket.
+Le cochon saute par-dessus le caca. | The pig jumps over the poop. | Het varken springt over de kaka.
+Le cochon saute par-dessus le renard. | The pig jumps over the fox. | Het varken springt over de vos.
+Le cochon saute par-dessus le train rose. | The pig jumps over the pink train. | Het varken springt over de roze trein.
+Le cochon saute par-dessus le train. | The pig jumps over the train. | Het varken springt over de trein.
+Le crocodile saute par-dessus le renard. | The crocodile jumps over the fox. | De krokodil springt over de vos.
+Le crocodile saute par-dessus le tracteur. | The crocodile jumps over the tractor. | De krokodil springt over de tractor.
+Le crocodile saute par-dessus le train orange. | The crocodile jumps over the orange train. | De krokodil springt over de oranje trein.
+Le lapin saute par-dessus la vache. | The rabbit jumps over the cow. | Het konijn springt over de koe.
+Le lapin saute par-dessus le bateau. | The rabbit jumps over the boat. | Het konijn springt over de boot.
+Le lapin saute par-dessus le lit. | The rabbit jumps over the bed. | Het konijn springt over het bed.
+Le lapin saute par-dessus le tracteur rouge. | The rabbit jumps over the red tractor. | Het konijn springt over de rode tractor.
+Le lapin saute par-dessus le tracteur. | The rabbit jumps over the tractor. | Het konijn springt over de tractor.
+Le mouton saute par-dessus la fusée rose. | The sheep jumps over the pink rocket. | Het schaap springt over de roze raket.
+Le mouton saute par-dessus le lit. | The sheep jumps over the bed. | Het schaap springt over het bed.
+Le mouton saute par-dessus le renard. | The sheep jumps over the fox. | Het schaap springt over de vos.
+Le renard saute par-dessus le bus bleu. | The fox jumps over the blue bus. | De vos springt over de blauwe bus.
+Le renard saute par-dessus le bus. | The fox jumps over the bus. | De vos springt over de bus.
+Le renard saute par-dessus le camion de pompiers. | The fox jumps over the fire engine. | De vos springt over de brandweerwagen.
+Le renard saute par-dessus le cochon. | The fox jumps over the pig. | De vos springt over het varken.
+Le renard saute par-dessus le tracteur blanc. | The fox jumps over the white tractor. | De vos springt over de witte tractor.
+Le renard saute par-dessus les toilettes. | The fox jumps over the toilet. | De vos springt over het toilet.
+Le singe saute par-dessus la fusée noire. | The monkey jumps over the black rocket. | De aap springt over de zwarte raket.
+Le singe saute par-dessus le bateau blanc. | The monkey jumps over the white boat. | De aap springt over de witte boot.
+Le singe saute par-dessus le bus. | The monkey jumps over the bus. | De aap springt over de bus.
+Le singe saute par-dessus le renard. | The monkey jumps over the fox. | De aap springt over de vos.
+Maman saute par-dessus le bateau rouge. | Mom jumps over the red boat. | Mama springt over de rode boot.
+Maman saute par-dessus le bus noir. | Mom jumps over the black bus. | Mama springt over de zwarte bus.
+Maman saute par-dessus le bus. | Mom jumps over the bus. | Mama springt over de bus.
+Maman saute par-dessus le renard. | Mom jumps over the fox. | Mama springt over de vos.
+Mamie saute par-dessus la voiture blanche. | Grandma jumps over the white car. | Oma springt over de witte auto.
+Mamie saute par-dessus la voiture verte. | Grandma jumps over the green car. | Oma springt over de groene auto.
+Mamie saute par-dessus le caca. | Grandma jumps over the poop. | Oma springt over de kaka.
+Mamie saute par-dessus le renard. | Grandma jumps over the fox. | Oma springt over de vos.
+Papa saute par-dessus le bus orange. | Dad jumps over the orange bus. | Papa springt over de oranje bus.
+Papa saute par-dessus le renard. | Dad jumps over the fox. | Papa springt over de vos.
+Papa saute par-dessus le train orange. | Dad jumps over the orange train. | Papa springt over de oranje trein.
+Papa saute par-dessus le train. | Dad jumps over the train. | Papa springt over de trein.
+Papi saute par-dessus le bus noir. | Grandpa jumps over the black bus. | Opa springt over de zwarte bus.
+Papi saute par-dessus le gâteau. | Grandpa jumps over the cake. | Opa springt over de taart.
+Papi saute par-dessus le renard. | Grandpa jumps over the fox. | Opa springt over de vos.
+
+== Mix: drive
+L'éléphant conduit le bus noir. | The elephant drives the black bus. | De olifant bestuurt de zwarte bus.
+L'éléphant conduit le camion de pompiers. | The elephant drives the fire engine. | De olifant rijdt met de brandweerwagen.
+La grenouille conduit le bus bleu. | The frog drives the blue bus. | De kikker bestuurt de blauwe bus.
+La grenouille conduit le train. | The frog drives the train. | De kikker bestuurt de trein.
+La poule conduit le bus. | The chicken drives the bus. | De kip bestuurt de bus.
+La poule conduit le train orange. | The chicken drives the orange train. | De kip bestuurt de oranje trein.
+La vache conduit la voiture. | The cow drives the car. | De koe rijdt met de auto.
+La vache conduit le bus. | The cow drives the bus. | De koe bestuurt de bus.
+La vache conduit le train rose. | The cow drives the pink train. | De koe bestuurt de roze trein.
+Le canard conduit la voiture jaune. | The duck drives the yellow car. | De eend rijdt met de gele auto.
+Le canard conduit le camion de pompiers. | The duck drives the fire engine. | De eend rijdt met de brandweerwagen.
+Le chat conduit la voiture. | The cat drives the car. | De kat rijdt met de auto.
+Le chat conduit le bus noir. | The cat drives the black bus. | De kat bestuurt de zwarte bus.
+Le chien conduit le tracteur. | The dog drives the tractor. | De hond rijdt met de tractor.
+Le chien conduit le train rose. | The dog drives the pink train. | De hond bestuurt de roze trein.
+Le cochon conduit la voiture. | The pig drives the car. | Het varken rijdt met de auto.
+Le cochon conduit le tracteur vert. | The pig drives the green tractor. | Het varken rijdt met de groene tractor.
+Le cochon conduit le train. | The pig drives the train. | Het varken bestuurt de trein.
+Le crocodile conduit le tracteur rouge. | The crocodile drives the red tractor. | De krokodil rijdt met de rode tractor.
+Le crocodile conduit le tracteur. | The crocodile drives the tractor. | De krokodil rijdt met de tractor.
+Le lapin conduit le bus bleu. | The rabbit drives the blue bus. | Het konijn bestuurt de blauwe bus.
+Le lapin conduit le tracteur. | The rabbit drives the tractor. | Het konijn rijdt met de tractor.
+Le lapin conduit le train. | The rabbit drives the train. | Het konijn bestuurt de trein.
+Le mouton conduit le bus. | The sheep drives the bus. | Het schaap bestuurt de bus.
+Le mouton conduit le tracteur vert. | The sheep drives the green tractor. | Het schaap rijdt met de groene tractor.
+Le renard conduit la voiture jaune. | The fox drives the yellow car. | De vos rijdt met de gele auto.
+Le renard conduit le bus. | The fox drives the bus. | De vos bestuurt de bus.
+Le renard conduit le camion de pompiers. | The fox drives the fire engine. | De vos rijdt met de brandweerwagen.
+Le renard conduit le tracteur. | The fox drives the tractor. | De vos rijdt met de tractor.
+Le singe conduit la voiture blanche. | The monkey drives the white car. | De aap rijdt met de witte auto.
+Le singe conduit le tracteur. | The monkey drives the tractor. | De aap rijdt met de tractor.
+Maman conduit le bus bleu. | Mom drives the blue bus. | Mama bestuurt de blauwe bus.
+Maman conduit le bus. | Mom drives the bus. | Mama bestuurt de bus.
+Mamie conduit le camion de pompiers. | Grandma drives the fire engine. | Oma rijdt met de brandweerwagen.
+Mamie conduit le train orange. | Grandma drives the orange train. | Oma bestuurt de oranje trein.
+Papa conduit la voiture. | Dad drives the car. | Papa rijdt met de auto.
+Papa conduit le tracteur rouge. | Dad drives the red tractor. | Papa rijdt met de rode tractor.
+Papi conduit la voiture blanche. | Grandpa drives the white car. | Opa rijdt met de witte auto.
+Papi conduit le train. | Grandpa drives the train. | Opa bestuurt de trein.
+
+== Mix: sleep
+L'éléphant dort dans le bateau. | The elephant sleeps in the boat. | De olifant slaapt in de boot.
+L'éléphant dort dans le lit. | The elephant sleeps in the bed. | De olifant slaapt in het bed.
+L'éléphant dort dans le tracteur orange. | The elephant sleeps in the orange tractor. | De olifant slaapt in de oranje tractor.
+L'éléphant dort sur les toilettes. | The elephant sleeps on the toilet. | De olifant slaapt op het toilet.
+La grenouille dort dans le bateau orange. | The frog sleeps in the orange boat. | De kikker slaapt in de oranje boot.
+La grenouille dort dans le bus. | The frog sleeps in the bus. | De kikker slaapt in de bus.
+La grenouille dort dans le lit. | The frog sleeps in the bed. | De kikker slaapt in het bed.
+La grenouille dort sur les toilettes. | The frog sleeps on the toilet. | De kikker slaapt op het toilet.
+La poule dort dans la fusée blanche. | The chicken sleeps in the white rocket. | De kip slaapt in de witte raket.
+La poule dort dans la fusée. | The chicken sleeps in the rocket. | De kip slaapt in de raket.
+La poule dort dans le lit. | The chicken sleeps in the bed. | De kip slaapt in het bed.
+La poule dort sur les toilettes. | The chicken sleeps on the toilet. | De kip slaapt op het toilet.
+La vache dort dans la voiture. | The cow sleeps in the car. | De koe slaapt in de auto.
+La vache dort dans le bateau. | The cow sleeps in the boat. | De koe slaapt in de boot.
+La vache dort dans le bus blanc. | The cow sleeps in the white bus. | De koe slaapt in de witte bus.
+La vache dort dans le lit. | The cow sleeps in the bed. | De koe slaapt in het bed.
+La vache dort dans le tracteur. | The cow sleeps in the tractor. | De koe slaapt in de tractor.
+La vache dort sur les toilettes. | The cow sleeps on the toilet. | De koe slaapt op het toilet.
+Le canard dort dans la voiture. | The duck sleeps in the car. | De eend slaapt in de auto.
+Le canard dort dans le lit. | The duck sleeps in the bed. | De eend slaapt in het bed.
+Le canard dort dans le tracteur rose. | The duck sleeps in the pink tractor. | De eend slaapt in de roze tractor.
+Le canard dort sur les toilettes. | The duck sleeps on the toilet. | De eend slaapt op het toilet.
+Le chat dort dans le camion de pompiers. | The cat sleeps in the fire engine. | De kat slaapt in de brandweerwagen.
+Le chat dort dans le lit. | The cat sleeps in the bed. | De kat slaapt in het bed.
+Le chat dort sur les toilettes. | The cat sleeps on the toilet. | De kat slaapt op het toilet.
+Le chien dort dans le lit. | The dog sleeps in the bed. | De hond slaapt in het bed.
+Le chien dort dans le train. | The dog sleeps in the train. | De hond slaapt in de trein.
+Le chien dort sur les toilettes. | The dog sleeps on the toilet. | De hond slaapt op het toilet.
+Le cochon dort dans le bus. | The pig sleeps in the bus. | Het varken slaapt in de bus.
+Le cochon dort dans le camion de pompiers. | The pig sleeps in the fire engine. | Het varken slaapt in de brandweerwagen.
+Le cochon dort dans le lit. | The pig sleeps in the bed. | Het varken slaapt in het bed.
+Le cochon dort dans le train rouge. | The pig sleeps in the red train. | Het varken slaapt in de rode trein.
+Le cochon dort dans le train. | The pig sleeps in the train. | Het varken slaapt in de trein.
+Le cochon dort sur les toilettes. | The pig sleeps on the toilet. | Het varken slaapt op het toilet.
+Le crocodile dort dans le bus. | The crocodile sleeps in the bus. | De krokodil slaapt in de bus.
+Le crocodile dort dans le lit. | The crocodile sleeps in the bed. | De krokodil slaapt in het bed.
+Le crocodile dort dans le train vert. | The crocodile sleeps in the green train. | De krokodil slaapt in de groene trein.
+Le crocodile dort sur les toilettes. | The crocodile sleeps on the toilet. | De krokodil slaapt op het toilet.
+Le lapin dort dans la fusée. | The rabbit sleeps in the rocket. | Het konijn slaapt in de raket.
+Le lapin dort dans la voiture noire. | The rabbit sleeps in the black car. | Het konijn slaapt in de zwarte auto.
+Le lapin dort dans la voiture. | The rabbit sleeps in the car. | Het konijn slaapt in de auto.
+Le lapin dort dans le lit. | The rabbit sleeps in the bed. | Het konijn slaapt in het bed.
+Le lapin dort dans le tracteur. | The rabbit sleeps in the tractor. | Het konijn slaapt in de tractor.
+Le lapin dort sur les toilettes. | The rabbit sleeps on the toilet. | Het konijn slaapt op het toilet.
+Le mouton dort dans la fusée jaune. | The sheep sleeps in the yellow rocket. | Het schaap slaapt in de gele raket.
+Le mouton dort dans le bateau. | The sheep sleeps in the boat. | Het schaap slaapt in de boot.
+Le mouton dort dans le lit. | The sheep sleeps in the bed. | Het schaap slaapt in het bed.
+Le mouton dort sur les toilettes. | The sheep sleeps on the toilet. | Het schaap slaapt op het toilet.
+Le renard dort dans le bus. | The fox sleeps in the bus. | De vos slaapt in de bus.
+Le renard dort dans le lit. | The fox sleeps in the bed. | De vos slaapt in het bed.
+Le renard dort dans le train. | The fox sleeps in the train. | De vos slaapt in de trein.
+Le renard dort sur les toilettes. | The fox sleeps on the toilet. | De vos slaapt op het toilet.
+Le singe dort dans la voiture bleue. | The monkey sleeps in the blue car. | De aap slaapt in de blauwe auto.
+Le singe dort dans le camion de pompiers. | The monkey sleeps in the fire engine. | De aap slaapt in de brandweerwagen.
+Le singe dort dans le lit. | The monkey sleeps in the bed. | De aap slaapt in het bed.
+Le singe dort sur les toilettes. | The monkey sleeps on the toilet. | De aap slaapt op het toilet.
+Maman dort dans la voiture. | Mom sleeps in the car. | Mama slaapt in de auto.
+Maman dort dans le lit. | Mom sleeps in the bed. | Mama slaapt in het bed.
+Maman dort sur les toilettes. | Mom sleeps on the toilet. | Mama slaapt op het toilet.
+Mamie dort dans le lit. | Grandma sleeps in the bed. | Oma slaapt in het bed.
+Mamie dort dans le tracteur. | Grandma sleeps in the tractor. | Oma slaapt in de tractor.
+Mamie dort sur les toilettes. | Grandma sleeps on the toilet. | Oma slaapt op het toilet.
+Papa dort dans le bus jaune. | Dad sleeps in the yellow bus. | Papa slaapt in de gele bus.
+Papa dort dans le lit. | Dad sleeps in the bed. | Papa slaapt in het bed.
+Papa dort dans le tracteur. | Dad sleeps in the tractor. | Papa slaapt in de tractor.
+Papa dort sur les toilettes. | Dad sleeps on the toilet. | Papa slaapt op het toilet.
+Papi dort dans la fusée. | Grandpa sleeps in the rocket. | Opa slaapt in de raket.
+Papi dort dans le bateau rose. | Grandpa sleeps in the pink boat. | Opa slaapt in de roze boot.
+Papi dort dans le lit. | Grandpa sleeps in the bed. | Opa slaapt in het bed.
+Papi dort sur les toilettes. | Grandpa sleeps on the toilet. | Opa slaapt op het toilet.
+
+== Mix: throw
+L'éléphant lance six biscuits sur le canard. | The elephant throws six cookies at the duck. | De olifant gooit zes koekjes naar de eend.
+L'éléphant lance une carotte sur papa. | The elephant throws one carrot at Dad. | De olifant gooit één wortel naar papa.
+L'éléphant lance une tarte sur le lapin. | The elephant throws a pie at the rabbit. | De olifant gooit een taart naar het konijn.
+La grenouille lance deux chaussettes sur le mouton. | The frog throws two socks at the sheep. | De kikker gooit twee sokken naar het schaap.
+La grenouille lance une chaussette bleue sur le cochon. | The frog throws a blue sock at the pig. | De kikker gooit een blauwe sok naar het varken.
+La grenouille lance une chaussette sur le lapin. | The frog throws a sock at the rabbit. | De kikker gooit een sok naar het konijn.
+La poule lance quatre carottes sur le chien. | The chicken throws four carrots at the dog. | De kip gooit vier wortels naar de hond.
+La poule lance un biscuit sur le lapin. | The chicken throws a cookie at the rabbit. | De kip gooit een koekje naar het konijn.
+La vache lance trois biscuits sur la poule. | The cow throws three cookies at the chicken. | De koe gooit drie koekjes naar de kip.
+La vache lance un biscuit sur le cochon. | The cow throws a cookie at the pig. | De koe gooit een koekje naar het varken.
+La vache lance un biscuit sur le crocodile. | The cow throws a cookie at the crocodile. | De koe gooit een koekje naar de krokodil.
+La vache lance un biscuit sur le mouton. | The cow throws a cookie at the sheep. | De koe gooit een koekje naar het schaap.
+La vache lance un biscuit sur papa. | The cow throws a cookie at Dad. | De koe gooit een koekje naar papa.
+La vache lance un gâteau sur l'éléphant. | The cow throws a cake at the elephant. | De koe gooit een taart naar de olifant.
+La vache lance un gâteau sur la grenouille. | The cow throws a cake at the frog. | De koe gooit een taart naar de kikker.
+La vache lance un gâteau sur le chat. | The cow throws a cake at the cat. | De koe gooit een taart naar de kat.
+La vache lance un gâteau sur le cochon. | The cow throws a cake at the pig. | De koe gooit een taart naar het varken.
+La vache lance un gâteau sur maman. | The cow throws a cake at Mom. | De koe gooit een taart naar mama.
+La vache lance une carotte sur la poule. | The cow throws a carrot at the chicken. | De koe gooit een wortel naar de kip.
+La vache lance une carotte sur le chien. | The cow throws a carrot at the dog. | De koe gooit een wortel naar de hond.
+La vache lance une carotte sur le cochon. | The cow throws a carrot at the pig. | De koe gooit een wortel naar het varken.
+La vache lance une carotte sur mamie. | The cow throws a carrot at Grandma. | De koe gooit een wortel naar oma.
+La vache lance une chaussette sur le cochon. | The cow throws a sock at the pig. | De koe gooit een sok naar het varken.
+La vache lance une culotte orange sur le mouton. | The cow throws orange underpants at the sheep. | De koe gooit een oranje onderbroek naar het schaap.
+La vache lance une tarte sur le canard. | The cow throws a pie at the duck. | De koe gooit een taart naar de eend.
+La vache lance une tarte sur le singe. | The cow throws a pie at the monkey. | De koe gooit een taart naar de aap.
+La vache lance une tarte sur papi. | The cow throws a pie at Grandpa. | De koe gooit een taart naar opa.
+Le canard lance trois chaussettes sur mamie. | The duck throws three socks at Grandma. | De eend gooit drie sokken naar oma.
+Le canard lance une chaussette jaune sur l'éléphant. | The duck throws a yellow sock at the elephant. | De eend gooit een gele sok naar de olifant.
+Le canard lance une culotte sur le lapin. | The duck throws underpants at the rabbit. | De eend gooit een onderbroek naar het konijn.
+Le chat lance trois tartes sur le crocodile. | The cat throws three pies at the crocodile. | De kat gooit drie taarten naar de krokodil.
+Le chat lance un biscuit sur le lapin. | The cat throws a cookie at the rabbit. | De kat gooit een koekje naar het konijn.
+Le chat lance une chaussette noire sur papa. | The cat throws a black sock at Dad. | De kat gooit een zwarte sok naar papa.
+Le chat lance une culotte rouge sur l'éléphant. | The cat throws red underpants at the elephant. | De kat gooit een rode onderbroek naar de olifant.
+Le chien lance cinq chaussettes sur mamie. | The dog throws five socks at Grandma. | De hond gooit vijf sokken naar oma.
+Le chien lance une chaussette rose sur le singe. | The dog throws a pink sock at the monkey. | De hond gooit een roze sok naar de aap.
+Le chien lance une tarte sur le lapin. | The dog throws a pie at the rabbit. | De hond gooit een taart naar het konijn.
+Le cochon lance cinq biscuits sur la poule. | The pig throws five cookies at the chicken. | Het varken gooit vijf koekjes naar de kip.
+Le cochon lance un gâteau sur le lapin. | The pig throws a cake at the rabbit. | Het varken gooit een taart naar het konijn.
+Le cochon lance une chaussette sur le lapin. | The pig throws a sock at the rabbit. | Het varken gooit een sok naar het konijn.
+Le cochon lance une culotte sur le lapin. | The pig throws underpants at the rabbit. | Het varken gooit een onderbroek naar het konijn.
+Le crocodile lance deux gâteaux sur la vache. | The crocodile throws two cakes at the cow. | De krokodil gooit twee taarten naar de koe.
+Le crocodile lance une culotte rose sur papa. | The crocodile throws pink underpants at Dad. | De krokodil gooit een roze onderbroek naar papa.
+Le crocodile lance une culotte sur le lapin. | The crocodile throws underpants at the rabbit. | De krokodil gooit een onderbroek naar het konijn.
+Le lapin lance cinq gâteaux sur le singe. | The rabbit throws five cakes at the monkey. | Het konijn gooit vijf taarten naar de aap.
+Le lapin lance un biscuit sur le renard. | The rabbit throws a cookie at the fox. | Het konijn gooit een koekje naar de vos.
+Le lapin lance une culotte noire sur le canard. | The rabbit throws black underpants at the duck. | Het konijn gooit een zwarte onderbroek naar de eend.
+Le lapin lance une culotte sur le renard. | The rabbit throws underpants at the fox. | Het konijn gooit een onderbroek naar de vos.
+Le lapin lance une tarte sur le renard. | The rabbit throws a pie at the fox. | Het konijn gooit een taart naar de vos.
+Le mouton lance une carotte sur le lapin. | The sheep throws a carrot at the rabbit. | Het schaap gooit een wortel naar het konijn.
+Le mouton lance une chaussette verte sur la poule. | The sheep throws a green sock at the chicken. | Het schaap gooit een groene sok naar de kip.
+Le mouton lance une tarte sur le crocodile. | The sheep throws one pie at the crocodile. | Het schaap gooit één taart naar de krokodil.
+Le renard lance un biscuit sur la poule. | The fox throws one cookie at the chicken. | De vos gooit één koekje naar de kip.
+Le renard lance un biscuit sur la vache. | The fox throws a cookie at the cow. | De vos gooit een koekje naar de koe.
+Le renard lance un gâteau sur la vache. | The fox throws a cake at the cow. | De vos gooit een taart naar de koe.
+Le renard lance une carotte sur la vache. | The fox throws a carrot at the cow. | De vos gooit een wortel naar de koe.
+Le renard lance une culotte blanche sur le chien. | The fox throws white underpants at the dog. | De vos gooit een witte onderbroek naar de hond.
+Le renard lance une tarte sur la vache. | The fox throws a pie at the cow. | De vos gooit een taart naar de koe.
+Le singe lance deux carottes sur le chien. | The monkey throws two carrots at the dog. | De aap gooit twee wortels naar de hond.
+Le singe lance une carotte sur le lapin. | The monkey throws a carrot at the rabbit. | De aap gooit een wortel naar het konijn.
+Maman lance quatre gâteaux sur la vache. | Mom throws four cakes at the cow. | Mama gooit vier taarten naar de koe.
+Maman lance une culotte verte sur la grenouille. | Mom throws green underpants at the frog. | Mama gooit een groene onderbroek naar de kikker.
+Maman lance une tarte sur le lapin. | Mom throws a pie at the rabbit. | Mama gooit een taart naar het konijn.
+Mamie lance six tartes sur le renard. | Grandma throws six pies at the fox. | Oma gooit zes taarten naar de vos.
+Mamie lance une chaussette orange sur le canard. | Grandma throws an orange sock at the duck. | Oma gooit een oranje sok naar de eend.
+Mamie lance une chaussette sur le lapin. | Grandma throws a sock at the rabbit. | Oma gooit een sok naar het konijn.
+Mamie lance une culotte jaune sur la poule. | Grandma throws yellow underpants at the chicken. | Oma gooit een gele onderbroek naar de kip.
+Papa lance six carottes sur le chien. | Dad throws six carrots at the dog. | Papa gooit zes wortels naar de hond.
+Papa lance un gâteau sur le lapin. | Dad throws a cake at the rabbit. | Papa gooit een taart naar het konijn.
+Papa lance une chaussette rouge sur la vache. | Dad throws a red sock at the cow. | Papa gooit een rode sok naar de koe.
+Papi lance quatre tartes sur le renard. | Grandpa throws four pies at the fox. | Opa gooit vier taarten naar de vos.
+Papi lance un gâteau sur le lapin. | Grandpa throws a cake at the rabbit. | Opa gooit een taart naar het konijn.
+Papi lance une chaussette blanche sur la grenouille. | Grandpa throws a white sock at the frog. | Opa gooit een witte sok naar de kikker.
+Papi lance une culotte bleue sur le singe. | Grandpa throws blue underpants at the monkey. | Opa gooit een blauwe onderbroek naar de aap.
+
+== Mix: hat
+L'éléphant met trois culottes sur sa tête. | The elephant puts three pairs of underpants on his head. | De olifant zet drie onderbroeken op zijn hoofd.
+L'éléphant met une culotte blanche sur sa tête. | The elephant puts white underpants on his head. | De olifant zet een witte onderbroek op zijn hoofd.
+L'éléphant met une culotte sur sa tête. | The elephant puts underpants on his head. | De olifant zet een onderbroek op zijn hoofd.
+L'éléphant met une tarte sur sa tête. | The elephant puts a pie on his head. | De olifant zet een taart op zijn hoofd.
+La grenouille met une culotte jaune sur sa tête. | The frog puts yellow underpants on his head. | De kikker zet een gele onderbroek op zijn hoofd.
+La grenouille met une culotte sur sa tête. | The frog puts underpants on his head. | De kikker zet een onderbroek op zijn hoofd.
+La grenouille met une tarte sur sa tête. | The frog puts a pie on his head. | De kikker zet een taart op zijn hoofd.
+La poule met quatre culottes sur sa tête. | The chicken puts four pairs of underpants on her head. | De kip zet vier onderbroeken op haar hoofd.
+La poule met une culotte rouge sur sa tête. | The chicken puts red underpants on her head. | De kip zet een rode onderbroek op haar hoofd.
+La poule met une culotte sur sa tête. | The chicken puts underpants on her head. | De kip zet een onderbroek op haar hoofd.
+La poule met une tarte sur sa tête. | The chicken puts a pie on her head. | De kip zet een taart op haar hoofd.
+La vache met deux culottes sur sa tête. | The cow puts two pairs of underpants on her head. | De koe zet twee onderbroeken op haar hoofd.
+La vache met un gâteau sur sa tête. | The cow puts a cake on her head. | De koe zet een taart op haar hoofd.
+La vache met une culotte sur sa tête. | The cow puts underpants on her head. | De koe zet een onderbroek op haar hoofd.
+La vache met une culotte verte sur sa tête. | The cow puts green underpants on her head. | De koe zet een groene onderbroek op haar hoofd.
+La vache met une tarte sur sa tête. | The cow puts a pie on her head. | De koe zet een taart op haar hoofd.
+Le canard met quatre culottes sur sa tête. | The duck puts four pairs of underpants on his head. | De eend zet vier onderbroeken op zijn hoofd.
+Le canard met un gâteau sur sa tête. | The duck puts a cake on his head. | De eend zet een taart op zijn hoofd.
+Le canard met une culotte rose sur sa tête. | The duck puts pink underpants on his head. | De eend zet een roze onderbroek op zijn hoofd.
+Le canard met une culotte sur sa tête. | The duck puts underpants on his head. | De eend zet een onderbroek op zijn hoofd.
+Le chat met quatre culottes sur sa tête. | The cat puts four pairs of underpants on his head. | De kat zet vier onderbroeken op zijn hoofd.
+Le chat met une culotte blanche sur sa tête. | The cat puts white underpants on his head. | De kat zet een witte onderbroek op zijn hoofd.
+Le chat met une culotte sur sa tête. | The cat puts underpants on his head. | De kat zet een onderbroek op zijn hoofd.
+Le chat met une tarte sur sa tête. | The cat puts a pie on his head. | De kat zet een taart op zijn hoofd.
+Le chien met deux culottes sur sa tête. | The dog puts two pairs of underpants on his head. | De hond zet twee onderbroeken op zijn hoofd.
+Le chien met une culotte sur sa tête. | The dog puts underpants on his head. | De hond zet een onderbroek op zijn hoofd.
+Le chien met une culotte verte sur sa tête. | The dog puts green underpants on his head. | De hond zet een groene onderbroek op zijn hoofd.
+Le chien met une tarte sur sa tête. | The dog puts a pie on his head. | De hond zet een taart op zijn hoofd.
+Le cochon met quatre culottes sur sa tête. | The pig puts four pairs of underpants on his head. | Het varken zet vier onderbroeken op zijn hoofd.
+Le cochon met un gâteau sur sa tête. | The pig puts a cake on his head. | Het varken zet een taart op zijn hoofd.
+Le cochon met une culotte noire sur sa tête. | The pig puts black underpants on his head. | Het varken zet een zwarte onderbroek op zijn hoofd.
+Le cochon met une culotte sur sa tête. | The pig puts underpants on his head. | Het varken zet een onderbroek op zijn hoofd.
+Le cochon met une tarte sur sa tête. | The pig puts a pie on his head. | Het varken zet een taart op zijn hoofd.
+Le crocodile met trois culottes sur sa tête. | The crocodile puts three pairs of underpants on his head. | De krokodil zet drie onderbroeken op zijn hoofd.
+Le crocodile met un gâteau sur sa tête. | The crocodile puts a cake on his head. | De krokodil zet een taart op zijn hoofd.
+Le crocodile met une culotte bleue sur sa tête. | The crocodile puts blue underpants on his head. | De krokodil zet een blauwe onderbroek op zijn hoofd.
+Le crocodile met une culotte sur sa tête. | The crocodile puts underpants on his head. | De krokodil zet een onderbroek op zijn hoofd.
+Le lapin met une culotte jaune sur sa tête. | The rabbit puts yellow underpants on his head. | Het konijn zet een gele onderbroek op zijn hoofd.
+Le lapin met une culotte sur sa tête. | The rabbit puts underpants on his head. | Het konijn zet een onderbroek op zijn hoofd.
+Le lapin met une tarte sur sa tête. | The rabbit puts a pie on his head. | Het konijn zet een taart op zijn hoofd.
+Le mouton met un gâteau sur sa tête. | The sheep puts a cake on his head. | Het schaap zet een taart op zijn hoofd.
+Le mouton met une culotte noire sur sa tête. | The sheep puts black underpants on his head. | Het schaap zet een zwarte onderbroek op zijn hoofd.
+Le mouton met une culotte sur sa tête. | The sheep puts underpants on his head. | Het schaap zet een onderbroek op zijn hoofd.
+Le renard met trois culottes sur sa tête. | The fox puts three pairs of underpants on his head. | De vos zet drie onderbroeken op zijn hoofd.
+Le renard met un gâteau sur sa tête. | The fox puts a cake on his head. | De vos zet een taart op zijn hoofd.
+Le renard met une culotte rose sur sa tête. | The fox puts pink underpants on his head. | De vos zet een roze onderbroek op zijn hoofd.
+Le renard met une culotte sur sa tête. | The fox puts underpants on his head. | De vos zet een onderbroek op zijn hoofd.
+Le singe met un gâteau sur sa tête. | The monkey puts a cake on his head. | De aap zet een taart op zijn hoofd.
+Le singe met une culotte orange sur sa tête. | The monkey puts orange underpants on his head. | De aap zet een oranje onderbroek op zijn hoofd.
+Le singe met une culotte sur sa tête. | The monkey puts underpants on his head. | De aap zet een onderbroek op zijn hoofd.
+Maman met deux culottes sur sa tête. | Mom puts two pairs of underpants on her head. | Mama zet twee onderbroeken op haar hoofd.
+Maman met une culotte jaune sur sa tête. | Mom puts yellow underpants on her head. | Mama zet een gele onderbroek op haar hoofd.
+Maman met une culotte sur sa tête. | Mom puts underpants on her head. | Mama zet een onderbroek op haar hoofd.
+Maman met une tarte sur sa tête. | Mom puts a pie on her head. | Mama zet een taart op haar hoofd.
+Mamie met une culotte rouge sur sa tête. | Grandma puts red underpants on her head. | Oma zet een rode onderbroek op haar hoofd.
+Mamie met une culotte sur sa tête. | Grandma puts underpants on her head. | Oma zet een onderbroek op haar hoofd.
+Mamie met une tarte sur sa tête. | Grandma puts a pie on her head. | Oma zet een taart op haar hoofd.
+Papa met trois culottes sur sa tête. | Dad puts three pairs of underpants on his head. | Papa zet drie onderbroeken op zijn hoofd.
+Papa met un gâteau sur sa tête. | Dad puts a cake on his head. | Papa zet een taart op zijn hoofd.
+Papa met une culotte bleue sur sa tête. | Dad puts blue underpants on his head. | Papa zet een blauwe onderbroek op zijn hoofd.
+Papa met une culotte sur sa tête. | Dad puts underpants on his head. | Papa zet een onderbroek op zijn hoofd.
+Papi met deux culottes sur sa tête. | Grandpa puts two pairs of underpants on his head. | Opa zet twee onderbroeken op zijn hoofd.
+Papi met un gâteau sur sa tête. | Grandpa puts a cake on his head. | Opa zet een taart op zijn hoofd.
+Papi met une culotte orange sur sa tête. | Grandpa puts orange underpants on his head. | Opa zet een oranje onderbroek op zijn hoofd.
+Papi met une culotte sur sa tête. | Grandpa puts underpants on his head. | Opa zet een onderbroek op zijn hoofd.
