@@ -20,3 +20,4 @@ Plays as Verbergen; `&m=point` plays it as Aanwijzen. Facts are shared with zonn
 
 ## Notes
 - 2026-12-13: built (inbox card KLIM-30), v52, by Sonnet. `help.js` got an optional `thumb` for the example picture.
+- 2026-12-23: replaced by a game of its own, `planeten.html` (KLIM-62): pointing in 4 levels with satellites, as in Landen. Old links open it; the zonnestelsel example in Verbergen stays.

@@ -9,7 +9,7 @@
      steps  what you do, in order (short sentences)
      tip    for the parent (optional)
      beta   true: a beta badge on its home sign (new and unfinished)
-     example, exampleMode   (thumb: other picture name for -klein.jpg)  an example sheet in voorbeelden/, and the kind to open it as (?m=, optional)
+     example, exampleMode   an example sheet in voorbeelden/, and the kind to open it as (?m=, optional)
    Write **word** for bold. The same text is used by the "?" pop-up (Help.open('letters'))
    and by the help page (hulp.html, Help.page(element)). */
 window.Help = (() => {
@@ -277,17 +277,19 @@ window.Help = (() => {
       ],
       tip: 'Er is geen klok en geen finish. De eerste keer is het gokken: door elke fout leer je de volgende 3 stukjes, en door de stap terug oefen je ze meteen. Een hint mag zo vaak je wil, maar alleen stenen zonder hint tellen mee voor het aantal cijfers, het record en de wortels. **Klaar** geeft wortels vanaf 5 stenen: 5 stenen zonder fouten geven er 10, 15 stenen 20, en vanaf 35 stenen 30 (het meeste). Met **Terug** krijg je geen wortels, maar het record blijft. Elke speler heeft een eigen record, alleen op dit toestel. Huiswerk Konijn kent 1000 cijfers.'
     },
+    /* Planeten (planeten.html): the pointing of Landen in three pictures of space, drawn by voorbeelden/bron/planeten.py */
     planeten: {
-      group: 'demir', tag: 'Welke planeet is dit?',
-      href: 'verbind.html?voorbeeld=planeten', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M3 15c0-3 4-4.500 9-4.500s9 1.500 9 4.500c0 1.800-3 3-6.500 3.300"/></svg>',
-      name: 'Planeten', example: 'planeten', thumb: 'zonnestelsel',
-      intro: 'Het zonnestelsel: de zon en de acht planeten. Wie is het warmst, wie heeft ringen, wie is de grootste?',
+      group: 'demir', tag: 'Waar is Saturnus?', beta: true,
+      href: 'planeten.html', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M3 15c0-3 4-4.500 9-4.500s9 1.500 9 4.500c0 1.800-3 3-6.500 3.300"/></svg>',
+      name: 'Planeten',
+      intro: 'Zoek de planeten in de ruimte, en later ook satellieten, het ISS en de Marsrover.',
       steps: [
-        'Het werkblad is al klaar: het spel begint meteen.',
-        'Huiswerk Konijn zoomt in op een verstopte naam. Je kind zegt welke planeet het is. Tik erop om te kijken.',
-        'Tik **Juist** of **Fout**. Bij Juist legt Demir de mier een steen op haar piramide.'
+        'Het spel begint meteen, de eerste keer op niveau 1. Een ander **niveau** (1 tot 4) kies je bij het tandwiel.',
+        'Bovenaan staat wat je kind zoekt, bv. **Waar is Saturnus?** Lees het samen.',
+        'Je kind tikt erop in de tekening. Wat een witte cirkel heeft, kun je kiezen; bij de planetoïdengordel is dat een rondje. Huiswerk Konijn kijkt zelf na. Juist: het licht op, de naam verschijnt en Demir de mier legt een steen op haar piramide. Fout: het schudt even, probeer nog eens.',
+        'Weet je kind het echt niet? Tik **Toon**: Huiswerk Konijn wijst het aan, en het komt straks nog eens terug.'
       ],
-      tip: 'Welke planeet is het warmst? Welke heeft ringen? Op welke planeet wonen wij? Wil je liever zelf aanwijzen? Kies onder de foto **Aanwijzen**: je kind zoekt de planeet bij de naam.'
+      tip: 'Elk niveau brengt nieuwe dingen en herhaalt die van de vorige: ongeveer 3 op de 5 vragen gaan over de nieuwe. **1**: de Zon, de Aarde, de Maan, Mars, Jupiter en Saturnus. **2**: Mercurius, Venus, Uranus en Neptunus. **3**, rond de aarde: het ISS, een Starlink-satelliet (van SpaceX), de Hubble-telescoop, een gps-satelliet en een weersatelliet. **4**, de verre ruimte: de James Webb-telescoop, de Marsrover, Voyager 1, Pluto, een komeet en de planetoïdengordel. De volgorde in de tekeningen klopt, maar de afstanden en de groottes niet: in het echt is alles veel verder uit elkaar. Het niveau verandert nooit vanzelf. Een ronde is 5 vragen (of 8, 10, 15: Stappen tot de finish).'
     },
     vlaggen: {
       group: 'demir', tag: 'Welke vlag hoort bij welk land?',
@@ -308,7 +310,7 @@ window.Help = (() => {
   const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const body = g => `<p class="hIntro">${rich(g.intro)}</p>
     <ol class="hSteps">${g.steps.map(s => `<li><span>${rich(s)}</span></li>`).join('')}</ol>
-    ${g.example ? `<a class="hEx" href="verbind.html?voorbeeld=${g.example}${g.exampleMode ? '&amp;m=' + g.exampleMode : ''}"><img src="voorbeelden/${g.thumb || g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
+    ${g.example ? `<a class="hEx" href="verbind.html?voorbeeld=${g.example}${g.exampleMode ? '&amp;m=' + g.exampleMode : ''}"><img src="voorbeelden/${g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
     ${g.tip ? `<p class="hTip"><b>Tip voor de ouder</b>${rich(g.tip)}</p>` : ''}`;
 
   /* The pop-up never leaves the page: a game page may hold work that only lives in memory

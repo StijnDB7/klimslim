@@ -34,8 +34,6 @@ const EXAMPLES={
     same:[[1,2],[3,4],[5,6],[8,9]]}, // the boxes above and below the line at the same time: either one is right
   // Verbinden: flags to their country's name. No fixed sheet: each round draws its own (flags below, flagSheet in verbind.html), N flags of the 38
   vlaggen:{k:'connect',gen:1}};
-// Planeten (Demir): the zonnestelsel photo and boxes again, played with Demir; the normal Verbergen example above stays as it is
-EXAMPLES.planeten={...EXAMPLES.zonnestelsel,img:'zonnestelsel'};
 /* Vlaggen van Europa: a Verbinden sheet drawn on this phone for every round, so the flags stay big: N flags on the left (the next ones of
    the cycle, pickRound in verbind.html), their names on the right in another order. The flags are our own drawings (voorbeelden/vlaggen/<code>.svg,
    made by voorbeelden/bron/vlaggen.py). */
@@ -46,7 +44,7 @@ const LANDEN={be:'België',nl:'Nederland',lu:'Luxemburg',fr:'Frankrijk',de:'Duit
   ro:'Roemenië',md:'Moldavië',ua:'Oekraïne',by:'Wit-Rusland',ru:'Rusland'};
 const flagImg={};
 const loadImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
-const DEMIR=['wereldkaart','wanneer','tijdlijn','vlaggen','planeten'];
+const DEMIR=['wereldkaart','wanneer','tijdlijn','vlaggen']; // Planeten has its own page (planeten.html); verbind.html sends its old links there
 async function flags(pick,names){
   const n=pick.length,W=1000,RH=172,TOP=24,H=TOP+n*RH+20;
   await Promise.all(pick.map(async c=>{flagImg[c]=flagImg[c]||await loadImg('voorbeelden/vlaggen/'+c+'.svg')}));

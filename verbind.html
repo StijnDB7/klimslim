@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verbinden · Huiswerk Konijn</title>
+<!-- Planeten is a game of its own now: old links (with or without &m=) go there -->
+<script>if(new URLSearchParams(location.search).get('voorbeeld')==='planeten')location.replace('planeten.html')</script>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -1502,7 +1504,7 @@ async function loadExample(id){
   try{
     if(ex.gen){side=null;lmode=true;app.classList.remove('loading');app.classList.add('has');setReady(true);setKind(ex.k);startGame();return} // drawn per round (flagSheet)
     if(ex.map){MAP=ex.map;app.classList.remove('loading');app.classList.add('has','mapmode');setReady(true);setKind(ex.k);startGame();return} // the map (startMap): any &m= is ignored
-    const ph={url:'voorbeelden/'+(ex.img||id)+'.jpg',img:new Image()};
+    const ph={url:'voorbeelden/'+id+'.jpg',img:new Image()};
     await new Promise((ok,no)=>{ph.img.onload=ok;ph.img.onerror=no;ph.img.src=ph.url});
     photos=[ph];pi=0;
     shapes=ex.s.map(([g,x,y,w,h])=>{const r={x,y,w,h,kind:ex.k==='hide'||(g===2&&!ex.p)?'box':'pic'};return {g:1,pts:rect(r),done:false,p:ph,cand:r}});

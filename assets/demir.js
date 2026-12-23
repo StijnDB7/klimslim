@@ -2,7 +2,7 @@
    Right answer: she puts down the block she carries (a new layer) and climbs onto it.
    Wrong answer: "oei!", the top layer slides off and she slips one layer down. At the finish the top turns gold.
    A hidden scene: never in the chooser on home and never remembered as the device's choice.
-   Only the Demir sheets ask for it (Reward(el, {game: 'demir'})), as a small surprise. Needs reward.js first. */
+   Only the Demir sheets and Planeten ask for it (Reward(el, {game: 'demir'})), as a small surprise. Needs reward.js first. */
 (function () {
   const GROUND = 214, CX = 222, HALF = 104, PH = 116; // pyramid: centre, half the base, height
 
