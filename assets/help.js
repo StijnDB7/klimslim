@@ -1,6 +1,6 @@
 /* All games and their help, in one place: the home page, the help page and every "?" pop-up are built from it.
    To add a game or change its help: edit GAMES below. Each game has
-     group  'lezen', 'foto' or 'demir': the section on the home page (5+); 'klein': the view for 3 and 4 year olds
+     group  'lezen', 'foto' or 'demir': the section on the home page (5+); 'klein': the view for 3 and 4 year olds; 'experiment': no sign, not in any list, only behind experiment.html
      klein  a link: this game is also in the 3-4 view, opened with this address (optional)
      tag    a short line, the tooltip of its sign on the home page
      href, color, icon   where it opens and how it looks (color: a token from base.css; icon: text or an <svg>)
@@ -121,7 +121,7 @@ window.Help = (() => {
     },
     /* Ontelbaar (ontelbaar.html): 10 of these make 1 of those, from 1 wortel to een miljard and on to a googol (assets/ontelbaar*.js) */
     ontelbaar: {
-      group: 'demir', tag: 'Van 1 wortel naar een miljard en verder',
+      group: 'experiment', tag: 'Van 1 wortel naar een miljard en verder',
       href: 'ontelbaar.html', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9.5 8.5 8 7.5 6.300 7.5a4.5 4.5 0 0 0 0 9C8 16.5 9.5 15.5 12 12s4-4.5 5.700-4.5a4.5 4.5 0 0 1 0 9C16 16.5 14.5 15.5 12 12z"/></svg>',
       name: 'Ontelbaar',
       intro: 'Van 1 wortel naar een miljard wortels, en dan nog veel verder. Tien van deze maken één van die.',
@@ -359,7 +359,7 @@ window.Help = (() => {
   }
   function list() {
     $s('#helpTitle').textContent = 'Alle spelletjes';
-    $s('#helpBody').innerHTML = `<div class="hList">${Object.entries(GAMES).map(([id, g]) =>
+    $s('#helpBody').innerHTML = `<div class="hList">${Object.entries(GAMES).filter(([, g]) => g.group !== 'experiment').map(([id, g]) =>
       `<button class="hRow" data-game="${id}"><span class="ic" style="background:${g.color || 'var(--g1)'}">${g.icon || '?'}</span>
         <span class="t"><b>${esc(g.name)}</b><span>${rich(g.intro)}</span></span></button>`).join('')}</div>`;
     $s('.hBack').hidden = true; $s('.hAll').hidden = true;
@@ -381,14 +381,14 @@ window.Help = (() => {
   }
   /* the help page, part 1: every game in one line, with a button to play it */
   function overview(el) {
-    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.href).map(([id, g]) =>
+    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.href && g.group !== 'experiment').map(([id, g]) =>
       `<div class="card ovRow"><span class="ovIc" style="background:${g.color}">${g.icon}</span>
         <span class="ovTxt"><b>${esc(g.name)}</b><span>${rich(g.intro)}</span><a href="#${id}">Hoe werkt het?</a></span>
         <a class="ovGo" href="${g.href}">Spelen</a></div>`).join('');
   }
   /* the help page: every game, in the order above */
   function page(el) {
-    el.innerHTML = Object.entries(GAMES).map(([id, g]) =>
+    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group !== 'experiment').map(([id, g]) =>
       `<section class="card hCard" id="${id}"><h2>${esc(g.name)}</h2>${body(g)}</section>`).join('');
   }
   /* any element with data-help="id" opens that help */

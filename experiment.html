@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment · Huiswerk Konijn</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+body{user-select:text}
+.lead{margin:0 2px;color:var(--muted);font-size:16px;line-height:1.45}
+.exp{display:flex;align-items:center;gap:12px;padding:12px}
+.exp .t{flex:1;display:flex;flex-direction:column;gap:1px}
+.exp b{font:600 18px var(--ui)}
+.exp span{color:var(--muted);font-size:15px;line-height:1.3}
+.exp a{flex:none;border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;background:var(--yes);box-shadow:0 3px 0 var(--yesD);color:#fff;text-decoration:none;font:600 16px var(--ui)}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar" data-end="none"><h1>Experiment</h1></div>
+  <p class="lead">Dingen die we uitproberen en die nog nergens op de startpagina staan.</p>
+  <div class="card exp"><div class="t"><b>Ontelbaar</b><span>Van 1 wortel naar een miljard, en dan nog veel verder.</span></div><a href="ontelbaar.html">Spelen</a></div>
+</main>
+<script src="assets/help.js"></script>
+</body>
+</html>
