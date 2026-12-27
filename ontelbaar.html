@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Ontelbaar · Huiswerk Konijn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/ontelbaar.css">
+</head>
+<body>
+<main id="app">
+  <div class="bar" data-q="ontelbaar" data-end="none"><h1>Ontelbaar</h1></div>
+
+  <div id="getal" class="card"><div id="naam" role="status"></div><div id="cijfers"></div><div id="rij"></div></div>
+
+  <div id="beeld"></div>
+
+  <div id="rand"><p id="tip"></p><button id="klaar" type="button">Klaar</button></div>
+  <div id="doe">
+    <button id="plus" type="button"></button>
+    <div id="vraag" class="weg"><h2 id="vraagT" tabindex="-1">Wat is het meest?</h2><div id="keuze" role="group" aria-labelledby="vraagT"><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+  </div>
+
+  <div id="eind" class="card"><h2 id="eindT" tabindex="-1"></h2><p id="eindR"></p></div>
+  <button class="big warm" id="again" type="button">Nog eens!</button>
+</main>
+
+<script src="assets/reward.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
+<script src="assets/round.js"></script>
+<script src="assets/help.js"></script>
+<script src="assets/ontelbaar-data.js"></script>
+<script src="assets/ontelbaar-prent.js"></script>
+<script src="assets/ontelbaar.js"></script>
+</body>
+</html>

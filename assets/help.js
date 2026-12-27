@@ -119,6 +119,22 @@ window.Help = (() => {
       ],
       tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft alleen voor te lezen. Wijs niet mee, maar lees de zin gerust nog eens, traag en met veel theater. De eerste rondes gebruiken weinig woorden, daarna komen er hoogstens 3 per ronde bij: eerst dieren en dingen, dan kleuren, dan getallen. Bij een nieuw woord kent je kind de andere prentjes al. Twijfelt je kind lang, dan wiebelt het juiste prentje even. Woorden komen terug, en een woord dat fout ging sneller. Dat onthoudt Huiswerk Konijn per speler en per taal, alleen op dit toestel. Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staat de zin rechtop voor jou.'
     },
+    /* Ontelbaar (ontelbaar.html): 10 of these make 1 of those, from 1 wortel to een miljard and on to a googol (assets/ontelbaar*.js) */
+    ontelbaar: {
+      group: 'lezen', tag: 'Van 1 wortel naar een miljard en verder',
+      href: 'ontelbaar.html', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9.5 8.5 8 7.5 6.300 7.5a4.5 4.5 0 0 0 0 9C8 16.5 9.5 15.5 12 12s4-4.5 5.700-4.5a4.5 4.5 0 0 1 0 9C16 16.5 14.5 15.5 12 12z"/></svg>',
+      name: 'Ontelbaar',
+      intro: 'Van 1 wortel naar een miljard wortels, en dan nog veel verder. Tien van deze maken één van die.',
+      steps: [
+        'Tik op de grote knop: er valt een wortel op de hoop. Lees samen het getal bovenaan, in woorden en in cijfers.',
+        '10 wortels worden een **bos**, 10 bossen een **kist**, 10 kisten een **kar**. Zo gaat het door tot een reuzenschip. De knop telt mee: eerst +1, dan +10, dan +100.',
+        'Bij elke sprong zie je alles kleiner. Zoek de **gele cirkel**: daar zit het vorige.',
+        'Bij duizend, een miljoen en een miljard komt er een vraagje: **Wat is het meest?** Fout? De knop schudt even, probeer nog eens.',
+        'Na een miljard komt de knop **ONTELBAAR!** Elke tik zet er een nul bij. Hou de knop vast en het gaat steeds sneller, de ruimte in.',
+        'Genoeg? Tik **Klaar**.'
+      ],
+      tip: 'Een miljard is maar 82 keer tikken, want na elke 10 telt de knop tien keer zo veel. Er is geen klok en geen niveau. De **paarse** wortels op de hoop zijn speelwortels: ze komen niet bij de oranje wortels bovenaan. Die verdient je kind één keer per spel, bij een miljard: 10 zonder fouten in de drie vraagjes, iets minder met fouten. Ontelbaar bereik je nooit: elk getal heeft een naam of een aantal nullen, en er is er altijd nog één meer. Let op met Engelse filmpjes: hun „billion” is ons miljard. Stoppen kan altijd, het spel wacht op dit toestel tot je kind **Klaar** tikt. Elke speler heeft een eigen record: het grootste getal ooit.'
+    },
     /* a few flash-card rounds after each other, then a fox hunt with the snowballs they earned (uitdaging.html, assets/uitdaging.js, assets/jacht.js) */
     uitdaging: {
       group: 'lezen', tag: 'Rondes spelen, sneeuwballen verdienen en de vos bekogelen',
