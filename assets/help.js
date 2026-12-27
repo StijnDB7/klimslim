@@ -121,7 +121,7 @@ window.Help = (() => {
     },
     /* Ontelbaar (ontelbaar.html): 10 of these make 1 of those, from 1 wortel to een miljard and on to a googol (assets/ontelbaar*.js) */
     ontelbaar: {
-      group: 'lezen', tag: 'Van 1 wortel naar een miljard en verder',
+      group: 'demir', tag: 'Van 1 wortel naar een miljard en verder',
       href: 'ontelbaar.html', color: 'var(--g2)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9.5 8.5 8 7.5 6.300 7.5a4.5 4.5 0 0 0 0 9C8 16.5 9.5 15.5 12 12s4-4.5 5.700-4.5a4.5 4.5 0 0 1 0 9C16 16.5 14.5 15.5 12 12z"/></svg>',
       name: 'Ontelbaar',
       intro: 'Van 1 wortel naar een miljard wortels, en dan nog veel verder. Tien van deze maken één van die.',
