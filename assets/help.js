@@ -67,6 +67,21 @@ window.Help = (() => {
       ],
       tip: 'Bij het tandwiel kies je +, −, × of ÷. Voor + en − kies je één getal, bv. 7, en wat je oefent: **Splitsen** (een splitsbeen zoals op school: 7 bovenaan, 3 in het ene vakje, je kind tikt wat in het andere komt) of **Tot 7** (gewone sommen tot 7: 2 + 3, 6 − 4). Voor × en ÷ typ je de tafels: 6 geeft 1 × 6 tot 10 × 6, meerdere tafels kan ook (2, 5, 10). Na een tweede fout toont Huiswerk Konijn het juiste antwoord. Met **Bewaren** onderaan hou je deze sommen bij (je vindt ze terug bij Bewaard, met de scores), met **Delen** stuur je ze naar iemand anders.'
     },
+    /* how long ago was it: big numbers on a time line that zooms out (hoelanggeleden.html, assets/geleden*.js) */
+    hoelanggeleden: {
+      group: 'lezen', tag: 'Van opa en oma tot de oerknal op een tijdlijn',
+      href: 'hoelanggeleden.html', color: 'var(--teal)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 17h17"/><path d="M3.500 14v6M20.500 14v6M16.500 15v4"/><circle cx="11" cy="7" r="4.500"/><path d="M11 4.800V7l1.600 1"/></svg>',
+      name: 'Hoe lang geleden?',
+      intro: 'De eerste mens op de maan, de piramides, de dino’s: hoe lang geleden was dat? Een tijdlijn laat het zien.',
+      steps: [
+        'Bekijk samen het prentje en lees wat er staat, bv. **De grote piramide**.',
+        'Je kind tikt hoe lang geleden het was: kies uit 3 knoppen. Fout? De knop schudt even, probeer nog eens.',
+        'Juist: de tijdlijn begint kort, bij je kind, opa en oma. Past het er niet op, dan komt er een veel langere lijn. De vorige lijn is dan nog een klein stukje bij **nu**.',
+        'Tik op de knoppen onder de lijn om terug te gaan naar een kortere lijn, en weer verder. Klaar met kijken? Tik **Verder**.',
+        'Eén vraag per ronde is een vergelijking, bv. **De T. rex: dichter bij ons of bij de Stegosaurus?** Eerst raden, dan verschijnt de lijn.'
+      ],
+      tip: 'Huiswerk Konijn kijkt zelf na: jij hoeft alleen voor te lezen. Raden mag, de lijn legt het uit. Elke lijn klopt: twee keer zo ver is twee keer zo lang geleden. Vraag eens: waar zitten wij? Waar zitten opa en oma? Bij de oerknal kun je zo stap voor stap terug tot bij je kind. Eerst liggen de keuzes ver uit elkaar (telkens 10 keer meer), want het gaat om groot en klein, niet om jaartallen. Na 3 juist op een rij komen ze vanzelf dichter bij elkaar, na een foutje weer verder. De getallen zijn afgerond, en van heel lang geleden weten we het maar ongeveer. Elke speler krijgt eerst alle gebeurtenissen één keer; dat onthoudt Huiswerk Konijn alleen op dit toestel.'
+    },
     /* for the youngest (3-4) */
     kleuren: {
       group: 'klein', tag: 'Kleuren benoemen',

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Hoe lang geleden? · Huiswerk Konijn</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Huiswerk Konijn">
+<meta name="theme-color" content="#9fd7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#152246" media="(prefers-color-scheme: dark)">
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<link rel="preload" href="assets/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/andika-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/geleden.css">
+</head>
+<body>
+<main id="app">
+  <div class="bar" data-q="hoelanggeleden" data-end="none"><h1>Hoe lang geleden?</h1></div>
+
+  <!-- the event (or the comparison), to read aloud together -->
+  <div id="kaart" class="card"><p id="teller"></p><div id="prent"></div><p id="naam"></p><p id="vraag" aria-live="polite"></p></div>
+  <div id="plek">
+    <!-- first the choices, then the time line -->
+    <div id="keuze" role="group" aria-labelledby="vraag"></div>
+    <div id="tijd" hidden><div id="lijn"></div><p id="uitleg" aria-live="polite"></p><div id="stappen" role="group" aria-label="Kies een lijn"></div></div>
+    <button class="big" id="next" hidden>Verder</button>
+  </div>
+
+  <div id="hill"></div>
+
+  <button class="big warm" id="again">Nog eens!</button>
+</main>
+
+<script src="assets/reward.js"></script>
+<script src="assets/rabbit.js"></script>
+<script src="assets/fight.js"></script>
+<script src="assets/snowball.js"></script>
+<script src="assets/share.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/wortels.js"></script>
+<script src="assets/spelers.js"></script>
+<script src="assets/round.js"></script>
+<script src="assets/help.js"></script>
+<script src="assets/geleden-data.js"></script>
+<script src="assets/geleden-prent.js"></script>
+<script src="assets/geleden-lijn.js"></script>
+<script src="assets/geleden.js"></script>
+</body>
+</html>

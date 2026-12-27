@@ -1,0 +1,49 @@
+/* Hoe lang geleden? (hoelanggeleden.html). --glTile is the paper of the pictures, --glOud the longest line (14 miljard jaar) */
+:root{--glTile:light-dark(#fff7e8,#dbe6f5);--glOud:light-dark(#8a5a35,#c99a6b)}
+#kaart{padding:10px 14px 12px;text-align:center;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood)}
+#kaart p{margin:0;text-wrap:balance}
+#teller{font:500 14px/1.3 var(--ui);color:var(--muted)}
+#prent{height:min(196px,24svh);margin:6px auto;display:flex;justify-content:center}
+#prent svg{height:100%;aspect-ratio:200/172;background:var(--glTile);border-radius:18px;padding:4px 10px}
+#naam{font:700 25px/1.2 var(--read);user-select:text}
+#naam:empty,#prent:empty{display:none}
+#vraag{font:600 19px/1.3 var(--ui);color:var(--muted)}
+.klaar #vraag{color:var(--yesInk);font-size:21px}
+.duel #vraag{font:700 21px/1.3 var(--read);color:var(--ink)}
+.duel.klaar #vraag{color:var(--yesInk)}
+.duel #prent{height:min(150px,18svh)}
+#plek{display:flex;flex-direction:column;gap:10px;min-height:92px}
+#keuze{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#keuze.twee{grid-template-columns:repeat(2,minmax(0,1fr))}
+#keuze[hidden],#tijd[hidden],#next[hidden]{display:none}
+#keuze button{min-height:88px;padding:8px 4px 9px;border:3px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 16px/1.15 var(--read);transition:opacity .2s}
+#keuze button b{font:700 28px/1.1 var(--read);white-space:nowrap}
+#keuze button svg{width:min(112px,100%);aspect-ratio:200/172;background:var(--glTile);border-radius:12px;padding:2px 6px}
+#keuze button.ok{border-color:var(--yes);box-shadow:0 0 0 3px var(--yes)}
+#keuze button.fout{opacity:.45}
+#keuze button.nope{animation:glNope .4s}
+@keyframes glNope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#lijn{background:var(--card);border-radius:22px;box-shadow:0 5px 0 rgba(20,50,90,.08)}
+#lijn svg{display:block;width:100%;height:auto;aspect-ratio:360/210}
+#lijn text{font:500 13.5px var(--ui);fill:var(--ink)}
+#lijn .glVer{font-weight:600;font-size:16px}
+#lijn .glOver{fill:var(--muted);font-size:15px}
+#lijn .glOpa text,#lijn .glJij text{text-anchor:middle;font-size:13px}
+.glTile{fill:var(--glTile);stroke:var(--line);stroke-width:5}
+.glMens{fill:var(--ink)}
+.glLeeg{fill:var(--line)}
+.glTicks path{stroke:rgba(255,255,255,.75);stroke-width:1.500}
+.glStems path{fill:none;stroke:var(--muted);stroke-width:2}.glStems circle{fill:var(--ink)}
+.glPijl{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lijn .glIn0{fill:#fff;font-weight:600}#lijn .glIn1{fill:#1d2b3a;font-weight:600}
+#uitleg{margin:8px 0;min-height:1.3em;text-align:center;font:600 17px/1.3 var(--ui);text-wrap:balance}
+#stappen{display:flex;justify-content:center;gap:4px}
+#stappen:empty,#uitleg:empty{display:none}
+#stappen button{flex:1 1 0;max-width:74px;min-width:44px;min-height:48px;padding:4px 0 3px;border:0;border-bottom:7px solid var(--k);border-radius:12px;background:var(--card);color:var(--ink);font:600 11.5px/1.1 var(--ui);letter-spacing:-.01em;cursor:pointer}
+#stappen button b{display:block;font:700 16px/1.15 var(--ui)}
+#stappen button[aria-pressed=true]{background:#1b6fd8;color:#fff}
+#next{width:100%;padding:12px 8px 11px;font-size:20px}
+#next.wacht{visibility:hidden}
+#again{display:none;margin-top:auto}.won #again{display:flex}.won #next{display:none}
+@media (max-width:374px){main{padding-left:12px;padding-right:12px}#stappen{gap:2px}#stappen button b{font-size:15px}#stappen button{font-size:11px}#keuze button b{font-size:24px}}
+@media (max-height:700px){#prent{height:20svh}#naam{font-size:21px}#kaart{padding:6px 12px 8px}#uitleg{margin:5px 0;font-size:16px}}
