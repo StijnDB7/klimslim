@@ -19,7 +19,6 @@
    One view at a time (the others are hidden). */
 .view[hidden]{display:none!important}
 .view{display:flex;flex-direction:column;gap:12px}
-.bar h1 .beta{font-size:11px}
 /* one round: its number, the game, its options, remove */
 .rnd{padding:12px 12px 12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:22px}
 .rnd .n{width:34px;height:34px;border-radius:50%;background:#1b6fd8;color:#fff;display:grid;place-items:center;font:700 18px var(--ui)}
@@ -82,7 +81,7 @@ iframe.kies.on{visibility:visible;animation:kiesIn .14s ease-out}
 </head>
 <body>
 <main id="app">
-  <div class="bar" data-q="uitdaging"><h1 id="title">Uitdaging <span class="beta">beta</span></h1></div>
+  <div class="bar" data-q="uitdaging"><h1 id="title">Uitdaging</h1></div>
 
   <section class="view" id="setup" hidden>
     <div id="rounds" class="view"></div>
@@ -142,7 +141,7 @@ const $=id=>document.getElementById(id),U=Uitdaging,esc=U.esc;
 const params=new URLSearchParams(location.search),AGE=U.ageOf(params.get('leeftijd'));
 let S=U.setup(AGE),hunt=null,endTimer=0;
 const views=['setup','resume','jacht','eind'];
-function show(v,title){for(const x of views)$(x).hidden=x!==v;$('title').innerHTML=title||'Uitdaging <span class="beta">beta</span>';scrollTo(0,0)}
+function show(v,title){for(const x of views)$(x).hidden=x!==v;$('title').innerHTML=title||'Uitdaging';scrollTo(0,0)}
 const name=g=>U.GAMES[g].name;
 const balls=n=>`${n} ${n===1?'sneeuwbal':'sneeuwballen'}`;
 
@@ -251,7 +250,7 @@ function finish(r,st){
       info:`${r.rounds.map(x=>name(x.g)).join(', ')} · ${balls(U.balls(r))} · ${st.hits} van ${st.throws} raak · ${st.score} punten`},pay}); // assets/round.js; the party is on the score card below
   }
   U.saveRun(null); // done: next time the page opens with the challenge itself
-  show('eind','Uitdaging <span class="beta">beta</span>');
+  show('eind','Uitdaging');
   $('stars').innerHTML=[1,2,3].map(i=>`<span class="${i<=stars?'on':'off'}">${STAR}</span>`).join('');
   $('stars').setAttribute('aria-label',`${stars} van 3 sterren`);
   $('hits').textContent=`${st.hits} van ${st.throws} ${st.throws===1?'worp':'worpen'} raak`;

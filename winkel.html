@@ -20,7 +20,6 @@
 .view[hidden]{display:none!important}
 #shop[data-wait]{visibility:hidden} /* no empty frame before the first draw() */
 .view{display:flex;flex-direction:column;gap:12px}
-.bar h1 .beta{font-size:11px}
 .wc{transform:rotate(28deg);flex:none}
 /* the wortels to spend */
 .purse{display:flex;align-items:center;gap:12px;padding:12px 18px}
@@ -96,7 +95,7 @@
 </head>
 <body>
 <main id="app">
-  <div class="bar" data-q="winkel" data-pick><h1 id="title">Winkel <span class="beta">beta</span></h1></div>
+  <div class="bar" data-q="winkel" data-pick><h1 id="title">Winkel</h1></div>
 
   <section class="view" id="shop" data-wait>
     <div class="card purse" id="purse"></div>
@@ -315,7 +314,7 @@ async function startHunt(){
 function endHunt(){
   if(!hunt)return;
   hunt.destroy();hunt=null;Reward.clearParty($('jacht'));
-  $('jacht').hidden=true;$('shop').hidden=false;$('title').innerHTML='Winkel <span class="beta">beta</span>';
+  $('jacht').hidden=true;$('shop').hidden=false;$('title').innerHTML='Winkel';
   draw();($('bag').hidden?$('shelf').querySelector('.ware'):$('hunt1')).focus({preventScroll:true});
 }
 const leave=()=>{if(pushed){pushed=false;history.back()}else endHunt()};

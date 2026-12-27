@@ -5,15 +5,15 @@
    Every time a page opens, check() compares --ver in assets/base.css on the server with the set in use. Is it another version, then the whole new set
    is downloaded in the background, and only when it is complete do the pages opened after that use it. An open page keeps its own set.
    So: ALWAYS bump --ver with a commit, or phones only notice it after a day (DAY: then the set is renewed anyway).
-   Files that are not in FILES (example sheets, pictures of over.html) are still network first, with the copy in EXTRA when offline.
+   Files that are not in FILES (example sheets, pictures of over.html and the topic pages) are still network first, with the copy in EXTRA when offline.
    Cloudflare redirects letters.html to /letters, so every page is stored under one key without ".html"
    and without the query (verbind.html?m=name and /verbind share one copy). */
 const SET='klimslim-set-';            // + the time it was made: one complete version of the site
 const META='klimslim-meta';           // one entry: which set is in use, {name, ver, at, prev}
 const EXTRA='klimslim-sw-1';          // the files outside FILES, as they were last seen (before v103: everything)
 const DAY=20*3600e3;
-const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','planeten.html','pi.html','gekkezinnen.html','uitdaging.html','winkel.html','bewaard.html','hulp.html','over.html','manifest.json',
-  'assets/base.css','assets/flash.css','assets/gekke.css','assets/fonts.css',
+const FILES=['./','letters.html','woorden.html','rekenen.html','kleuren.html','tellen.html','telverbind.html','verbind.html','landen.html','planeten.html','pi.html','gekkezinnen.html','uitdaging.html','winkel.html','bewaard.html','hulp.html','over.html','huiswerkblad-oefenen.html','lezen-oefenen-1ste-leerjaar.html','rekenen-oefenen-1ste-leerjaar.html','landen-leren.html','manifest.json',
+  'assets/base.css','assets/flash.css','assets/gekke.css','assets/fonts.css','assets/pagina.css',
   'assets/reward.js','assets/rabbit.js','assets/fight.js','assets/snowball.js','assets/demir.js','assets/share.js','assets/saves.js','assets/wortels.js','assets/spelers.js','assets/round.js','assets/help.js',
   'assets/flash-cfg.js','assets/flash.js','assets/uitdaging.js','assets/jacht.js','assets/winkel.js','assets/winkel-data.js','assets/detect.js','assets/woorden-nl.js','assets/dingen.js','assets/kaart.js','assets/bladen.js','assets/pi-cijfers.js','assets/pi.js','assets/gekke-data.js','assets/gekke-prent.js','assets/gekke.js',
   'voorbeelden/wereldkaart.svg','voorbeelden/landen-west.svg','voorbeelden/landen-europa.svg','voorbeelden/landen-wereld.svg','voorbeelden/ruimte-zon.svg','voorbeelden/ruimte-aarde.svg','voorbeelden/ruimte-ver.svg',

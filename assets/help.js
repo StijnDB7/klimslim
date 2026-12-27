@@ -8,7 +8,6 @@
      intro  one sentence: what is it
      steps  what you do, in order (short sentences)
      tip    for the parent (optional)
-     beta   true: a beta badge on its home sign (new and unfinished)
      example, exampleMode   an example sheet in voorbeelden/, and the kind to open it as (?m=, optional)
    Write **word** for bold. The same text is used by the "?" pop-up (Help.open('letters'))
    and by the help page (hulp.html, Help.page(element)). */
@@ -107,7 +106,7 @@ window.Help = (() => {
     },
     /* French and English: a parent reads a silly sentence, the child taps who and what, and the scene plays (gekkezinnen.html, assets/gekke*.js) */
     gekkezinnen: {
-      group: 'lezen', tag: 'Frans en Engels met een ondeugend konijn', beta: true,
+      group: 'lezen', tag: 'Frans en Engels met een ondeugend konijn',
       href: 'gekkezinnen.html', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.500h16a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-8L7 21v-4.500H4A1.500 1.500 0 0 1 2.500 15V6A1.500 1.500 0 0 1 4 4.500z"/><path d="M8.500 8.500v.6M15.500 8.500v.6"/><path d="M8 11.700q4 3.600 8 0z" fill="#fff"/></svg>',
       name: 'Gekke zinnen',
       intro: 'Frans of Engels leren met gekke zinnen: jij leest voor, je kind tikt de juiste prentjes, en dan gebeurt het echt.',
@@ -123,7 +122,7 @@ window.Help = (() => {
     /* a few flash-card rounds after each other, then a fox hunt with the snowballs they earned (uitdaging.html, assets/uitdaging.js, assets/jacht.js) */
     uitdaging: {
       group: 'lezen', tag: 'Rondes spelen, sneeuwballen verdienen en de vos bekogelen',
-      href: 'uitdaging.html', klein: 'uitdaging.html?leeftijd=3', color: 'var(--teal)', beta: true,
+      href: 'uitdaging.html', klein: 'uitdaging.html?leeftijd=3', color: 'var(--teal)',
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff" stroke="#0b6f6b" stroke-width="1.3"><circle cx="7.2" cy="16.6" r="4.6"/><circle cx="16.8" cy="16.6" r="4.6"/><circle cx="12" cy="8.6" r="4.6"/></g><g fill="#d6eefc"><circle cx="5.8" cy="15.2" r="1.4"/><circle cx="15.4" cy="15.2" r="1.4"/><circle cx="10.6" cy="7.2" r="1.4"/></g></svg>',
       name: 'Uitdaging',
       intro: 'Een paar rondes na elkaar. Elk goed antwoord is een sneeuwbal, en op het einde gooit je kind ze naar de vos.',
@@ -140,7 +139,7 @@ window.Help = (() => {
     /* the family shop (winkel.html, assets/winkel.js, the shelf in assets/winkel-data.js): not a game and no sign on home: open it with the wortels at the top of home */
     winkel: {
       tag: 'Koop iets leuks met je wortels',
-      href: 'winkel.html', color: 'var(--g2)', beta: true,
+      href: 'winkel.html', color: 'var(--g2)',
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5V20h15v-8.5"/><path d="M3.5 4h17l1.5 5a2.6 2.6 0 0 1-5 .8 2.6 2.6 0 0 1-5 0 2.6 2.6 0 0 1-5 0A2.6 2.6 0 0 1 2 9z"/><path d="M10 20v-5h4v5"/></svg>',
       name: 'Winkel',
       intro: 'De familiewinkel: koop met je wortels iets leuks thuis, of sneeuwballen voor de vossenjacht.',
@@ -249,7 +248,7 @@ window.Help = (() => {
     },
     /* Landen (landen.html): the same pointing as the Wereldkaart, in levels; its maps are drawn by voorbeelden/bron/landen.py */
     landen: {
-      group: 'demir', tag: 'Waar ligt Spanje?', beta: true,
+      group: 'demir', tag: 'Waar ligt Spanje?',
       href: 'landen.html', color: 'var(--yes)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
       name: 'Landen',
       intro: 'Landen zoeken op de kaart: eerst de landen waar we vaak op vakantie gaan, dan heel Europa en de wereld.',
@@ -263,7 +262,7 @@ window.Help = (() => {
     },
     /* Pi (pi.html): the digits of pi in pairs, an endless path (assets/pi.js, assets/pi-cijfers.js) */
     pi: {
-      group: 'demir', tag: 'Hoe ver raak jij?', beta: true,
+      group: 'demir', tag: 'Hoe ver raak jij?',
       href: 'pi.html', color: 'var(--pur)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5Q5 6 8 6h12"/><path d="M9.5 6Q9.5 14 6.5 18.5"/><path d="M15.5 6v9.5Q15.5 18.5 18.5 18"/></svg>',
       name: 'Pi',
       intro: 'Hoeveel cijfers van pi ken jij? Pi begint met 3,14 en stopt nooit.',
@@ -279,7 +278,7 @@ window.Help = (() => {
     },
     /* Planeten (planeten.html): the pointing of Landen in three pictures of space, drawn by voorbeelden/bron/planeten.py */
     planeten: {
-      group: 'demir', tag: 'Waar is Saturnus?', beta: true,
+      group: 'demir', tag: 'Waar is Saturnus?',
       href: 'planeten.html', color: 'var(--pink)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M3 15c0-3 4-4.500 9-4.500s9 1.500 9 4.500c0 1.800-3 3-6.500 3.300"/></svg>',
       name: 'Planeten',
       intro: 'Zoek de planeten in de ruimte, en later ook satellieten, het ISS en de Marsrover.',
@@ -362,7 +361,7 @@ window.Help = (() => {
   function tiles(el, group) {
     const small = group === 'klein';
     el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group === group || (small && g.klein)).map(([id, g]) =>
-      `<a class="sign" href="${small && g.klein || g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b>${g.beta ? '<span class="beta">beta</span>' : ''}</span><span class="post"></span></a>`).join('');
+      `<a class="sign" href="${small && g.klein || g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b></span><span class="post"></span></a>`).join('');
   }
   /* the help page, part 1: every game in one line, with a button to play it */
   function overview(el) {

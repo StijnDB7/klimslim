@@ -1,0 +1,23 @@
+# Huiswerk Konijn
+
+> Gratis website waarmee kinderen van 4, 5 en 6 jaar en ouder spelend leren lezen, rekenen en landen herkennen. Ouders maken van een foto van het huiswerkblad een spelletje. Gemaakt in Vlaanderen, onder meer voor het 1ste leerjaar.
+
+- Prijs: gratis, zonder account, abonnement of reclame
+- Werkt in de browser op telefoon en tablet. Na het eerste bezoek ook offline, en als app op het beginscherm
+- Eigen huiswerkblad: neem een foto, duid aan wat je wilt oefenen en speel. Verbinden (prentje bij woord), Benoemen (zeg wat je ziet) of Verbergen (wat zit er onder het vakje?)
+- Lezen: letters, klanken en woorden met letters die het kind al kent
+- Rekenen: splitsen, optellen, aftrekken en maaltafels
+- Landen: landen zoeken op de kaart, in vijf niveaus van België tot de wereld
+- Kleuters: letters, tellen en prentjes benoemen
+- Privacy: foto's en namen blijven op het toestel, tenzij je zelf een oefening deelt. Namen van spelers gaan nooit mee
+- Scholen: leerkrachten maken een oefening van hun eigen werkblad en delen ze met ouders via een link. Ideeën van scholen zijn welkom via feedback@huiswerkkonijn.com
+
+## Pagina's
+
+- [Start](https://huiswerkkonijn.com/): alle spelletjes
+- [Oefenen met je eigen huiswerkblad](https://huiswerkkonijn.com/huiswerkblad-oefenen): van een foto van het blad een spelletje maken
+- [Lezen oefenen in het 1ste leerjaar](https://huiswerkkonijn.com/lezen-oefenen-1ste-leerjaar): letters, klanken en woorden, en vragen van ouders
+- [Rekenen oefenen in het 1ste leerjaar](https://huiswerkkonijn.com/rekenen-oefenen-1ste-leerjaar): splitsen, plus en min, tafels en tellen
+- [Landen leren op de kaart](https://huiswerkkonijn.com/landen-leren): landen, werelddelen en vlaggen
+- [Over Huiswerk Konijn](https://huiswerkkonijn.com/over): overzicht, ook voor juffen en meesters
+- [Hulp](https://huiswerkkonijn.com/hulp): uitleg per spelletje

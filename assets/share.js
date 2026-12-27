@@ -136,7 +136,7 @@ let sheet;
 function dialog(url,days){
   if(!sheet){
     sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','shareTitle');
-    sheet.innerHTML='<div class="panel"><h2 id="shareTitle">Delen <span class="beta">beta</span></h2><p data-r="info"></p><div class="pills" data-r="btns"></div><p data-r="ok" style="color:var(--yesInk);font-weight:600;min-height:1.2em"></p><button class="done" data-r="close">Sluiten</button></div>';
+    sheet.innerHTML='<div class="panel"><h2 id="shareTitle">Delen</h2><p data-r="info"></p><div class="pills" data-r="btns"></div><p data-r="ok" style="color:var(--yesInk);font-weight:600;min-height:1.2em"></p><button class="done" data-r="close">Sluiten</button></div>';
     sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.dataset.r==='close')sheet.classList.remove('on')});
     addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
     document.body.appendChild(sheet);

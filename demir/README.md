@@ -121,7 +121,7 @@ Decided 2026-12-12: Demir is its own category on home, a **third row** under "Me
 not a fourth sign in the photo row (with 3 columns that sign would end up alone on a new line).
 Scrolling is no problem; more rows may follow later.
 
-- Heading: "Demir de mier" with a small ant (and `beta` while it is new).
+- Heading: "Demir de mier" with a small ant.
 - Three signs to start: **Egypte**, **Toen en nu**, **Wereldkaart** (built; the map replaced the drawn globe on 2026-12-12). Egypte and Toen en nu parked on 2026-12-13 (too easy). For now a sign opens its one sheet directly;
   a short list of sheets per sign comes when there are more sheets.
 - No photo needed: the sheets are ours, drawn and marked in advance.
