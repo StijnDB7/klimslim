@@ -69,7 +69,7 @@ window.Help = (() => {
     },
     /* how long ago was it: big numbers on a time line that zooms out (hoelanggeleden.html, assets/geleden*.js) */
     hoelanggeleden: {
-      group: 'lezen', tag: 'Van opa en oma tot de oerknal op een tijdlijn',
+      group: 'demir', tag: 'Van opa en oma tot de oerknal op een tijdlijn',
       href: 'hoelanggeleden.html', color: 'var(--teal)', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 17h17"/><path d="M3.500 14v6M20.500 14v6M16.500 15v4"/><circle cx="11" cy="7" r="4.500"/><path d="M11 4.800V7l1.600 1"/></svg>',
       name: 'Hoe lang geleden?',
       intro: 'De eerste mens op de maan, de piramides, de dino’s: hoe lang geleden was dat? Een tijdlijn laat het zien.',
