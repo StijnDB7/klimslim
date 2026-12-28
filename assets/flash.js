@@ -1,4 +1,4 @@
-/* Flash-card games: Letters, Woorden, Rekenen, Kleuren and Tellen share this code (Kleuren was made by Kaj Van der Hallen).
+/* Flash-card games: Letters, Woorden, Rekenen, Kleuren and Tellen share this code.
    The page says which one it is with <body data-game="letters|words|math|colors|count">.
    Tap the card to spin, then the parent taps Juist or Fout; the reward scene moves forward or back.
    In Rekenen the child types the answer on a number pad instead, and the game checks it (see answer()).

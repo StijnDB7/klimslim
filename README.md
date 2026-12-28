@@ -8,7 +8,7 @@ Kleine huiswerkspelletjes voor de kinderen, onder de naam Huiswerk Konijn (eerst
   - `assets/woorden-nl.js`: 1484 Nederlandse woorden met de leeftijd waarop kinderen ze leren, uit de leeftijdsnormen van Ghyselinck e.a. (2000, 2003), Moors e.a. (2013) en Brysbaert e.a. (2014), https://osf.io/fq7h3/ (vrij voor onderzoek). Enkele woorden bewust weggelaten.
 - **Voor de kleinsten (3–4 jaar)**: kies bovenaan de startpagina **Tot 4 jaar** (onthouden op het toestel; `?leeftijd=3` opent die weergave meteen). Je krijgt dan vier grote bordjes:
   - Letters (`letters.html?leeftijd=3`): hetzelfde spel met eigen, makkelijke letters, los van de letters van een grotere broer of zus.
-  - `kleuren.html`: Kleuren benoemen, gemaakt door Kaj Van der Hallen.
+  - `kleuren.html`: Kleuren benoemen.
   - `tellen.html`: een getal zeggen, of wortels en konijnen tellen (tot 3, 5 of 10).
   - `telverbind.html`: Tel en verbind, trek een lijn van de dingen naar het juiste getal. Het spel kijkt zelf na.
   - De tekeningen om te tellen staan in `assets/dingen.js` (soms ligt er een drolletje tussen).
