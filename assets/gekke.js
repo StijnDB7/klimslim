@@ -5,7 +5,8 @@
    Differences from the game contract: the game checks itself (no Juist/Fout); a wrong tap only shakes and the reward scene never steps
    back, so a mistake is never fun to make and a round always ends; the settings have only the language, no steps (a round is always 5
    sentences), so there is nothing to share or keep: no Delen, no Bewaren. It is not one of the rounds of the Uitdaging.
-   Kept on this device: Gekke.KEY ('klimslim-gekkezinnen') with the language and, per player and per language, the words (Gekke.norm). */
+   Kept on this device: Gekke.KEY ('klimslim-gekkezinnen') with, per player and per language, the words (Gekke.norm). The language is a setting:
+   a player's own is {taal} under the same key in assets/instel.js; the one next to the words is the shared one, for who has not chosen yet. */
 {
 const $=id=>document.getElementById(id);
 const G=Gekke,app=$('app'),N=5,LANG={fr:'Frans',en:'Engels'};
@@ -17,7 +18,8 @@ function save(s){mem=s;try{localStorage.setItem(G.KEY,JSON.stringify(s))}catch(e
 function learn(fn){const s=load();if(!s.p[who])s.p[who]=G.norm({p:{[who]:{}}}).p[who];fn(s.p[who][taal]);save(s)}
 const known=()=>{const s=load();return s.p[who]?s.p[who][taal]:G.normP(null)};
 
-let taal=load().taal,who='-',round=0,R=null,i=0,qs=[],q=null,wrong=[],clean=true,busy=true,since=0,score,hints=0,timer=0,chain=Promise.resolve();
+const myTaal=()=>{try{const t=Instel.get(G.KEY);if(t!=null)return G.norm(JSON.parse(t)).taal}catch(e){}return load().taal};
+let taal=myTaal(),who='-',round=0,R=null,i=0,qs=[],q=null,wrong=[],clean=true,busy=true,since=0,score,hints=0,timer=0,chain=Promise.resolve();
 const reward=Reward($('hill'),{steps:N,compact:true});
 
 const ASK={who:'Wie doet het?',obj:'Wat?',of:'Van wie?',at:'En wie nog?',act:'Wat gebeurt er?'};
@@ -25,7 +27,7 @@ const ask=()=>q.slot==='at'&&!G.isChar(q.right.id)?(G.ACTS[R.z[i].act].char&&R.z
 
 function start(){
   round++;clearTimeout(timer);app.classList.remove('won');reward.setSteps(N);reward.reset();chain=Promise.resolve();
-  const p=Wortels.player();who=p?p.id:'-';taal=load().taal;
+  const p=Wortels.player();who=p?p.id:'-';
   score={right:0,t0:0};R=G.ronde(known());i=0;sentence();
 }
 function sentence(){
@@ -102,9 +104,9 @@ $('again').addEventListener('click',start);
 let d=taal;
 const drawSheet=()=>{for(const b of $('taal').children){const on=b.dataset.t===d;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
 const SHEET=Help.sheet($('sheet'));
-function openSheet(){d=load().taal;drawSheet();SHEET.open()}
+function openSheet(){d=taal;drawSheet();SHEET.open()}
 $('gear').addEventListener('click',openSheet);
 $('taal').addEventListener('click',e=>{const b=e.target.closest('button');if(b){d=b.dataset.t;drawSheet()}});
-$('done').addEventListener('click',()=>{const s=load();s.taal=d;save(s);SHEET.close();start()});
+$('done').addEventListener('click',()=>{taal=d;if(Instel.player())Instel.set(G.KEY,JSON.stringify({taal}));else{const s=load();s.taal=d;save(s)}SHEET.close();start()});
 start();openSheet();
 }

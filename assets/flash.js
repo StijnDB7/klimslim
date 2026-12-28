@@ -4,7 +4,7 @@
    In Rekenen the child types the answer on a number pad instead, and the game checks it (see answer()).
    Woorden can also be played as "1 minuut" (cfg.play 'minute'): read as many words as you can in one minute (see startRun()).
    The page opens with the settings sheet; Start (or Nog eens) deals the first card right away.
-   Each game keeps its own settings on this device ('klimslim-letters', 'klimslim-woorden', 'klimslim-rekenen', 'klimslim-kleuren', 'klimslim-tellen').
+   Each game keeps its own settings, per player (assets/instel.js: 'klimslim-letters', 'klimslim-woorden', 'klimslim-rekenen', 'klimslim-kleuren', 'klimslim-tellen').
    letters.html?leeftijd=3 (the sign in the 3-4 view on home) is Letters for a toddler: its own settings ('klimslim-letters-klein'),
    easy letters to begin with, and apart from the letter set of a bigger brother or sister (KLEIN). */
 {
@@ -93,12 +93,12 @@ const norm=s=>FlashCfg.norm(s,GAME,KLEIN); // settings from storage, a shared li
 const oldMax=FlashCfg.oldMax;
 let cfg;
 // older versions kept the first three games under one key ('klimslim-letters', before that 'bdhill'); the games for the youngest never used it
-try{const s=JSON.parse(localStorage.getItem(KEY)||(KLEIN||GAME==='colors'||GAME==='count'?null:localStorage.getItem('klimslim-letters')||localStorage.getItem('bdhill'))||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
+try{const s=JSON.parse(Instel.get(KEY)||(KLEIN||GAME==='colors'||GAME==='count'?null:Instel.get('klimslim-letters')||Instel.get('bdhill'))||'null');if(s&&s.mode&&!s.case)s.case=s.mode;if(s)delete s.mode;cfg=norm(s)}catch(e){cfg=norm(null)}
 /* a shared or saved exercise is played without touching this device's own settings, until the parent keeps it (#keepBtn).
    savedEx: the saved exercise being played ({id, name}, from ?bewaard=<id> or after Bewaren); its rounds are logged under its id */
 let shared=false,savedEx=null;
-const save=()=>{if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(cfg));
-  if((GAME==='letters'&&!KLEIN)||(GAME==='words'&&cfg.src==='gen'))localStorage.setItem(LSET,JSON.stringify(GAME==='letters'?cfg.letters:cfg.gen))}catch(e){}};
+const save=()=>{if(shared)return;Instel.set(KEY,JSON.stringify(cfg));
+  if((GAME==='letters'&&!KLEIN)||(GAME==='words'&&cfg.src==='gen'))Instel.set(LSET,JSON.stringify(GAME==='letters'?cfg.letters:cfg.gen))};
 
 const app=$('app'),card=$('card'),letter=$('letter'),hint=$('hint'),yes=$('yes'),no=$('no');
 const hill=Reward($('hill'),CH?{steps:cfg.steps,game:'sneeuwbal'}:{steps:cfg.steps}); // the challenge plays in its winter world, whatever the date
@@ -191,14 +191,14 @@ function sum(){
   recent.push(x);if(recent.length>4)recent.shift();
   return x;
 }
-/* one letter set for Letters and Woorden maken ('klimslim-letterset'). The first time it is made from what
+/* one letter set per player for Letters and Woorden maken ('klimslim-letterset'). The first time it is made from what
    Woorden maken had (if that was in use), else from Letters. Woorden only takes it when it gives at least 2 words;
    otherwise it keeps its own letters (words() also falls back to the own words). */
 const LSET='klimslim-letterset';
 {let set=null;
-  try{set=JSON.parse(localStorage.getItem(LSET)||'null')}catch(e){}
+  try{set=JSON.parse(Instel.get(LSET)||'null')}catch(e){}
   if(!Array.isArray(set))try{
-    const w=JSON.parse(localStorage.getItem('klimslim-woorden')||'null')||{},l=JSON.parse(localStorage.getItem('klimslim-letters')||'null')||{};
+    const w=JSON.parse(Instel.get('klimslim-woorden')||'null')||{},l=JSON.parse(Instel.get('klimslim-letters')||'null')||{};
     set=w.src==='gen'&&Array.isArray(w.gen)?w.gen:Array.isArray(l.letters)?l.letters:Array.isArray(w.gen)?w.gen:null;
   }catch(e){}
   if(Array.isArray(set)){
@@ -420,6 +420,7 @@ function openSheet(){
   if(on('case'))$('case').value=cfg.case;
   if(on('tab')){$('tab').value=cfg.tabs.join(', ')}
   $('len').value=String(cfg.steps);
+  Help.whose(!shared); // a shared or saved exercise, or a round of a challenge: not this player's own settings
   drawSheet();SHEET.open();
 }
 /* The settings screen (Help.sheet in assets/help.js): closing (X, Escape, the back button) changes nothing;

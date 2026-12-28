@@ -283,6 +283,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <script src="assets/detect.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/wortels.js"></script>
+<script src="assets/instel.js"></script>
 <script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
@@ -669,12 +670,14 @@ let moves=0,chain=Promise.resolve(),round=0;
 function move(fn){const r=round;moves++;const p=chain.then(()=>r===round?fn():null).catch(()=>{}).then(()=>{moves--});chain=p;return p}
 const pause=ms=>new Promise(r=>setTimeout(r,still()?0:ms));
 /* Rounds of N (Verbinden with lines and Aanwijzen, the games that check themselves): a round is N right answers, N = "Stappen tot de finish",
-   kept per device (localStorage['klimslim-verbind'], not per sheet). A sheet with more answers plays N of them at random,
+   kept per player (assets/instel.js 'klimslim-verbind', not per sheet). A sheet with more answers plays N of them at random,
    from the ones not played yet in this cycle; "Nog eens!" goes on with the rest, and when all were played a new cycle starts.
    played: the answers (links or boxes) of this cycle, only in memory. N at least the number of answers: one round with everything, as before. */
 const N_OK=[5,8,10,15];
 const nNorm=o=>({steps:o&&N_OK.includes(o.steps)?o.steps:5});
-let nSteps=5;try{nSteps=nNorm(JSON.parse(localStorage.getItem('klimslim-verbind'))).steps}catch(e){}
+const nOwn=()=>{try{return nNorm(JSON.parse(Instel.get('klimslim-verbind'))).steps}catch(e){return 5}};
+let nSteps=nOwn();
+addEventListener('pageshow',e=>{if(e.persisted&&Instel.fresh()){nSteps=nOwn();$('nSel').value=String(nSteps)}}); // the kept page came back and somebody else plays now (no reload: the photos live in memory)
 let played=new Set(),pickNew=[],roundInfo=null;
 function pickRound(items){
   for(const x of played)if(!items.includes(x))played.delete(x);
@@ -691,7 +694,7 @@ function pickRound(items){
 /* a new N starts a new round at once; this round's answers go back into the cycle */
 $('nSel').addEventListener('change',()=>{
   const v=nNorm({steps:+$('nSel').value}).steps;nSteps=v;
-  try{localStorage.setItem('klimslim-verbind',JSON.stringify({steps:v}))}catch(e){}
+  Instel.set('klimslim-verbind',JSON.stringify({steps:v}));
   pickNew.forEach(x=>played.delete(x));pickNew=[];
   if(app.classList.contains('play')&&(lines()||kind==='point'))startGame();
 });

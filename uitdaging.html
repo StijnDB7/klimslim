@@ -126,6 +126,7 @@ iframe.kies.on{visibility:visible;animation:kiesIn .14s ease-out}
 <script src="assets/snowball.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/wortels.js"></script>
+<script src="assets/instel.js"></script>
 <script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
@@ -275,7 +276,7 @@ function open(){
 }
 open();
 /* back from a round's options (the browser keeps this page): read the stored challenge again */
-addEventListener('pageshow',e=>{if(e.persisted&&!$('setup').hidden)drawSetup()});
+addEventListener('pageshow',e=>{if(!e.persisted)return;if(Instel.fresh())location.reload();else if(!$('setup').hidden)drawSetup()}); // somebody else plays now: their own challenge
 }
 </script>
 </body>

@@ -24,7 +24,7 @@ window.Help = (() => {
         'Liever een karategevecht? Tik op de startpagina op het tafereel: dan vecht het konijn tegen de vos. Bij Juist deelt het konijn een klap uit, bij Fout de vos. Tik nog eens om terug te wisselen.',
         'Van 1 december tot 6 januari is het kerst: dan zijn er twee kersttaferelen. Huiswerk Konijn begint met een **sneeuwballengevecht**: bij Juist gooit het konijn een sneeuwbal naar de vos, bij Fout gooit de vos terug. Tik op het tafereel voor de **kerstrace**: het konijn met een kerstmuts huppelt door de sneeuw naar de kerstbomen. Na de kerstperiode komt je oude keuze vanzelf terug.',
         'Aan de finish is het feest! Elke ronde die je uitspeelt, geeft **wortels**: 10 voor een ronde van 5 stappen zonder fouten, meer voor een langere ronde. De helft is voor het uitspelen, dus ook met fouten verdien je er veel.',
-        'Bovenaan staat wie er speelt en hoeveel wortels er al zijn. Tik op de startpagina op de naam om te kiezen wie speelt, of tik **Nieuwe speler**. Met het potloodje verander of wis je een naam.',
+        'Bovenaan staat wie er speelt en hoeveel wortels er al zijn. Tik op de startpagina op de naam om te kiezen wie speelt, of tik **Nieuwe speler**. Met het potloodje verander of wis je een naam. Elke speler heeft eigen instellingen in elk spel, zoals de letters of het getal van de week.',
         'Kies daar ook **Samen** (één familiepot: bovenaan staan de wortels van iedereen samen) of **Elk apart** (bovenaan staan de wortels van wie speelt). Wisselen verandert niets aan de wortels zelf.',
         'Met de wortels koop je iets leuks in de **Winkel**: tik bovenaan op de wortels.'
       ],
@@ -441,7 +441,12 @@ window.Help = (() => {
   function top(el) {
     if (built.has(el)) return; built.add(el);
     (el.querySelector('.sCol') || el).insertAdjacentHTML('beforeend', q(el.dataset.q || 'klimslim') + `<button class="icon" id="sClose" aria-label="Sluiten">${ICON.close}</button>`);
+    /* small under the title: whose settings these are (assets/instel.js); nobody added yet: nothing */
+    const p = window.Instel && Instel.player(), h = p && el.querySelector('h2');
+    if (h) { const s = document.createElement('small'); s.id = 'sWie'; s.textContent = `Instellingen van ${p.name}`; h.append(' ', s) }
   }
+  /* whose(false): hide that line, for a shared or saved exercise (those settings are nobody's own) */
+  function whose(on) { const s = document.getElementById('sWie'); if (s) s.hidden = !on }
   /* Ouder aan de overkant: on a page with Juist and Fout (#yes), a button left of "?" moves them to the top edge, turned 180°,
      for a parent sitting across the table; the card and the scene keep facing the child (CSS: .across in base.css).
      One choice for every game on this device ('klimslim-overkant'); a page hides #across where its game checks itself.
@@ -477,7 +482,9 @@ window.Help = (() => {
        cancel()  returns true when it handled the close itself (then nothing else happens)
        onClose() runs after the screen is hidden
      setUrl(u): a new address goes on the game's own step, after the settings' step is gone (else straight away). */
+  /* Back to a game the browser kept (bfcache) while somebody else was chosen on home: open it again, with that player's settings */
   function settingsSheet(el, o = {}) {
+    addEventListener('pageshow', e => { if (e.persisted && window.Instel && Instel.fresh()) location.reload() });
     let up = false, pop = false, url = null;
     if (history.state && history.state.ksSheet) history.replaceState(null, ''); // reloaded with the settings open
     const isOpen = () => el.classList.contains('on');
@@ -503,5 +510,5 @@ window.Help = (() => {
     const setUrl = u => { if (up || pop) url = u; else history.replaceState(null, '', u) };
     return { open, close, isOpen, setUrl };
   }
-  return { open, page, overview, tiles, bar, top, sheet: settingsSheet, GAMES };
+  return { open, page, overview, tiles, bar, top, whose, sheet: settingsSheet, GAMES };
 })();

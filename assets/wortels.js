@@ -17,6 +17,7 @@
       Wortels are always kept per player, also with Samen: the family pot is the sum of all players (plus loose), so switching
       between Samen and Elk apart never loses or doubles anything. loose: wortels earned before anybody was added; they go
       to the first name added. Every write is in a try/catch: a full or blocked storage never stops a game.
+      The settings of the games per player are assets/instel.js; remove() takes those of that player away.
 
    Wortels.ronde({steps, right, wrong}) -> n        Wortels.RONDE, Wortels.STER
    Wortels.pi({steps, right, wrong}) -> n            the same for the game Pi, steps = the furthest stone (pay: Wortels.pi(...))
@@ -132,6 +133,7 @@
     if (s.cur === id) s.cur = s.list.length ? s.list[0].id : null;
     if (s.pot === 'samen') { const to = find(s, s.cur); if (to) to.w += p.w; else s.loose += p.w }
     save(s);
+    if (globalThis.Instel) globalThis.Instel.forget(id); // the player's own settings of the games (assets/instel.js)
   }
   function choose(id) { const s = load(); if (find(s, id) && s.cur !== id) { s.cur = id; save(s) } }
   function setPot(m) { const s = load(); m = m === 'apart' ? 'apart' : 'samen'; if (s.pot !== m) { s.pot = m; save(s) } }

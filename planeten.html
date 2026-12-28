@@ -61,6 +61,7 @@
 <script src="assets/share.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/wortels.js"></script>
+<script src="assets/instel.js"></script>
 <script src="assets/spelers.js"></script>
 <script src="assets/round.js"></script>
 <script src="assets/help.js"></script>
@@ -80,7 +81,7 @@
 const $=id=>document.getElementById(id);
 const KEY='klimslim-planeten',DEF={niveau:1,steps:5},STEPS=[5,8,10,15];
 const norm=s=>{const c=Object.assign({},DEF,s&&typeof s==='object'?s:{});return {niveau:[1,2,3,4].includes(c.niveau)?c.niveau:DEF.niveau,steps:STEPS.includes(c.steps)?c.steps:DEF.steps}};
-let cfg;try{cfg=norm(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){cfg=norm(null)}
+let cfg;try{cfg=norm(JSON.parse(Instel.get(KEY)||'null'))}catch(e){cfg=norm(null)}
 const app=$('app'),reward=Reward($('hill'),{steps:cfg.steps,compact:true,game:'demir'});
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -174,7 +175,7 @@ function openSheet(){d={...cfg};$('len').value=String(cfg.steps);$('warn').textC
 const SHEET=Help.sheet($('sheet'));
 $('gear').addEventListener('click',openSheet);
 $('niv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){d.niveau=+b.dataset.n;drawSheet()}});
-$('done').addEventListener('click',()=>{cfg=norm({niveau:d.niveau,steps:+$('len').value});try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}SHEET.close();start()});
+$('done').addEventListener('click',()=>{cfg=norm({niveau:d.niveau,steps:+$('len').value});Instel.set(KEY,JSON.stringify(cfg));SHEET.close();start()});
 addEventListener('resize',()=>{if(cur)ask(cur.p)});
 start();
 }

@@ -3,12 +3,13 @@
    at the fox (assets/jacht.js). This file is the part both sides share:
    - the stored challenge ('klimslim-uitdaging': per age view {len, rounds:[{g, c, info}]}, the last one put together),
      the challenge being played ('klimslim-uitdaging-spel', so a closed or reloaded page can go on) and the records
-     ('klimslim-uitdaging-record', per age view, number of rounds and length: a longer challenge is not compared with a shorter one);
+     ('klimslim-uitdaging-record', per age view, number of rounds and length: a longer challenge is not compared with a shorter one).
+     The first two are per player (assets/instel.js): each goes on with their own challenge. The records are of the device;
    - the hook for flash.js (Uitdaging.flash): letters.html?uitdaging=spel plays the current round, ?uitdaging=kies&ronde=<i>
      only picks the options of one round (uitdaging.html opens it in a frame over its list, with &in=1: then it tells the list
      with a message when it is drawn ('open'), kept ('klaar') or closed ('dicht')). Neither touches the game's own settings, saves or scores;
    - sum(): the one line in the list that says what a round will ask.
-   A round's options c are what that game's Delen sends (flash.js shareable()); null means "as this game is set on this device".
+   A round's options c are what that game's Delen sends (flash.js shareable()); null means "as this player has set that game".
    They always go through the game's own norm() in flash.js. Nothing here leaves the device; a challenge has no Delen. */
 window.Uitdaging = (() => {
   const SETUP = 'klimslim-uitdaging', RUN = 'klimslim-uitdaging-spel', REC = 'klimslim-uitdaging-record';
@@ -25,8 +26,9 @@ window.Uitdaging = (() => {
   const LENS = [5, 8, 10], MIN = 2, MAX = 5;
   const BONUS = wrong => wrong === 0 ? 3 : wrong <= 2 ? 1 : 0; // a round without mistakes: +3, with one or two: +1
 
-  const load = k => { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch (e) { return null } };
-  const keep = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } };
+  const parse = t => { try { return JSON.parse(t || 'null') } catch (e) { return null } };
+  const load = k => parse(Instel.get(k)); // the player's settings
+  const keep = (k, v) => { if (v == null) Instel.remove(k); else Instel.set(k, JSON.stringify(v)) };
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   const text = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;
   const ageOf = v => +v === 3 ? 3 : 5;
@@ -67,7 +69,8 @@ window.Uitdaging = (() => {
     }
     return { v: 1, age, len: s.len, rounds: s.rounds, at: r.at, got, hunt, t0: int(r.t0, 0, 9e15) ? r.t0 : Date.now(), logged: r.logged === true };
   }
-  const run = () => normRun(load(RUN));
+  /* take: a challenge started before there were players (or before settings were per player) goes to the first who opens it, so it is never played and paid twice */
+  const run = () => normRun(parse(Instel.take(RUN)));
   const saveRun = r => keep(RUN, r);
   const newRun = age => { const s = setup(age); const r = { v: 1, age, len: s.len, rounds: s.rounds, at: 0, got: [], hunt: null, t0: Date.now(), logged: false }; saveRun(r); return r };
   const balls = r => r.got.reduce((n, x) => n + x.balls + x.bonus, 0);
@@ -75,7 +78,7 @@ window.Uitdaging = (() => {
   const q = n => n === 3 ? '?leeftijd=3' : '';
   const home = age => 'uitdaging.html' + q(age);
   /* the page of the round now; letters for the 3-4 view is Letters with its own easy letters (letters.html?leeftijd=3) */
-  /* sum(g, c, age): one line that says what a round will ask ('b d p q', '+ − · tot 10'): its own options c over this device's
+  /* sum(g, c, age): one line that says what a round will ask ('b d p q', '+ − · tot 10'): its own options c over this player's
      settings for that game, as flash.js does, read with the same keys. The settings and the line itself are FlashCfg (assets/flash-cfg.js) */
   const SLUG = { letters: 'letters', words: 'woorden', math: 'rekenen', colors: 'kleuren', count: 'tellen' };
   function own(g, age) {
@@ -103,8 +106,9 @@ window.Uitdaging = (() => {
 
   /* the record of this kind of challenge (age view, number of rounds and length) */
   const recKey = r => `${r.age}-${r.rounds.length}x${r.len}`;
-  const record = r => { const o = load(REC); const n = o && typeof o === 'object' ? o[recKey(r)] : 0; return int(n, 1, 1e6) ? n : 0 };
-  const setRecord = (r, n) => { const o = load(REC); const x = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; x[recKey(r)] = n; keep(REC, x) };
+  const recs = () => { try { return parse(localStorage.getItem(REC)) } catch (e) { return null } };
+  const record = r => { const o = recs(); const n = o && typeof o === 'object' ? o[recKey(r)] : 0; return int(n, 1, 1e6) ? n : 0 };
+  const setRecord = (r, n) => { const o = recs(); const x = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; x[recKey(r)] = n; try { localStorage.setItem(REC, JSON.stringify(x)) } catch (e) { } };
 
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

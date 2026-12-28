@@ -141,7 +141,7 @@ window.Spelers = (() => {
     if (mode && 'ask' in mode) {
       const p = s.list.find(x => x.id === mode.ask);
       if (!p) mode = null;
-      else h = `<div class="spAsk" role="alertdialog" aria-labelledby="spAskT"><p id="spAskT"><b>${esc(p.name)} wissen?</b> ${samen
+      else h = `<div class="spAsk" role="alertdialog" aria-labelledby="spAskT"><p id="spAskT"><b>${esc(p.name)} wissen?</b> De instellingen van ${esc(p.name)} gaan weg. ${samen
         ? (s.list.length > 1 ? `De wortels van ${esc(p.name)} blijven in de familiepot.` : 'De wortels blijven in de familiepot.')
         : (p.w ? `De ${p.w} ${wortels(p.w)} van ${esc(p.name)} gaan ook weg.` : '')}</p>
         <div class="spBtns"><button type="button" class="spBtn no" data-yes="${p.id}">Wissen</button><button type="button" class="spBtn" data-cancel>Niet wissen</button></div></div>`;
