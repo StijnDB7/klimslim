@@ -2,6 +2,7 @@
 
 > Gratis website waarmee kinderen van 4 tot 8 jaar spelend leren lezen, rekenen en landen herkennen. Ouders kiezen een foto van het huiswerkblad en maken er een spelletje van. Gemaakt in Vlaanderen, onder meer voor het 1ste leerjaar.
 
+- Maker: Stijn, een papa uit Vlaanderen. Hij maakte de site omdat een van zijn kinderen het lastig had met woordjes met een b of een d, en om thuis op een speelse manier te oefenen
 - Prijs: gratis, zonder account, abonnement of reclame
 - Werkt in de browser op telefoon en tablet. Na het eerste bezoek ook offline, en als app op het beginscherm
 - Eigen huiswerkblad: kies een foto van het blad, duid aan wat je wilt oefenen en speel. Verbinden (prentje bij woord), Benoemen (zeg wat je ziet) of Verbergen (wat zit er onder het vakje?)
@@ -16,7 +17,7 @@
 
 - [Start](https://huiswerkkonijn.com/): alle spelletjes
 - [Oefenen met je eigen huiswerkblad](https://huiswerkkonijn.com/huiswerkblad-oefenen): van een foto van het blad een spelletje maken
-- [Lezen oefenen in het 1ste leerjaar](https://huiswerkkonijn.com/lezen-oefenen-1ste-leerjaar): letters, klanken en woorden, en vragen van ouders
+- [Lezen oefenen in het 1ste leerjaar](https://huiswerkkonijn.com/lezen-oefenen-1ste-leerjaar): letters, klanken en woorden, b en d uit elkaar houden, en vragen van ouders
 - [Rekenen oefenen in het 1ste leerjaar](https://huiswerkkonijn.com/rekenen-oefenen-1ste-leerjaar): splitsen, plus en min, tafels en tellen
 - [Landen leren op de kaart](https://huiswerkkonijn.com/landen-leren): landen, werelddelen en vlaggen
 - [Over Huiswerk Konijn](https://huiswerkkonijn.com/over): overzicht, ook voor juffen en meesters

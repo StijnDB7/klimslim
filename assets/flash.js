@@ -6,7 +6,8 @@
    The page opens with the settings sheet; Start (or Nog eens) deals the first card right away.
    Each game keeps its own settings, per player (assets/instel.js: 'klimslim-letters', 'klimslim-woorden', 'klimslim-rekenen', 'klimslim-kleuren', 'klimslim-tellen').
    letters.html?leeftijd=3 (the sign in the 3-4 view on home) is Letters for a toddler: its own settings ('klimslim-letters-klein'),
-   easy letters to begin with, and apart from the letter set of a bigger brother or sister (KLEIN). */
+   easy letters to begin with, and apart from the letter set of a bigger brother or sister (KLEIN).
+   ?letters=b,d (Letters and Woorden) starts at once with those letters, without touching anybody's settings (urlCfg). */
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -513,8 +514,17 @@ if(savedId&&window.Saves)Saves.get(savedId).then(g=>{
   cfg=norm(Object.assign({},cfg,linked(g.cfg)));playing(g);last='';deck=[];reset();
   hint.textContent=`Bewaarde oefening: ${g.name}. Tik om te draaien`;openSheet();
 }).catch(()=>{hint.textContent='Deze bewaarde oefening staat niet (meer) op dit toestel.';openSheet()});
+/* opened from a plain link with letters in it (?letters=b,d, see FlashCfg.fromUrl): the first card comes right away.
+   Played like a shared exercise: this player's own settings stay as they were, until the parent keeps these (#keepBtn) */
+const urlCfg=fromLink||CH||savedId?null:FlashCfg.fromUrl(location.search,GAME,KLEIN);
+if(urlCfg){
+  shared=true;$('keepRow').hidden=false;
+  $('keepTxt').textContent='Deze oefening kwam met de link. Wat je hier verandert, geldt alleen nu: je eigen instellingen blijven zoals ze waren.';
+  cfg=norm(Object.assign({},cfg,urlCfg));last='';deck=[];reset();
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(!$('sheet').classList.contains('on'))go()}); // the size of a card is measured in its own font
+}
 /* the page opens with the settings: check them, tap Start, play (a link or saved exercise opens them once it is loaded) */
 if(CH)CH.start(go,openSheet); // a challenge: its round starts after the card between rounds (or its options sheet opens)
-else if(!fromLink&&!savedId)openSheet();
+else if(!fromLink&&!savedId&&!urlCfg)openSheet();
 if(document.fonts)document.fonts.ready.then(()=>{for(const k in fz)delete fz[k];if(!busy)setL(shown())});
 }

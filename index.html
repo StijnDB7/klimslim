@@ -90,6 +90,11 @@ footer .say{flex-basis:100%;padding:10px 0 6px}
 /* what the site is, in plain text (also for search engines), and the pages per topic: small, below everything of the app */
 .info{border-top:2px dashed light-dark(#d3b678,#6b5a3c);padding-top:12px;font-size:13px;user-select:text}
 .info h2{margin:0 0 2px;font:600 15px var(--ui)}.info p{margin:0}
+.info .maker{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
+/* the short video: nothing of it is loaded before it is in view (the poster: the last script) and tapped (preload="none") */
+.film{display:flex;align-items:center;gap:14px;margin:2px 0 8px}
+.film video{flex:none;display:block;width:170px;height:auto;aspect-ratio:390/844;border-radius:16px;background:var(--soft)}
+.film b{display:block;font:600 15px var(--ui);margin-bottom:2px}
 .info nav{display:flex;flex-wrap:wrap;column-gap:18px}
 .info nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
 footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
@@ -134,7 +139,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
   <div class="land">
     <div id="hill" class="scene"></div>
     <section class="meadow band" aria-label="Spelletjes">
-      <div class="pick" id="age" role="group" aria-label="Hoe oud is je kind?"><button data-age="3" class="kl"><svg viewBox="0 0 40 52" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="3.4"><ellipse cx="13" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(10 27 13)"/><circle cx="20" cy="35" r="14.6" fill="#fff"/></g><circle cx="15" cy="33" r="1.9" fill="#1d2b3a"/><circle cx="25" cy="33" r="1.9" fill="#1d2b3a"/><path d="M18.3 37.6h3.4l-1.7 1.9z" fill="#ff8fa8"/></svg>3–4 jaar</button><button data-age="5"><svg viewBox="0 0 40 52" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="3.4"><ellipse cx="13" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(10 27 13)"/><circle cx="20" cy="35" r="14.6" fill="#fff"/></g><circle cx="15" cy="33" r="1.9" fill="#1d2b3a"/><circle cx="25" cy="33" r="1.9" fill="#1d2b3a"/><path d="M18.3 37.6h3.4l-1.7 1.9z" fill="#ff8fa8"/></svg>5 en ouder</button></div>
+      <div class="pick" id="age" role="group" aria-label="Hoe oud is je kind?"><button data-age="3" class="kl"><svg viewBox="0 0 40 52" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="3.4"><ellipse cx="13" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(10 27 13)"/><circle cx="20" cy="35" r="14.6" fill="#fff"/></g><circle cx="15" cy="33" r="1.9" fill="#1d2b3a"/><circle cx="25" cy="33" r="1.9" fill="#1d2b3a"/><path d="M18.3 37.6h3.4l-1.7 1.9z" fill="#ff8fa8"/></svg>Tot 4 jaar</button><button data-age="5"><svg viewBox="0 0 40 52" aria-hidden="true"><g stroke="#1d2b3a" stroke-width="3.4"><ellipse cx="13" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(-10 13 13)"/><ellipse cx="27" cy="13" rx="4.8" ry="11.5" fill="#fff" transform="rotate(10 27 13)"/><circle cx="20" cy="35" r="14.6" fill="#fff"/></g><circle cx="15" cy="33" r="1.9" fill="#1d2b3a"/><circle cx="25" cy="33" r="1.9" fill="#1d2b3a"/><path d="M18.3 37.6h3.4l-1.7 1.9z" fill="#ff8fa8"/></svg>5 en ouder</button></div>
       <div class="age" id="age3" hidden>
       <h2 class="sec">Voor de kleinsten</h2>
       <div class="games klein" id="gKlein"></div>
@@ -158,6 +163,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
     <section class="info" aria-labelledby="infoT">
       <h2 id="infoT">Lezen, rekenen en landen, spelend leren</h2>
       <p>Huiswerk Konijn is een gratis website waarmee kinderen van 4 tot 8 jaar spelend leren lezen, rekenen en landen herkennen. Ouders kiezen een foto van het huiswerkblad en maken er een spelletje van. Het werkt op telefoon en tablet, zonder account, abonnement of reclame. Gemaakt in Vlaanderen, onder meer voor het 1ste leerjaar.</p>
+      <p><a class="maker" href="over.html">Gemaakt door een papa, om thuis te oefenen.</a></p>
+      <figure class="film"><video controls muted playsinline preload="none" data-poster="assets/over/werkblad.webp" width="390" height="844" aria-label="Filmpje van 10 seconden zonder geluid: van een werkblad naar een spelletje"><source src="assets/over/werkblad.mp4" type="video/mp4"><source src="assets/over/werkblad.webm" type="video/webm"></video><figcaption><b>Van werkblad naar spelletje</b>Je duidt de vakjes op het blad aan en tikt op Start. Je kind zegt wat het ziet, jij tikt op Juist, en het konijn huppelt verder.</figcaption></figure>
       <nav aria-label="Meer over oefenen"><a href="huiswerkblad-oefenen.html">Je eigen huiswerkblad</a><a href="lezen-oefenen-1ste-leerjaar.html">Lezen oefenen</a><a href="rekenen-oefenen-1ste-leerjaar.html">Rekenen oefenen</a><a href="landen-leren.html">Landen leren</a></nav>
     </section>
     <footer><span class="say">Iets raar gezien of een idee? Laat het weten via Feedback.</span><span>Alles blijft op je toestel, tenzij je deelt.</span><span><a href="over.html">Over Huiswerk Konijn</a> · <a href="mailto:feedback@huiswerkkonijn.com?subject=Huiswerk%20Konijn">Feedback</a> · <a href="https://github.com/StijnDB7/klimslim">GitHub</a></span></footer>
@@ -207,6 +214,13 @@ host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDe
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async()=>{for(;;){await new Promise(r=>setTimeout(r,1400));await Reward.awake();if(h.pos>=h.steps){h.reset();continue}if(h.pos>=2&&Math.random()<.25)await h.down();else await h.up()}})();
 /* first visit: show how it works once */
 try{if(!localStorage.getItem('klimslim-help-seen')){localStorage.setItem('klimslim-help-seen','1');Help.open('klimslim')}}catch(e){}
+}
+</script>
+<script>
+/* the still picture of the video at the bottom: only when it comes into view; the video itself only after a tap on play */
+{
+const v=document.querySelector('.film video'),io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){v.poster=v.dataset.poster;io.disconnect()}});
+io.observe(v);
 }
 </script>
 </body>

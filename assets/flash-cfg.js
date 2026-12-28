@@ -3,6 +3,7 @@
    - def(game, klein): the defaults. klein = Letters of the 3-4 view (letters.html?leeftijd=3).
    - norm(s, game, klein): valid settings from anything (old versions, broken storage, a shared link, a saved exercise).
      It still reads every old format: 'max' (Rekenen, until v25), 'mode' (old name of 'case'), 'mix' = 'mix' (removed), min, showAns, who.
+   - fromUrl(search, game, klein): the settings a plain link asks for, or null (letters.html?letters=b,d; woorden.html?letters=b,d).
    - genWords(letters, maxLen, must): the words "Woorden maken" finds in assets/woorden-nl.js (window.WOORDEN_NL, load it first).
    - describe(game, c): the one short line that says what a round asks ('b d p q', '+ − · tot 10'). c is read through norm(). */
 window.FlashCfg=(()=>{
@@ -52,6 +53,19 @@ function norm(s,game,klein){
   return c;
 }
 
+/* a plain link that opens a game at once with its own letters (the buttons on lezen-oefenen-1ste-leerjaar.html):
+   letters.html?letters=b,d plays only those letters; woorden.html?letters=b,d plays words with at least one of them (★), made with
+   those letters and the default set. The rest (length, small letters) is the default, never what this device keeps. Everything goes
+   through norm(); null when the link names fewer than 2 letters we know, or no word game. Only the keys that count, like Delen. */
+function fromUrl(search,game,klein){
+  if(game!=='letters'&&game!=='words')return null;
+  const asked=(new URLSearchParams(search).get('letters')||'').toLowerCase().split(/[\s,]+/),l=ALL.filter(x=>asked.includes(x));
+  if(l.length<2)return null;
+  const c=norm(game==='letters'?{letters:l}:{src:'gen',gen:[...def(game).gen,...l],must:l},game,klein),o={};
+  for(const k of ['case','steps',...(game==='letters'?['letters']:['play','src','gen','must','maxLen'])])o[k]=c[k];
+  return o;
+}
+
 /* Woorden maken: words of assets/woorden-nl.js (earliest learned first) that use only the chosen letters (b, ee, ...).
    must (★, long press on a chip): every word has at least one of them. With more than one ★ a word with all of them
    is rare, so up to a quarter of the list is kept for those (b and d: "bed", "dab" next to "bal", "das"). */
@@ -92,5 +106,5 @@ function describe(game,c,klein){
   return {num:'getallen',count:'tellen'}[c.wat]?{num:'getallen',count:'tellen'}[c.wat]+' tot '+c.tot:'getallen en tellen tot '+c.tot;
 }
 
-return {ABC,DUO,ALL,OPS,COLS,TOT,WAT,GAMES,GEN_MAX,def,oldMax,norm,genWords,describe};
+return {ABC,DUO,ALL,OPS,COLS,TOT,WAT,GAMES,GEN_MAX,def,oldMax,norm,fromUrl,genWords,describe};
 })();

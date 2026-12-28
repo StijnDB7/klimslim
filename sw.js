@@ -81,6 +81,17 @@ self.addEventListener('activate',e=>{
   e.waitUntil(caches.delete('klimslim').then(()=>self.clients.claim()));
 });
 
+/* a video (assets/over/*.mp4, *.webm) is never kept. A player asks for it in pieces (Range), and Safari only plays it when it gets
+   a piece back (206); a server that sends the whole file instead is cut to size here. The files are small (under 1 MB) */
+async function video(req){
+  const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range')||'');
+  const res=await fetch(req);
+  if(!m||res.status!==200)return res;
+  const b=await res.blob(),from=+m[1],to=Math.min(m[2]?+m[2]:b.size-1,b.size-1);
+  if(from>to)return new Response(null,{status:416,headers:{'content-range':`bytes */${b.size}`}});
+  return new Response(b.slice(from,to+1),{status:206,headers:{'content-type':res.headers.get('content-type')||b.type,'content-range':`bytes ${from}-${to}/${b.size}`,'content-length':String(to-from+1),'accept-ranges':'bytes'}});
+}
+
 /* which set an open page came from, so its scripts come from there too */
 const pages=new Map();
 async function answer(e,k){
@@ -103,6 +114,7 @@ self.addEventListener('fetch',e=>{
   const req=e.request,url=new URL(req.url);
   // only the site's own files: never other sites, never the /api/ of the Worker (shared exercises)
   if(req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith(new URL('api/',self.registration.scope).pathname))return;
+  if(/\.(mp4|webm)$/.test(url.pathname))return e.respondWith(video(req));
   const a=answer(e,key(req.url));
   e.respondWith(a);
   e.waitUntil(a.catch(()=>{}).then(()=>req.mode==='navigate'?check():undefined));

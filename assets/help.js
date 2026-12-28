@@ -10,14 +10,15 @@
      tip    for the parent (optional)
      example, exampleMode   an example sheet in voorbeelden/, and the kind to open it as (?m=, optional)
    Write **word** for bold. The same text is used by the "?" pop-up (Help.open('letters'))
-   and by the help page (hulp.html, Help.page(element)). */
+   and by the help page: hulp.html holds that text as plain HTML, so it can be read without JavaScript.
+   After any change to GAMES: node tests/hulp-lijst.js (writes it into hulp.html again; tests/hulp.test.js fails when it is old). */
 window.Help = (() => {
   const GAMES = {
     klimslim: {
       name: 'Hoe werkt Huiswerk Konijn?',
       intro: 'Oefen samen met je kind: je kind leest, rekent of benoemt, en jij zegt of het klopt.',
       steps: [
-        'Kies bovenaan de leeftijd: **3–4 jaar** of **5 jaar en ouder**. Huiswerk Konijn onthoudt het. Tik dan op een spel.',
+        'Kies bovenaan de leeftijd: **Tot 4 jaar** of **5 en ouder**. Huiswerk Konijn onthoudt het. Tik dan op een spel.',
         'Je kind antwoordt hardop. Jij tikt **Juist** of **Fout**.',
         'Bij Juist springt het konijn een stap verder, bij Fout gaat het een stapje terug.',
         'Zit je tegenover je kind? Tik op de pijltjes naast het vraagteken: dan staan Juist en Fout bovenaan, rechtop voor jou. Nog eens tikken zet ze terug.',
@@ -394,16 +395,16 @@ window.Help = (() => {
     el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group === group || (small && g.klein)).map(([id, g]) =>
       `<a class="sign" href="${small && g.klein || g.href}" title="${esc(g.tag)}"><span class="board"><span class="ic" style="background:${g.color}">${g.icon}</span><b>${esc(g.name)}</b></span><span class="post"></span></a>`).join('');
   }
-  /* the help page, part 1: every game in one line, with a button to play it */
-  function overview(el) {
-    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.href && g.group !== 'experiment').map(([id, g]) =>
+  /* the help page, part 1: every game in one line, with a button to play it. Both parts give the HTML; tests/hulp-lijst.js writes it into hulp.html */
+  function overview() {
+    return Object.entries(GAMES).filter(([, g]) => g.href && g.group !== 'experiment').map(([id, g]) =>
       `<div class="card ovRow"><span class="ovIc" style="background:${g.color}">${g.icon}</span>
         <span class="ovTxt"><b>${esc(g.name)}</b><span>${rich(g.intro)}</span><a href="#${id}">Hoe werkt het?</a></span>
         <a class="ovGo" href="${g.href}">Spelen</a></div>`).join('');
   }
   /* the help page: every game, in the order above */
-  function page(el) {
-    el.innerHTML = Object.entries(GAMES).filter(([, g]) => g.group !== 'experiment').map(([id, g]) =>
+  function page() {
+    return Object.entries(GAMES).filter(([, g]) => g.group !== 'experiment').map(([id, g]) =>
       `<section class="card hCard" id="${id}"><h2>${esc(g.name)}</h2>${body(g)}</section>`).join('');
   }
   /* any element with data-help="id" opens that help */
