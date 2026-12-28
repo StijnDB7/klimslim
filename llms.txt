@@ -1,10 +1,10 @@
 # Huiswerk Konijn
 
-> Gratis website waarmee kinderen van 4, 5 en 6 jaar en ouder spelend leren lezen, rekenen en landen herkennen. Ouders maken van een foto van het huiswerkblad een spelletje. Gemaakt in Vlaanderen, onder meer voor het 1ste leerjaar.
+> Gratis website waarmee kinderen van 4 tot 8 jaar spelend leren lezen, rekenen en landen herkennen. Ouders kiezen een foto van het huiswerkblad en maken er een spelletje van. Gemaakt in Vlaanderen, onder meer voor het 1ste leerjaar.
 
 - Prijs: gratis, zonder account, abonnement of reclame
 - Werkt in de browser op telefoon en tablet. Na het eerste bezoek ook offline, en als app op het beginscherm
-- Eigen huiswerkblad: neem een foto, duid aan wat je wilt oefenen en speel. Verbinden (prentje bij woord), Benoemen (zeg wat je ziet) of Verbergen (wat zit er onder het vakje?)
+- Eigen huiswerkblad: kies een foto van het blad, duid aan wat je wilt oefenen en speel. Verbinden (prentje bij woord), Benoemen (zeg wat je ziet) of Verbergen (wat zit er onder het vakje?)
 - Lezen: letters, klanken en woorden met letters die het kind al kent
 - Rekenen: splitsen, optellen, aftrekken en maaltafels
 - Landen: landen zoeken op de kaart, in vijf niveaus van België tot de wereld

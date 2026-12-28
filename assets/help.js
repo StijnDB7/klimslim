@@ -190,7 +190,7 @@ window.Help = (() => {
       name: 'Verbinden', example: 'verbind',
       intro: 'Op een werkblad zoeken wat bij elkaar hoort, bv. een plaatje en zijn woord.',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden (of tik **Niet bijsnijden**). Met **Foto\'s** voeg je later nog foto\'s toe.',
+        'Kies een foto van het werkblad in Huiswerk Konijn (maak ze eerst met de camera van je toestel). Sleep de hoekjes rond het werkblad om bij te snijden (of tik **Niet bijsnijden**). Met **Foto\'s** voeg je later nog foto\'s toe.',
         '**1 · Aanduiden**: duid alle plaatjes en woorden aan. Met **Raad** toont Huiswerk Konijn de gevonden vakjes: tik ze aan (of **Alle plaatjes** en **Alle vakjes**). Met **Tekenen** trek je zelf een cirkel. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         '**2 · Verbinden**: tik op twee dingen die bij elkaar horen. Huiswerk Konijn trekt er een lijn tussen. Een lijn weg? Tik op het kruisje in het midden. Eén ding mag meer lijnen hebben (bv. één woord voor twee plaatjes), en dingen zonder lijn mogen ook.',
         'Tik **Start**. Je kind tikt op iets op het werkblad en dan op wat erbij hoort. Juist: de lijn verschijnt. Fout: allebei schudden even, en je kind probeert nog eens.',
@@ -204,7 +204,7 @@ window.Help = (() => {
       name: 'Benoemen', example: 'prentjes',
       intro: 'Zeggen hoe iets heet.',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Kies een foto van het werkblad in Huiswerk Konijn (maak ze eerst met de camera van je toestel). Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de dingen aan die je kind moet benoemen: tik ze aan met **Raad**, of omcirkel ze met **Tekenen**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Eén voor één verschijnt een stukje van de foto. Je kind zegt hoe het heet.',
         'Tik **Juist** of **Fout**. Wat fout was, komt later nog eens terug.'
@@ -217,7 +217,7 @@ window.Help = (() => {
       name: 'Verbergen', example: 'zonnestelsel',
       intro: 'Raden wat er verstopt zit op het werkblad.',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Kies een foto van het werkblad in Huiswerk Konijn (maak ze eerst met de camera van je toestel). Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de stukjes aan die verstopt moeten worden, bv. met **Raad** en dan **Alle vakjes** voor alle woorden (nog eens tikken haalt ze weer weg). Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Huiswerk Konijn zoomt in op een verstopt stukje, telkens een ander (paars, met een vraagteken), met de foto eromheen. Je kind zegt wat eronder zit; tik erop om te kijken als je wilt, dat hoeft niet. Tik nog eens om het weer te verstoppen. Met **Hele foto** zie je het hele werkblad.',
         'Tik **Juist**: het stukje gaat open (als het nog dicht was) en Huiswerk Konijn gaat naar het volgende stukje. **Fout**: het gaat weer dicht en komt op het einde nog eens terug.',
@@ -231,7 +231,7 @@ window.Help = (() => {
       name: 'Aanwijzen', example: 'zonnestelsel', exampleMode: 'point',
       intro: 'Een stukje van het werkblad zoeken: waar hoort dit woord of plaatje?',
       steps: [
-        'Neem met je toestel een foto van het werkblad en kies ze in Huiswerk Konijn. Sleep de hoekjes rond het werkblad om bij te snijden.',
+        'Kies een foto van het werkblad in Huiswerk Konijn (maak ze eerst met de camera van je toestel). Sleep de hoekjes rond het werkblad om bij te snijden.',
         'Duid de vakjes aan, net als bij Verbergen: bv. met **Raad** en dan **Alle vakjes**. Iets verkeerd? Tik erop en dan op het rode kruisje.',
         'Tik **Start**. Alle vakjes gaan dicht, allemaal met hetzelfde paarse rondje. Bovenaan staat wat in één vakje hoort.',
         'Je kind tikt op het vakje waar het hoort. Juist: het gaat open en het volgende komt. Fout: het rondje schudt en je kind probeert nog eens.',
