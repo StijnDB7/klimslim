@@ -26,9 +26,9 @@
 #empty small{color:var(--muted);font-size:15px;max-width:30ch}
 #tryEx{display:block;width:fit-content;margin:0 auto;text-align:center;color:var(--link);font-weight:600;padding:10px 14px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .has #tryEx,.loading #tryEx{display:none}
-#stageWrap{padding:8px;display:none}
+#stageWrap{padding:4px;display:none}
 .stage{position:relative;margin:0 auto;width:fit-content;max-width:100%;border-radius:18px;overflow:hidden}
-.stage img{display:block;max-width:100%;max-height:min(60svh,calc(100svh - 330px));-webkit-user-drag:none}
+.stage img{display:block;max-width:100%;max-height:calc(100svh - 440px);-webkit-user-drag:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tip{font:500 16px var(--ui);color:var(--muted);text-align:center;margin:0}
 #setup,#play{display:none;flex-direction:column;gap:12px}
@@ -120,9 +120,21 @@
 .th.add{display:flex;flex-direction:column;gap:1px;font:600 12px var(--ui)}
 .th.add svg{width:26px;height:26px}
 /* a computer has no camera button: the gallery tile opens the file dialog */
+/* marking: more room for the photo. Slimmer rows and smaller gaps around it (touch targets stay 44 px) */
+.has.setup main{gap:6px}
+.has.setup .seg{padding:3px;gap:4px}.has.setup .seg button{min-height:44px}
+.has.setup .th{width:48px;height:48px;border-radius:12px}
+.has.setup #thumbs{padding:2px 2px 3px}
+.has.setup #guessRow{gap:4px;margin:0}
+.has.setup .small{gap:6px}.has.setup .small button{padding:8px 13px;font-size:15px}
+.has.setup #start{padding-top:8px;padding-bottom:7px}
 /* zoom: the photo moves under a canvas that stays put, so lines stay sharp at any zoom */
 #img{transform-origin:0 0}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2}
+/* Aanduiden: the zoom buttons sit beside the tip under the photo, so they never cover a thing */
+.zrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zrow .tip{flex:1;text-align:left;font-size:15px;line-height:1.25}
+.zrow .zoom{position:static;flex:none}.zrow .zoom button{height:44px;box-shadow:0 2px 0 rgba(0,0,0,.12);background:var(--soft)}
 .zoom button{min-width:44px;height:44px;border-radius:22px;border:0;padding:0 12px;background:var(--card);color:var(--ink);font:600 22px/1 var(--ui);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
 .zoom #zAll{display:none;font-size:15px}.zoomed .zoom #zAll{display:block}
 .zoom #zOut{display:none}.zoomed .zoom #zOut{display:block}
@@ -161,6 +173,7 @@
 #crop .small{justify-content:center}.saved #saveP{display:none}
 #loading{display:none;text-align:center;padding:30px;font:600 20px var(--ui)}.loading #loading{display:block}.loading #empty{display:none}
 /* Start stays in reach while the photo is long, once it can be pressed (greyed out it covered the controls) */
+#moreRow[hidden]{display:none}
 #start:not(:disabled){position:sticky;bottom:10px;z-index:5}
 /* a ready-made sheet (?voorbeeld=, the examples and the Demir sheets): the same games, a cleaner look. It opens straight into play,
    without the editor's marks (no box outlines, groups, numbers or Aanpassen); the sheet sits in a wooden frame like the flash card */
@@ -214,11 +227,11 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     </div>
   </div>
 
-  <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas><div class="zoom"><button id="zAll">Hele foto</button><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button></div></div></div>
+  <div class="card" id="stageWrap"><div class="stage"><img id="img" alt="Werkblad"><canvas id="cv"></canvas></div></div>
 
   <section id="setup">
     <div class="seg" id="kind"><button data-k="connect" class="on">Verbinden</button><button data-k="name">Benoemen</button><button data-k="hide">Verbergen</button><button data-k="point">Aanwijzen</button></div>
-    <p class="tip" id="sTip">Teken met je vinger een cirkel rond elk ding.</p>
+    <div class="zrow"><p class="tip" id="sTip">Teken met je vinger een cirkel rond elk ding.</p><div class="zoom"><button id="zAll">Hele foto</button><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button></div></div>
     <div class="seg" id="tool">
       <button class="g1 on" data-t="1"><span class="dot" style="background:var(--g1)"></span>Groep 1 · <span id="n1">0</span></button>
       <button class="g2" data-t="2"><span class="dot" style="background:var(--g2)"></span>Groep 2 · <span id="n2">0</span></button>
@@ -228,9 +241,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <div class="small">
       <button id="undo">Ongedaan</button>
       <button id="clear">Wis cirkels</button>
+      <button id="unknown">Gekende terugzetten</button>
+      <button id="more" aria-expanded="false" aria-controls="moreRow">Meer ▾</button>
+    </div>
+    <div class="small" id="moreRow" hidden>
       <button id="cropBtn">Bijsnijden</button>
       <button id="photo">Foto weg</button>
-      <button id="unknown">Gekende terugzetten</button>
       <button id="save" disabled>Bewaren</button>
       <button id="share" disabled>Delen</button>
     </div>
@@ -403,6 +419,8 @@ $('cropBtn').addEventListener('click',()=>{const ph=photos[pi];if(ph)cropPhoto(p
 
 /* canvas sizing */
 /* offsetWidth, not the bounding box: the zoom transform must not change the canvas size */
+/* the less used buttons (Bijsnijden, Foto weg, Bewaren, Delen) wait behind Meer, so the photo gets the room */
+$('more').addEventListener('click',()=>{const o=$('moreRow').hidden;$('moreRow').hidden=!o;$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Minder ▴':'Meer ▾';requestAnimationFrame(fit)});
 function fit(){const w=img.offsetWidth,h=img.offsetHeight;if(!w)return;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()}
 new ResizeObserver(fit).observe(img);
 /* zoom. Shapes are kept in photo coordinates (0..1). The view puts photo point u at u*z+x on the stage (also 0..1);
