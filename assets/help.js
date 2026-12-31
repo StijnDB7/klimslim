@@ -341,7 +341,7 @@ window.Help = (() => {
   const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const body = g => `<p class="hIntro">${rich(g.intro)}</p>
     <ol class="hSteps">${g.steps.map(s => `<li><span>${rich(s)}</span></li>`).join('')}</ol>
-    ${g.example ? `<a class="hEx" href="verbind.html?voorbeeld=${g.example}${g.exampleMode ? '&amp;m=' + g.exampleMode : ''}"><img src="voorbeelden/${g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
+    ${g.example ? `<a class="hEx" href="verbind?voorbeeld=${g.example}${g.exampleMode ? '&amp;m=' + g.exampleMode : ''}"><img src="voorbeelden/${g.example}-klein.jpg" alt="" loading="lazy" width="66" height="93"><span><b>Probeer dit voorbeeld</b>Een werkblad om te testen, alles is al aangeduid.</span></a>` : ''}
     ${g.tip ? `<p class="hTip"><b>Tip voor de ouder</b>${rich(g.tip)}</p>` : ''}`;
 
   /* The pop-up never leaves the page: a game page may hold work that only lives in memory
@@ -400,7 +400,7 @@ window.Help = (() => {
     return Object.entries(GAMES).filter(([, g]) => g.href && g.group !== 'experiment').map(([id, g]) =>
       `<div class="card ovRow"><span class="ovIc" style="background:${g.color}">${g.icon}</span>
         <span class="ovTxt"><b>${esc(g.name)}</b><span>${rich(g.intro)}</span><a href="#${id}">Hoe werkt het?</a></span>
-        <a class="ovGo" href="${g.href}">Spelen</a></div>`).join('');
+        <a class="ovGo" href="${g.href.replace(/\.html(?=$|\?)/, '')}">Spelen</a></div>`).join('');
   }
   /* the help page: every game, in the order above */
   function page() {

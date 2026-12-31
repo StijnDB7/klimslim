@@ -30,5 +30,5 @@ for (const g of ['letters', 'words']) {
 
 /* the buttons on the reading page go to these links */
 const page = fs.readFileSync(path.join(__dirname, '../lezen-oefenen-1ste-leerjaar.html'), 'utf8');
-for (const l of ['letters.html?letters=b,d', 'woorden.html?letters=b,d']) assert(page.includes(`href="${l}"`), l);
+for (const l of ['letters?letters=b,d', 'woorden?letters=b,d']) assert(page.includes(`href="${l}"`), l);
 console.log('flash-cfg ok,', list.length, 'words with b or d:', list.join(' '));
