@@ -38,7 +38,7 @@ main.home{max-width:none;padding:0;gap:0}
 .band{padding-inline:max(16px,calc((100% - 488px)/2))}
 .top{display:flex;align-items:center;gap:10px;background:var(--skyTop);padding-top:14px;padding-bottom:8px}
 .top h1{flex:1;margin:0;font:700 clamp(32px,9vw,42px)/1.05 var(--ui);letter-spacing:-.01em}
-.top .icon,.top .wb{box-shadow:0 3px 0 rgba(20,60,100,.18)}
+.top .icon,.top .wb{box-shadow:0 0 0 1.5px var(--line)}
 /* the logo (7.5em wide) takes the room the player and wortels next to the "?" leave (.wbHome, assets/spelers.js: the name and
    the wortels side by side, so its width changes with the name and the number): the h1 is a container, the logo 1/7.55 of it */
 .top h1{container-type:inline-size}
@@ -70,10 +70,10 @@ h2.sec{margin:6px 0 0;font:600 17px var(--ui);display:flex;align-items:center;ga
 #gFoto .sign:nth-child(3n+1){transform:rotate(.8deg)}#gFoto .sign:nth-child(3n+2){transform:rotate(-1.2deg)}#gFoto .sign:nth-child(3n){transform:rotate(1.4deg)}
 #gDemir .sign:nth-child(3n+1){transform:rotate(-.8deg)}#gDemir .sign:nth-child(3n+2){transform:rotate(1.3deg)}#gDemir .sign:nth-child(3n){transform:rotate(-1.4deg)}
 h2.sec .mier{width:34px;height:30px;vertical-align:-6px}
-.sign .board{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px 9px;background:var(--card);border:2.5px solid var(--wood);border-radius:15px;box-shadow:0 5px 0 var(--wood);transition:transform .08s,box-shadow .08s}
-.sign .post{width:9px;height:16px;margin-top:5px;background:var(--wood);border-radius:0 0 3px 3px}
-.sign:active .board{transform:translateY(4px);box-shadow:0 1px 0 var(--wood)}
-.sign .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font:700 21px var(--read);color:#fff}
+.sign .board{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px 9px;background:var(--card);border:1.5px solid var(--wood);border-radius:15px;box-shadow:0 0 0 1.5px var(--wood);transition:transform .08s,box-shadow .08s}
+.sign .post{opacity:.8;width:6px;height:16px;margin-top:5px;background:var(--wood);border-radius:0 0 3px 3px}
+.sign:active .board{transform:translateY(1px);box-shadow:0 0 0 1.5px var(--wood)}
+.sign .ic{filter:saturate(.7) brightness(1.06);width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font:700 21px var(--read);color:#fff}
 .sign .ic svg{width:28px;height:28px}
 .sign[href="rekenen.html"] .ic{font-size:17px}
 .sign b{font:600 17px/1.15 var(--ui)}
@@ -122,7 +122,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 .thema-kerst .sign .board::after{background:linear-gradient(var(--snowTop) 45%,var(--snowLow) 85%)}
 /* a little heap where the post goes into the snow */
 .thema-kerst .sign .post{position:relative}
-.thema-kerst .sign .post::after{content:"";position:absolute;left:-11px;right:-9px;bottom:-3px;height:9px;background:var(--snowTop);border-radius:50% 50% 40% 40%/90% 80% 20% 20%;box-shadow:0 1.5px 0 var(--snowRim)}
+.thema-kerst .sign .post::after{content:"";position:absolute;left:-11px;right:-9px;bottom:-3px;height:9px;background:var(--snowTop);border-radius:50% 50% 40% 40%/90% 80% 20% 20%;box-shadow:0 0 0 1.5px var(--snowRim)}
 .thema-kerst .games{row-gap:26px}.thema-kerst h2.sec{margin-bottom:6px}
 @media (min-width:553px){
   .land{background:linear-gradient(var(--skyTop) 45%,var(--meadow) 45%);padding-top:4px}

@@ -1,5 +1,5 @@
 /* Ontelbaar (ontelbaar.html): the number, the growing picture (assets/ontelbaar-prent.js) and one huge button */
-#getal{border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:17px;padding:8px 10px 7px;text-align:center}
+#getal{border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood);border-radius:17px;padding:8px 10px 7px;text-align:center}
 #naam{font:700 30px/1.12 var(--ui);min-height:34px}
 #naam.lang{font-size:24px;line-height:1.4}
 #cijfers{font:700 28px/1.2 var(--read);color:var(--link);min-height:34px;font-variant-numeric:tabular-nums}
@@ -10,21 +10,21 @@
 #beeld.ont{flex:1 1 230px;min-height:190px;max-height:460px;aspect-ratio:auto;isolation:isolate}
 #rand{display:flex;align-items:center;gap:12px;min-height:46px}
 #tip{flex:1;margin:0;font:600 17px/1.25 var(--ui);color:var(--ink)}
-#klaar{flex:none;min-width:96px;min-height:46px;border:0;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12);font:600 18px var(--ui);cursor:pointer;touch-action:manipulation}
+#klaar{flex:none;min-width:96px;min-height:46px;border:0;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line);font:600 18px var(--ui);cursor:pointer;touch-action:manipulation}
 #klaar:disabled{opacity:.45}
 /* the button and the question lie in the same place, so nothing jumps */
 #doe{display:grid;height:clamp(150px,22svh,190px);margin-bottom:6px}
 #doe>*{grid-area:1/1;min-width:0}
 #doe>.weg{visibility:hidden}
-#plus{--c:var(--yes);--d:var(--yesD);border:0;border-radius:30px;background:var(--c);color:#fff;box-shadow:0 9px 0 var(--d);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .06s,box-shadow .06s}
-#plus:active:not(:disabled),#plus.in{transform:translateY(7px);box-shadow:0 2px 0 var(--d)}
+#plus{--c:var(--yes);--d:var(--yesD);border:0;border-radius:30px;background:var(--c);color:#fff;box-shadow:0 0 0 1.5px var(--d);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;touch-action:manipulation;-webkit-touch-callout:none;transition:transform .06s,box-shadow .06s}
+#plus:active:not(:disabled),#plus.in{transform:translateY(1px);box-shadow:0 0 0 1.5px var(--d)}
 #plus b{font:700 64px/1 var(--ui);white-space:nowrap}
 #plus b.lang{font-size:46px}
 #plus span{font:600 20px/1.2 var(--ui)}
 #plus svg{width:88px;height:56px;overflow:visible}
 #plus[data-kleur="1"]{--c:#1b6fd8;--d:#124f9c}#plus[data-kleur="2"]{--c:#8b46e0;--d:#6229ab}#plus[data-kleur="3"]{--c:#c8377d;--d:#93215a}
-#plus.gek{background:linear-gradient(100deg,#e23b2e,#b85a00 22%,#1c8a45 44%,#1b6fd8 64%,#8b46e0 82%,#d1307f);box-shadow:0 9px 0 #4a1d7a;touch-action:none}
-#plus.gek:active,#plus.gek.in{box-shadow:0 2px 0 #4a1d7a}
+#plus.gek{background:linear-gradient(100deg,#e23b2e,#b85a00 22%,#1c8a45 44%,#1b6fd8 64%,#8b46e0 82%,#d1307f);box-shadow:0 0 0 1.5px #4a1d7a;touch-action:none}
+#plus.gek:active,#plus.gek.in{box-shadow:0 0 0 1.5px #4a1d7a}
 #plus.gek b{font-size:clamp(38px,12.5vw,56px);text-shadow:0 4px 0 rgba(0,0,0,.35);animation:oGek .5s ease-in-out infinite alternate}
 #plus.hou{touch-action:none}
 @keyframes oGek{from{transform:rotate(-2.5deg) scale(.97)}to{transform:rotate(2.5deg) scale(1.04)}}
@@ -32,7 +32,7 @@
 #vraag h2{margin:0;font:600 20px/1.1 var(--ui);text-align:center}
 #vraag h2:focus{outline:none}
 #keuze{flex:1;display:grid;grid-auto-rows:1fr;gap:8px}
-#keuze button{min-height:44px;border:2.5px solid var(--wood);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--wood);font:700 22px/1 var(--read);cursor:pointer;touch-action:manipulation}
+#keuze button{min-height:44px;border:1.5px solid var(--wood);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--wood);font:700 22px/1 var(--read);cursor:pointer;touch-action:manipulation}
 #keuze button.goed{background:var(--yes);border-color:var(--yesD);color:#fff}
 #keuze button.nope{background:var(--no);border-color:var(--noD);color:#fff;animation:oNee .4s}
 @keyframes oNee{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
@@ -47,7 +47,7 @@
   #doe{height:170px}#vraag h2{font-size:18px}#keuze{gap:6px}#vraag{gap:5px}}
 
 /* the picture */
-.ont .oZeg{position:absolute;right:8px;top:10px;max-width:min(54%,210px);padding:8px 12px;border-radius:16px;background:#fff;color:#1d2b3a;font:600 16px/1.2 var(--ui);box-shadow:0 3px 0 rgba(0,0,0,.15);text-align:center;text-wrap:balance;transform-origin:80% 100%;visibility:hidden}
+.ont .oZeg{position:absolute;right:8px;top:10px;max-width:min(54%,210px);padding:8px 12px;border-radius:16px;background:#fff;color:#1d2b3a;font:600 16px/1.2 var(--ui);box-shadow:0 0 0 1.5px var(--line);text-align:center;text-wrap:balance;transform-origin:80% 100%;visibility:hidden}
 .ont .oZeg.aan{visibility:visible}
 .ont .oZeg::after{content:"";position:absolute;right:34px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 .ont[data-deel="2"] .oZeg{top:auto;bottom:34px;right:128px;max-width:min(52%,190px)}

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="assets/base.css">
 <style>
 /* the number so far: two lines of a wooden card, the newest pairs always in view (it scrolls, so the child can look back) */
-#getal{border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:17px;padding:6px 12px}
+#getal{border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood);border-radius:17px;padding:6px 12px}
 #num{height:92px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;font:700 34px/46px var(--read);color:var(--ink);display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:12px}
 #num::-webkit-scrollbar{display:none}
 #num span{height:46px}
@@ -29,10 +29,10 @@
 #spel>*{grid-area:1/1;min-width:0}
 #spel>.weg{visibility:hidden}
 #keuze{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#keuze button,#drie b{font:700 40px/1 var(--read);border-radius:20px;color:var(--ink);background:var(--card);border:2.5px solid var(--wood);display:grid;place-items:center}
-#keuze button{min-height:clamp(80px,11svh,104px);padding:0;cursor:pointer;box-shadow:0 5px 0 var(--wood);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
-#keuze button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--wood)}
-#keuze button.nope{background:var(--no);border-color:var(--noD);box-shadow:0 5px 0 var(--noD);color:#fff;animation:shake .4s}
+#keuze button,#drie b{font:700 40px/1 var(--read);border-radius:20px;color:var(--ink);background:var(--card);border:1.5px solid var(--wood);display:grid;place-items:center}
+#keuze button{min-height:clamp(80px,11svh,104px);padding:0;cursor:pointer;box-shadow:0 0 0 1.5px var(--wood);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+#keuze button:active{transform:translateY(1px);box-shadow:0 0 0 1.5px var(--wood)}
+#keuze button.nope{background:var(--no);border-color:var(--noD);box-shadow:0 0 0 1.5px var(--noD);color:#fff;animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 #fout{display:flex;flex-direction:column;gap:12px}
 #drie{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -41,7 +41,7 @@
 #fout .big{padding:14px 8px}
 /* Hint on the left (warm, a bulb), Klaar on the right (plain): far enough apart that a tap on one is never a tap on the other */
 #onder{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:2px}
-#onder button{min-width:130px;min-height:48px;border:0;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12);font:600 18px var(--ui);cursor:pointer;touch-action:manipulation}
+#onder button{min-width:130px;min-height:48px;border:0;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line);font:600 18px var(--ui);cursor:pointer;touch-action:manipulation}
 #hint{display:flex;align-items:center;justify-content:center;gap:8px;background:#ffb020!important;color:#3a2600!important}
 #hint svg{width:22px;height:22px}
 #onder button:disabled{opacity:.45}

@@ -1,7 +1,7 @@
 /* Flash-card games (letters, woorden, rekenen, kleuren, tellen): spin a card, the parent taps Juist or Fout. */
 :root{--h:min(clamp(170px,48vw,240px),27svh)}
 /* the card is a wooden-framed board, like the signs on the home page */
-#card{border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 0 12px;width:100%}
+#card{border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood);font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 0 12px;width:100%}
 #letter{font-family:var(--read);font-weight:700;height:var(--h);display:block;overflow:hidden;width:100%;white-space:nowrap;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
 .reel{will-change:transform}
 .reel div{height:var(--h);display:flex;align-items:center;justify-content:center;line-height:1.25}
@@ -37,8 +37,8 @@
 /* Rekenen: the number the + and − sums are built on, a stepper */
 .row .lbl{font-weight:600}
 .step{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
-.step button{width:52px;height:52px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:700 28px/1 var(--ui);cursor:pointer;box-shadow:0 3px 0 var(--line)}
-.step button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.step button{width:52px;height:52px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:700 28px/1 var(--ui);cursor:pointer;box-shadow:0 0 0 1.5px var(--line)}
+.step button:active{transform:translateY(1px);box-shadow:0 0 0 1.5px var(--line)}
 .step button:disabled{opacity:.4;cursor:default}
 .step output{min-width:2.2ch;text-align:center;font:700 34px/1 var(--read)}
 #nHelp{font-family:var(--read)}
@@ -48,10 +48,10 @@
 /* Rekenen, Kind typt: the number pad replaces Juist and Fout; the typed answer fills the empty box */
 #pad{display:none;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:auto}
 .typing .btns{display:none}.typing #pad{display:grid}.won #pad{display:none}
-#pad button{min-height:62px;padding:0;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:700 30px/1 var(--read);box-shadow:0 5px 0 var(--line);cursor:pointer;display:grid;place-items:center;transition:transform .08s,box-shadow .08s,opacity .2s}
+#pad button{min-height:62px;padding:0;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:700 30px/1 var(--read);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;display:grid;place-items:center;transition:transform .08s,box-shadow .08s,opacity .2s}
 #pad svg{width:30px;height:30px}
 #pad .del{grid-column:6;grid-row:1/span 2;background:var(--soft)}
-#pad button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+#pad button:active:not(:disabled){transform:translateY(1px);box-shadow:0 0 0 1.5px var(--line)}
 #pad button:disabled{opacity:.35;cursor:default}
 @media (max-height:760px){#pad button{min-height:52px;font-size:26px}#pad svg{width:26px;height:26px}}
 .gap:not(:empty),.tree .typed{color:var(--link);fill:var(--link)}

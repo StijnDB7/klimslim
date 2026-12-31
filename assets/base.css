@@ -15,7 +15,7 @@
   --yesInk:light-dark(#157a3b,#4cc97a);--noInk:light-dark(#c23a28,#ff7a66); /* text in the Juist and Fout colours */
   --link:light-dark(#1b6fd8,#7fb2ff); /* blue text and links (the #1b6fd8 fill of a selected thing stays) */
   /* the landscape on the home page and the wooden signs and frames */
-  --skyTop:light-dark(#9fd7f8,#152246);--meadow:light-dark(#48a640,#1d5230);--meadowSoft:light-dark(#7fcf5f,#2b6a42);
+  --skyTop:light-dark(#9fd7f8,#152246);--meadow:light-dark(#62b05a,#1d5230);--meadowSoft:light-dark(#93d078,#2b6a42);
   --sandInk:light-dark(#5b4523,#e8d6b0);--wood:light-dark(#8a5a35,#a77a4c);
   --ui:"Fredoka","Andika",system-ui,sans-serif;--read:"Andika","Fredoka",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--stars:.9}
@@ -34,30 +34,30 @@ body{margin:0;background:radial-gradient(120% 60% at 50% 0,light-dark(#f3fbff,#1
 main{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 16px 18px}
 .bar{display:flex;align-items:center;gap:10px}
 .bar h1{flex:1;margin:0;font:600 22px/1.1 var(--ui);text-align:center}
-.icon{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);text-decoration:none;flex:none}
+.icon{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;text-decoration:none;flex:none}
 .icon svg{width:24px;height:24px}
 /* the bar (built by help.js): a space as wide as a button at the end keeps the title in the middle */
 .bar .end{width:46px;flex:none}
-.card{background:var(--card);border-radius:28px;box-shadow:0 7px 0 rgba(20,50,90,.08),0 22px 40px -24px rgba(0,40,80,.45)}
-.scene{position:relative;width:100%;aspect-ratio:400/280;border-radius:24px;overflow:hidden;box-shadow:0 7px 0 rgba(20,50,90,.08)}
+.card{background:var(--card);border-radius:22px;border:1.5px solid var(--line)}
+.scene{position:relative;width:100%;aspect-ratio:400/280;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1.5px var(--line)}
 .scene.compact{aspect-ratio:400/180}
 /* fit short screens: scenes give up sky (they are anchored at the bottom), buttons get slimmer */
 .scene{max-height:32svh}.scene.compact{max-height:22svh}
 @media (max-height:760px){
   main{gap:8px;padding-top:8px;padding-bottom:10px}
-  .big{font-size:19px;padding:10px 8px 9px;gap:3px;border-radius:18px;box-shadow:0 4px 0 var(--d)}
+  .big{font-size:19px;padding:10px 8px 9px;gap:3px;border-radius:16px}
   .big svg{width:28px;height:28px}
   .icon{width:44px;height:44px}
 }
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .count{position:absolute;right:10px;bottom:8px;background:rgba(255,255,255,.85);color:#1d2b3a;font:600 15px var(--ui);padding:3px 10px;border-radius:99px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
-.big{--c:var(--yes);--d:var(--yesD);font:600 22px/1.1 var(--ui);border:0;border-radius:22px;padding:16px 8px 14px;background:var(--c);color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--d);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .08s,box-shadow .08s,opacity .2s}
+.big{--c:var(--yes);--d:var(--yesD);font:600 22px/1.1 var(--ui);border:1.5px solid var(--c);border-radius:20px;padding:16px 8px 14px;background:color-mix(in srgb,var(--c) 14%,var(--card));color:color-mix(in srgb,var(--c) 62%,var(--ink));cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .08s,background .08s,opacity .2s}
 .big svg{width:38px;height:38px}
 .big.no{--c:var(--no);--d:var(--noD)}
-.big.warm{--c:#ffb020;--d:#d38a00;color:#2a1d00}
-.big:disabled{opacity:.35;box-shadow:0 2px 0 var(--d);transform:translateY(4px)}
-.big:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
+.big.warm{--c:#ffb020;--d:#d38a00}
+.big:disabled{opacity:.35}
+.big:active:not(:disabled){transform:translateY(1px);background:color-mix(in srgb,var(--c) 26%,var(--card))}
 /* Ouder aan de overkant (#across, help.js): Juist and Fout go to the top, under the bar, turned 180° for the parent across the table
    (from the child's side Fout is left, Juist right); they stick to the top edge when the page scrolls */
 #across[aria-pressed=true]{background:#1b6fd8;color:#fff}
@@ -82,7 +82,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 #confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
-#banner{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(0);font:700 clamp(52px,16vw,90px)/1 var(--ui);color:#fff;-webkit-text-stroke:4px #1d2b3a;paint-order:stroke;text-shadow:0 7px 0 #1d2b3a;pointer-events:none;z-index:21;white-space:nowrap}
+#banner{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(0);font:700 clamp(52px,16vw,90px)/1 var(--ui);color:#fff;-webkit-text-stroke:2.5px #1d2b3a;paint-order:stroke;text-shadow:0 3px 0 #1d2b3a;pointer-events:none;z-index:21;white-space:nowrap}
 #banner.go{animation:ban 2.6s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes ban{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}20%{transform:translate(-50%,-50%) scale(1.1) rotate(4deg)}30%,75%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}100%{transform:translate(-50%,-170%) scale(.6);opacity:0}}
 /* sheet */
@@ -96,17 +96,17 @@ button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible
 .seg button{border:0;border-radius:12px;min-height:46px;background:transparent;color:var(--ink);font:600 17px var(--ui);cursor:pointer}
 .seg button.on{background:#1b6fd8;color:#fff}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
-.chips button{height:52px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 28px var(--read);cursor:pointer}
+.chips button{height:52px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 28px var(--read);cursor:pointer}
 .chips button.two{font-size:22px}
 .chips button.on{background:#1b6fd8;border-color:#1b6fd8;color:#fff}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .pills button{border:0;border-radius:999px;padding:10px 14px;min-height:44px;background:var(--soft);color:var(--ink);font:600 16px var(--ui);cursor:pointer}
-textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);user-select:text}
+textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);user-select:text}
 .row{display:flex;align-items:center;gap:10px;margin:12px 0 0;flex-wrap:wrap}
 .row label{font-weight:600}
-.row select,.row input{font:600 18px var(--ui);padding:8px 10px;border-radius:12px;min-height:44px;border:2px solid var(--line);background:transparent;color:var(--ink);user-select:text}
+.row select,.row input{font:600 18px var(--ui);padding:8px 10px;border-radius:12px;min-height:44px;border:1.5px solid var(--line);background:transparent;color:var(--ink);user-select:text}
 .row input{width:120px}
-.done{display:block;width:100%;margin-top:18px;border:0;border-radius:18px;padding:16px;background:var(--yes);box-shadow:0 5px 0 var(--yesD);color:#fff;font:600 21px var(--ui);cursor:pointer}
+.done{display:block;width:100%;margin-top:18px;border:1.5px solid var(--yes);border-radius:16px;padding:16px;background:color-mix(in srgb,var(--yes) 14%,var(--card));color:var(--yesInk);font:600 21px var(--ui);cursor:pointer}
 .done:disabled{opacity:.4}
 .warn{color:var(--noInk);font-size:15px;min-height:1.2em;margin-top:8px}
 /* settings: a full screen of their own (.sheet.full): a fixed bar with the title, "?" and close (X) on top, the main button
@@ -116,7 +116,7 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .sheet.full{background:var(--card);align-items:stretch}
 .sheet.full .panel{max-width:none;max-height:none;height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .sCol{width:100%;max-width:520px;margin:0 auto;padding:0 16px}
-.sTop{flex:none;border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
+.sTop{flex:none;border-bottom:1.5px solid var(--line);padding-top:env(safe-area-inset-top)}
 .sTop .sCol{display:flex;align-items:center;gap:8px;min-height:64px}
 .sheet.full .sTop h2{flex:1;margin:0;font:600 22px/1.15 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sTop h2:focus{outline:none}
@@ -124,7 +124,7 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .sTop .icon{background:var(--soft);box-shadow:none}
 .sBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .sBody>.sCol{padding-top:14px;padding-bottom:22px}
-.sFoot{flex:none;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.sFoot{flex:none;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .sFoot .sCol{padding-top:10px;padding-bottom:18px}
 .sFoot .warn{margin:0 0 8px;min-height:0}.sFoot .warn:empty{display:none}
 .sFoot .done{margin-top:0}
@@ -135,8 +135,8 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .hSteps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
 .hSteps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start;font:500 17px/1.4 var(--ui)}
 .hSteps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#1b6fd8;color:#fff;display:grid;place-items:center;font:700 17px var(--ui)}
-.hEx{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:8px 12px 8px 8px;border-radius:16px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
-.hEx img{flex:none;width:66px;height:93px;object-fit:cover;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.12);background:#fff}
+.hEx{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:8px 12px 8px 8px;border-radius:16px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.hEx img{flex:none;width:66px;height:93px;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1.5px var(--line);background:#fff}
 .hEx b{display:block;font:600 17px var(--ui);color:var(--link)}
 .hTip{margin:14px 0 0!important;padding:12px 14px;border-radius:16px;background:var(--soft);color:var(--ink)!important;font-size:15px!important;line-height:1.45}
 .hTip b:first-child{display:block;font:600 15px var(--ui);color:var(--link);margin-bottom:2px}
@@ -155,7 +155,7 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .icon.q{font:700 22px var(--ui)}
 /* Wie speelt er? (assets/spelers.js): the player and the wortels next to the "?" (two short lines, so the bar fits at 360px),
    the '+n' of a finished round that flies to it, and the list on the home page (tap the name there) */
-.wb{flex:0 1 auto;max-width:104px;height:46px;padding:2px 12px 2px 10px;border-radius:23px;border:0;background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font:600 13px/1.15 var(--ui)}
+.wb{flex:0 1 auto;max-width:104px;height:46px;padding:2px 12px 2px 10px;border-radius:23px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font:600 13px/1.15 var(--ui)}
 .wb.wbPick{cursor:pointer}
 .wbName{max-width:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wbNum{display:flex;align-items:center;gap:4px;font:700 18px/1.1 var(--ui)}
@@ -166,14 +166,14 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .wbWho,.wbShop{display:flex;align-items:center;min-width:44px;border:0;background:none;color:var(--ink);cursor:pointer;text-decoration:none;font:inherit}
 .wbWho{padding:0 8px 0 12px;border-radius:23px 0 0 23px;max-width:92px}
 .wbWho .wbName{color:var(--ink);font:600 15px/1.1 var(--ui)}
-.wbShop{padding:0 12px 0 8px;border-radius:0 23px 23px 0;border-left:2px solid var(--line)}
+.wbShop{padding:0 12px 0 8px;border-radius:0 23px 23px 0;border-left:1.5px solid var(--line)}
 @keyframes wbBump{40%{transform:scale(1.3)}}
 .bar h1{min-width:0}
 /* a phone: closer together, a smaller title (it may take two lines), a long name gets '…' sooner */
 @media (max-width:399px){.bar:has(.wb){gap:5px}.bar:has(.wb) .icon{width:44px;height:44px}.bar:has(.wb) h1{font-size:18px;overflow:hidden}.wb{max-width:70px;padding:2px 8px}
   .wb.wbHome{max-width:none;padding:0}.wbWho{max-width:64px;padding:0 6px 0 10px}.wbWho .wbName{font-size:14px}.wbShop{padding:0 9px 0 6px}}
 @media (max-width:379px){.bar:has(.wb) h1{font-size:17px}}
-.wPlus{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:22;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 20px 8px 18px;border-radius:999px;background:var(--card);color:var(--ink);border:3px solid var(--wood);box-shadow:0 5px 0 var(--wood);font:700 36px/1 var(--ui);white-space:nowrap}
+.wPlus{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:22;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 20px 8px 18px;border-radius:999px;background:var(--card);color:var(--ink);border:1.5px solid var(--wood);font:700 36px/1 var(--ui);white-space:nowrap}
 .wPlus .wc{width:16px;height:31px;transform:rotate(28deg)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sp h3{margin:18px 0 6px}
@@ -189,11 +189,11 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 .sp .spSum{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;padding-right:62px}
 .spNew{display:block;margin:12px auto 0;border:2px dashed var(--line);border-radius:999px;padding:10px 18px;min-height:48px;background:transparent;color:var(--ink);font:600 17px var(--ui);cursor:pointer}
 .spForm label{display:block;font-weight:600;margin-bottom:6px}
-.spForm input{width:100%;font:600 20px var(--ui);padding:10px 12px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);user-select:text}
+.spForm input{width:100%;font:600 20px var(--ui);padding:10px 12px;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);user-select:text}
 .spBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .spBtn{min-height:50px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font:600 18px var(--ui);cursor:pointer}
-.spBtn.ok{background:var(--yes);color:#fff;box-shadow:0 4px 0 var(--yesD)}
-.spBtn.no{background:var(--no);color:#fff;box-shadow:0 4px 0 var(--noD)}
+.spBtn.ok{background:color-mix(in srgb,var(--yes) 14%,var(--card));color:var(--yesInk);box-shadow:0 0 0 1.5px var(--yes)}
+.spBtn.no{background:color-mix(in srgb,var(--no) 12%,var(--card));color:var(--noInk);box-shadow:0 0 0 1.5px var(--no)}
 .spDel{display:block;margin:14px auto 0;border:0;background:none;color:var(--noInk);font:600 17px var(--ui);min-height:44px;padding:0 12px;cursor:pointer}
 .sp .spAsk p{color:var(--ink);font-size:17px;margin-bottom:12px}
 .sp.form h3,.sp.form #spPot,.sp.form .done{display:none}
@@ -201,5 +201,5 @@ textarea{width:100%;min-height:150px;font:18px/1.4 var(--read);padding:10px;bord
 
 /* version in the bottom right corner, so you can see which build (or a stale cache) a phone shows.
    Bump it with every commit: v<commit count after this commit> · <date>. */
-:root{--ver:"v124 · 31-12-2026"}
+:root{--ver:"v125 · 31-12-2026"}
 body::after{content:var(--ver);position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font:500 10px/1 var(--ui);color:var(--muted);opacity:.6;pointer-events:none;z-index:50}

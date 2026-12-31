@@ -30,20 +30,20 @@
 .msg{margin:0;text-align:center;font:600 17px/1.3 var(--ui);color:var(--yesInk);min-height:0}
 .msg:empty{display:none}
 /* the bag of snowballs: on to the fox */
-.bag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px 14px;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood)}
+.bag{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px 14px;border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood)}
 .bag[hidden]{display:none}
 .bag svg{width:46px;height:39px;flex:none}
 .bag .n{flex:1;font:600 20px/1.2 var(--ui)}
 .bag .big{--c:var(--teal);--d:#0b6f6b;width:100%}
 /* the shelves: a sandy wall in a wooden frame, two things per plank */
-.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:14px;padding:12px 12px 4px;background:var(--dirt);border:4px solid var(--wood);border-radius:20px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:14px;padding:12px 12px 4px;background:var(--dirt);border:1.5px solid var(--wood);border-radius:20px}
 .ware{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 2px 16px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
-.ware::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:9px;background:var(--wood);border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
-.ware:active:not([aria-disabled=true]) .nm{transform:translateY(2px)}
+.ware::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:9px;background:var(--wood);border-radius:3px;box-shadow:0 0 0 1.5px var(--line)}
+.ware:active:not([aria-disabled=true]) .nm{transform:translateY(1px)}
 .ware.got .nm{animation:wGot .5s cubic-bezier(.2,1.6,.4,1)}
 .ware:nth-child(odd)::after{left:-8px}.ware:nth-child(even)::after{right:-8px}
 .ware .nm{font:600 16px/1.15 var(--ui);text-align:center;min-height:2.3em;display:flex;align-items:center;color:light-dark(#2a1d00,#fff6df)}
-.price{display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:999px;background:var(--card);font:700 18px/1 var(--ui);box-shadow:0 2px 0 rgba(0,0,0,.1);white-space:nowrap}
+.price{display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:999px;background:var(--card);font:700 18px/1 var(--ui);box-shadow:0 0 0 1.5px var(--line);white-space:nowrap}
 .price .wc{width:9px;height:17px}
 .ware[aria-disabled=true]{cursor:default}
 .ware[aria-disabled=true] .nm{opacity:.45}
@@ -56,7 +56,7 @@
 #resetBtn{margin:0 auto}
 .shelf .empty{grid-column:1/-1;margin:0 0 12px;text-align:center;font:600 17px/1.3 var(--ui);color:light-dark(#2a1d00,#fff6df)}
 .shelf.editing .ware .nm{outline:3px dashed var(--wood);outline-offset:2px}
-.shelf.editing .ware::before{content:"✎";position:absolute;top:0;right:6px;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font:700 17px var(--ui);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.shelf.editing .ware::before{content:"✎";position:absolute;top:0;right:6px;z-index:1;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font:700 17px var(--ui);box-shadow:0 0 0 1.5px var(--line)}
 #form .spForm input+label,#form .spForm .l2{margin-top:12px}
 /* Nog te krijgen */
 .todo{padding:14px 14px 10px}
@@ -66,7 +66,7 @@
 .todo .t{flex:1;display:flex;flex-direction:column}
 .todo .t b{font:600 17px/1.2 var(--ui)}
 .todo .t span{color:var(--muted);font-size:14px}
-.todo .gekregen{flex:none;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--yes);box-shadow:0 3px 0 var(--yesD);color:#fff;font:600 16px var(--ui);cursor:pointer}
+.todo .gekregen{flex:none;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--yes);box-shadow:0 0 0 1.5px var(--yesD);color:#fff;font:600 16px var(--ui);cursor:pointer}
 .todo .icon{flex:none;background:var(--card);color:var(--noInk);box-shadow:none}
 .todo li.new{animation:wGot .5s cubic-bezier(.2,1.6,.4,1)}
 /* the question before buying or undoing */
@@ -79,14 +79,14 @@
 .hud{display:flex;align-items:center;gap:10px}
 .hud .pts{flex:1;text-align:center;font:700 22px/1 var(--ui)}
 .hud .pts small{display:block;font:500 13px var(--ui);color:var(--muted);margin-top:3px}
-.hud .raak{font:600 16px var(--ui);background:var(--card);border-radius:23px;height:46px;display:flex;align-items:center;padding:0 14px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.hud .raak{font:600 16px var(--ui);background:var(--card);border-radius:23px;height:46px;display:flex;align-items:center;padding:0 14px;box-shadow:0 0 0 1.5px var(--line)}
 .mand.giant b::after{content:" · reuzebal!";font-size:14px;color:var(--noInk)}
 #hunt{margin:0 -16px;height:clamp(min(128vw,62svh),100svh - 270px,140vw);max-height:680px;border-radius:0}
 @media (min-width:553px){#hunt{margin:0;border-radius:24px}}
 #jHint{text-align:center;margin:0;font:500 18px var(--ui);color:var(--muted);min-height:1.4em}
 .jIntro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,20,35,.35);z-index:3}
 .jIntro[hidden]{display:none}
-.jIntro .card{max-width:340px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);cursor:default}
+.jIntro .card{max-width:340px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood);cursor:default}
 .jIntro h2{margin:0;font:700 28px var(--ui)}
 .jIntro p{margin:0;font-size:16px;line-height:1.4}
 .jIntro ul{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted);line-height:1.5}

@@ -21,7 +21,7 @@
 .view[hidden]{display:none!important}
 .view{display:flex;flex-direction:column;gap:12px}
 /* one round: its number, the game, its options, remove */
-.rnd{padding:12px 12px 12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2.5px solid var(--wood);box-shadow:0 4px 0 var(--wood);border-radius:22px}
+.rnd{padding:12px 12px 12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood);border-radius:22px}
 .rnd .n{width:34px;height:34px;border-radius:50%;background:#1b6fd8;color:#fff;display:grid;place-items:center;font:700 18px var(--ui)}
 .rnd select{width:100%;font:600 19px var(--ui);padding:8px 10px;border-radius:14px;min-height:48px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .rnd .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--noInk);display:grid;place-items:center;cursor:pointer}
@@ -49,19 +49,19 @@ iframe.kies.on{visibility:visible;animation:kiesIn .14s ease-out}
 .hud{display:flex;align-items:center;gap:10px}
 .hud .pts{flex:1;text-align:center;font:700 22px/1 var(--ui)}
 .hud .pts small{display:block;font:500 13px var(--ui);color:var(--muted);margin-top:3px}
-.hud .raak{font:600 16px var(--ui);background:var(--card);border-radius:23px;height:46px;display:flex;align-items:center;padding:0 14px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.hud .raak{font:600 16px var(--ui);background:var(--card);border-radius:23px;height:46px;display:flex;align-items:center;padding:0 14px;box-shadow:0 0 0 1.5px var(--line)}
 .mand.giant b::after{content:" · reuzebal!";font-size:14px;color:var(--noInk)}
 #hunt{margin:0 -16px;height:clamp(min(128vw,62svh),100svh - 270px,140vw);max-height:680px;border-radius:0}
 @media (min-width:553px){#hunt{margin:0;border-radius:24px}}
 #jHint{text-align:center;margin:0;font:500 18px var(--ui);color:var(--muted);min-height:1.4em}
 .jIntro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,20,35,.35);z-index:3}
 .jIntro[hidden]{display:none}
-.jIntro .card{max-width:340px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood);cursor:default}
+.jIntro .card{max-width:340px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood);cursor:default}
 .jIntro h2{margin:0;font:700 28px var(--ui)}
 .jIntro p{margin:0;font-size:16px;line-height:1.4}
 .jIntro ul{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted);line-height:1.5}
 /* the final score */
-#eind .card{padding:18px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;border:2.5px solid var(--wood);box-shadow:0 5px 0 var(--wood)}
+#eind .card{padding:18px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;border:1.5px solid var(--wood);box-shadow:0 0 0 1.5px var(--wood)}
 #eind h2{margin:0;font:700 30px var(--ui)}
 .score{font:700 64px/1 var(--ui);color:var(--ink)}
 .score small{display:block;font:500 15px var(--ui);color:var(--muted);margin-top:4px}

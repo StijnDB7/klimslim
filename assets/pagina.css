@@ -11,7 +11,7 @@ h3{margin:22px 0 4px;font:600 20px/1.25 var(--ui)}
 .txt p{margin:0 0 12px;font-size:17px;line-height:1.5;max-width:64ch}
 .txt a,.lead a{color:var(--link);font-weight:600}
 /* phone frames */
-.phone{position:relative;width:100%;max-width:220px;border-radius:30px;padding:8px;background:#1d2b3a;box-shadow:0 10px 0 rgba(0,0,0,.12)}
+.phone{position:relative;width:100%;max-width:220px;border-radius:30px;padding:8px;background:#1d2b3a;box-shadow:0 0 0 1.5px var(--line)}
 .phone img{display:block;width:100%;height:auto;border-radius:22px;background:#e3f4ff}
 /* hero: the sky. The picture (.duo) comes right after the title on a phone, next to the text on a wide screen */
 .hero{background:linear-gradient(180deg,var(--skyTop),var(--sky2,#dcf2ff));padding-top:28px;padding-bottom:0;overflow:hidden}
@@ -23,10 +23,10 @@ h3{margin:22px 0 4px;font:600 20px/1.25 var(--ui)}
 .hero h1{margin:0 0 12px;font:700 clamp(34px,8.5vw,52px)/1.08 var(--ui);letter-spacing:-.01em;text-wrap:balance}
 .hero p{margin:0 0 20px;font-size:18px;max-width:46ch}
 .go{display:flex;flex-wrap:wrap;gap:14px}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 26px;border-radius:18px;background:var(--yes);color:#fff;
-  font:600 20px/1.2 var(--ui);text-align:center;text-decoration:none;box-shadow:0 5px 0 var(--yesD)}
-.cta:active{transform:translateY(3px);box-shadow:0 2px 0 var(--yesD)}
-.cta.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.15);font-size:18px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 26px;border-radius:18px;background:color-mix(in srgb,var(--yes) 14%,var(--card));color:var(--yesInk);
+  font:600 20px/1.2 var(--ui);text-align:center;text-decoration:none;box-shadow:0 0 0 1.5px var(--yes)}
+.cta:active{transform:translateY(1px)}
+.cta.alt{background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line);font-size:18px}
 .hero .free{margin:14px 0 30px;font-size:15px;color:var(--muted)}
 .duo{display:flex;justify-content:center;align-items:flex-end;gap:0;padding-top:10px}
 .duo .phone{max-width:230px;margin-bottom:-40px}
@@ -62,7 +62,7 @@ h3{margin:22px 0 4px;font:600 20px/1.25 var(--ui)}
 .game b,.game h3{margin:0;font:600 20px var(--ui)}
 .game span{font-size:16px;max-width:28ch}
 .game .try{margin-top:auto}
-.try{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 22px;border-radius:14px;background:var(--card);color:var(--ink);font:600 17px/1.2 var(--ui);text-align:center;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.try{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 22px;border-radius:14px;background:var(--card);color:var(--ink);font:600 17px/1.2 var(--ui);text-align:center;text-decoration:none;box-shadow:0 0 0 1.5px var(--line)}
 .how .try{background:var(--soft)}
 .tries{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
 /* the end: the sandy path */
