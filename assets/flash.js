@@ -20,7 +20,7 @@ const KEY='klimslim-'+SLUG[GAME]+(KLEIN?'-klein':'');
    Either way this device's own settings, saved exercises and scores stay untouched. null: the normal game */
 const CH=window.Uitdaging?Uitdaging.flash(GAME,KLEIN):null;
 /* the settings themselves (defaults, norm, the word finder, the one-line description) are in assets/flash-cfg.js */
-const {ALL,DUO,OPS,TOT,GEN_MAX,genWords}=FlashCfg;
+const {ALL,DUO,OPS,TOT,genWords,ladder}=FlashCfg;
 /* Kleuren: the card shows a blob of paint, the child says its name. The Dutch name is also the id.
    These are the colours themselves (the exercise), not interface colours, so they are not tokens and do not change in dark mode. */
 const COL={rood:'#e53935',blauw:'#1e6fe0',geel:'#ffd91a',groen:'#2fa84f',oranje:'#ff8a00',paars:'#8e44c9',roze:'#ff7eb6',bruin:'#8a5a2b',zwart:'#111111',wit:'#ffffff',grijs:'#8f959c'};
@@ -221,6 +221,18 @@ function one(){
 }
 /* shuffled deck: every letter or word comes once before any repeats; the spinning reel still shows random ones */
 let deck=[];
+/* Woorden maken: a round climbs from easy to harder words (FlashCfg.ladder). rungs = the groups, each a shuffled deck of its own,
+   so a word only comes back when its group is used up, also over several rounds; rung = the card of this round (reset() puts it at 0). */
+let rungs=null,rung=0;
+function climb(){
+  const w=words(),n=cfg.steps;
+  if(cfg.src!=='gen'||w===cfg.words)return null;
+  if(!rungs||rungs.w!==w||rungs.n!==n){const g=ladder(w,n);rungs={w,n,g:g&&g.map(all=>({all,left:[]}))}}
+  if(!rungs.g)return null;
+  const r=rungs.g[rung++%n];
+  if(!r.left.length)r.left=shuffle(r.all);
+  return r.left.shift();
+}
 /* a missed card comes back two or three cards later (game contract rule 2); cur is the card on screen */
 let retry=[],cur=null;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -231,8 +243,9 @@ function pick(){
   if(due>=0)x=retry.splice(due,1)[0].x;
   else if(GAME==='math'){let n=0;do{x=sum()}while(x.t.toLowerCase()===last&&++n<4)}
   else{
-    if(!deck.length){deck=shuffle(pool());if(deck.length>1&&deck[0].toLowerCase()===last)deck.push(deck.shift())}
-    x={t:cased(deck.shift())};
+    const w=GAME==='words'?climb():null;
+    if(!w&&!deck.length){deck=shuffle(pool());if(deck.length>1&&deck[0].toLowerCase()===last)deck.push(deck.shift())}
+    x={t:cased(w||deck.shift())};
   }
   last=x.t.toLowerCase();cur=x;return x;
 }
@@ -332,7 +345,7 @@ function win(){
   setL('Hoera!');hint.textContent='Je bent er!';
   if(CH)CH.done({right:score.right,wrong:score.wrong,ms:score.t0?Date.now()-score.t0:0,info:info()}); // a challenge round: its snowballs (the challenge logs once, at its end)
 }
-function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
+function reset(){stopRun();app.classList.toggle('typing',typing());typed='';tries=0;goal=0;rung=0;recent.length=0;score={right:0,wrong:0,t0:0};retry=[];cur=null;missed=false;clearTimeout(timer);clearTimeout(checkT);app.classList.remove('won');hill.setSteps(speed()?target():cfg.steps);hill.reset();ready=false;busy=false;setBtns(false);setL('?');hint.textContent=speed()?'Tik om te starten':'Tik om te draaien'}
 
 /* settings */
 let d={};
@@ -374,7 +387,7 @@ function check(){
   if(GAME==='words'&&d.src==='list'&&parseWords().length<2)msg='Typ minstens 2 woorden';
   if(GAME==='words'&&d.src==='gen'){
     const g=genWords(d.gen,+$('maxLen').value,d.must);
-    $('genPrev').textContent=g.length?(g.length>=GEN_MAX?GEN_MAX+' woorden of meer':`${g.length} ${g.length===1?'woord':'woorden'}`):(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' of ')+' erin.':'Nog geen woorden met deze letters.');
+    $('genPrev').textContent=g.length?`${g.length} ${g.length===1?'woord':'woorden'}`:(d.must.length?'Nog geen woorden met deze letters en '+d.must.join(' of ')+' erin.':'Nog geen woorden met deze letters.');
     if(g.length<2)msg=d.must.length?'Kies meer letters, langere woorden of meer ★-letters: er moeten minstens 2 woorden zijn':'Kies meer letters of langere woorden: er moeten minstens 2 woorden zijn';
   }
   if(GAME==='math'){

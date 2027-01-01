@@ -5,6 +5,7 @@
      It still reads every old format: 'max' (Rekenen, until v25), 'mode' (old name of 'case'), 'mix' = 'mix' (removed), min, showAns, who.
    - fromUrl(search, game, klein): the settings a plain link asks for, or null (letters.html?letters=b,d; woorden.html?letters=b,d).
    - genWords(letters, maxLen, must): the words "Woorden maken" finds in assets/woorden-nl.js (window.WOORDEN_NL, load it first).
+   - level(word), ladder(words, n): how hard a word is to read, and the words in n groups from easy to hard (one round).
    - describe(game, c): the one short line that says what a round asks ('b d p q', '+ − · tot 10'). c is read through norm(). */
 window.FlashCfg=(()=>{
 const ABC='abcdefghijklmnopqrstuvwxyz'.split('');
@@ -66,12 +67,21 @@ function fromUrl(search,game,klein){
   return o;
 }
 
-/* Woorden maken: words of assets/woorden-nl.js (earliest learned first) that use only the chosen letters (b, ee, ...).
-   must (★, long press on a chip): every word has at least one of them. With more than one ★ a word with all of them
-   is rare, so up to a quarter of the list is kept for those (b and d: "bed", "dab" next to "bal", "das"). */
-const GEN_MAX=40;
+/* How hard a word is to read, by its shape (the age in woorden-nl.js only says when a child knows it):
+   1 = one syllable, single consonants (ik, vis, maan); 2 = one cluster (stap, melk) or a vowel like aai, ooi, oei, eeu, ieu;
+   3 = one syllable with more clusters (krant, sterk); 4 = two syllables or more (water, appel). */
+function level(w){
+  let syl=0,extra=0,run=0;
+  for(let i=0;i<w.length;){
+    const tri=/^(aai|ooi|oei|eeu|ieu)/.test(w.slice(i)),v=tri?3:DUO.includes(w.slice(i,i+2))?2:/[aeiouy]/.test(w[i])?1:0;
+    if(v){syl++;run=0;if(tri)extra++;i+=v}else{if(run++)extra++;i++}
+  }
+  return syl>1?4:Math.min(3,1+extra);
+}
+/* Woorden maken: every word of assets/woorden-nl.js that uses only the chosen letters (b, ee, ...), easiest shape first,
+   then earliest learned. must (★, long press on a chip): every word has at least one of them. */
 function genWords(letters,maxLen,must=[]){
-  const known=new Set(letters),all=[],some=[];
+  const known=new Set(letters),out=[];
   for(const w of Object.keys(window.WOORDEN_NL||{})){
     if(w.length>maxLen)continue;
     let ok=true;const seen=new Set();
@@ -81,12 +91,18 @@ function genWords(letters,maxLen,must=[]){
       else if(DUO.includes(two)){ok=known.has(two);seen.add(two);i+=2}
       else{ok=known.has(w[i]);seen.add(w[i]);i++}
     }
-    if(!ok)continue;
-    if(must.every(l=>seen.has(l)))all.push(w);else if(must.some(l=>seen.has(l)))some.push(w);
+    if(ok&&(!must.length||must.some(l=>seen.has(l))))out.push(w);
   }
-  if(must.length<2)return all.slice(0,GEN_MAX);
-  const a=all.slice(0,Math.max(GEN_MAX/4,GEN_MAX-some.length)),keep=new Set([...a,...some.slice(0,GEN_MAX-a.length)]);
-  return Object.keys(window.WOORDEN_NL).filter(w=>keep.has(w)); // earliest learned first, as before
+  return out.sort((a,b)=>level(a)-level(b)); // a stable sort: within a level the order of the file, earliest learned first
+}
+/* A round of Woorden maken climbs: the words of genWords in n groups, one per step, card 1 from the first and so on.
+   At most about a third of the steps are level 1, when there are enough harder words. null = too few words to climb with. */
+const HARDER=20;
+function ladder(words,n){
+  if(words.length<3*n)return null;
+  const cut=(l,k)=>Array.from({length:k},(_,i)=>l.slice(Math.floor(i*l.length/k),Math.floor((i+1)*l.length/k)));
+  const easy=words.filter(w=>level(w)===1),hard=words.filter(w=>level(w)>1),e=Math.min(Math.ceil(n/3),easy.length);
+  return hard.length>=HARDER?[...cut(easy,e),...cut(hard,n-e)]:cut(words,n);
 }
 
 /* the one line that says what a round asks. c may be anything: it goes through norm() first */
@@ -106,5 +122,5 @@ function describe(game,c,klein){
   return {num:'getallen',count:'tellen'}[c.wat]?{num:'getallen',count:'tellen'}[c.wat]+' tot '+c.tot:'getallen en tellen tot '+c.tot;
 }
 
-return {ABC,DUO,ALL,OPS,COLS,TOT,WAT,GAMES,GEN_MAX,def,oldMax,norm,fromUrl,genWords,describe};
+return {ABC,DUO,ALL,OPS,COLS,TOT,WAT,GAMES,def,oldMax,norm,fromUrl,level,genWords,ladder,describe};
 })();
