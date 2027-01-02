@@ -27,6 +27,7 @@
 #lijn svg{display:block;width:100%;height:auto;aspect-ratio:360/210}
 #lijn text{font:500 13.5px var(--ui);fill:var(--ink)}
 #lijn .glVer{font-weight:600;font-size:16px}
+#lijn .glTik{font-size:11px;fill:var(--muted)}
 #lijn .glOver{fill:var(--muted);font-size:15px}
 #lijn .glOpa text,#lijn .glJij text{text-anchor:middle;font-size:13px}
 .glTile{fill:var(--glTile);stroke:var(--line);stroke-width:5}
@@ -36,9 +37,9 @@
 .glStems path{fill:none;stroke:var(--muted);stroke-width:2}.glStems circle{fill:var(--ink)}
 .glPijl{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #lijn .glIn0{fill:#fff;font-weight:600}#lijn .glIn1{fill:#1d2b3a;font-weight:600}
-#uitleg{margin:8px 0;min-height:1.3em;text-align:center;font:600 17px/1.3 var(--ui);text-wrap:balance}
+#stappen{margin-top:8px}
 #stappen{display:flex;justify-content:center;gap:4px}
-#stappen:empty,#uitleg:empty{display:none}
+#stappen:empty{display:none}
 #stappen button{flex:1 1 0;max-width:74px;min-width:44px;min-height:48px;padding:4px 0 3px;border:0;border-bottom:7px solid var(--k);border-radius:12px;background:var(--card);color:var(--ink);font:600 11.5px/1.1 var(--ui);letter-spacing:-.01em;cursor:pointer}
 #stappen button b{display:block;font:700 16px/1.15 var(--ui)}
 #stappen button[aria-pressed=true]{background:#1b6fd8;color:#fff}
@@ -46,4 +47,4 @@
 #next.wacht{visibility:hidden}
 #again{display:none;margin-top:auto}.won #again{display:flex}.won #next{display:none}
 @media (max-width:374px){main{padding-left:12px;padding-right:12px}#stappen{gap:2px}#stappen button b{font-size:15px}#stappen button{font-size:11px}#keuze button b{font-size:24px}}
-@media (max-height:700px){#prent{height:20svh}#naam{font-size:21px}#kaart{padding:6px 12px 8px}#uitleg{margin:5px 0;font-size:16px}}
+@media (max-height:700px){#prent{height:20svh}#naam{font-size:21px}#kaart{padding:6px 12px 8px}}

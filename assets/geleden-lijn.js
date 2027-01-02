@@ -1,10 +1,10 @@
 /* Hoe lang geleden?: the time line. Everything on it is years / span (Geleden.deel, .lijn), at every moment of a zoom too, so twice as far is
-   always twice as long. A longer time zooms out: the line before shrinks to a coloured piece at 'nu' and stays.
+   always twice as long. A longer time shows a longer line: the line before is a coloured piece at 'nu' and stays. No animation (it was too fast to follow).
    GeledenLijn.create(host) -> {
-     stap(from, to, ev)  zoom from step to step (Geleden.STEPS; from null: at once). ev: {e, age, more: [{e, age}]}: the event with its
+     stap(from, to, ev)  show a step (Geleden.STEPS); `from` is no longer used. ev: {e, age, more: [{e, age}]}: the event with its
                          picture and the smaller ones already played. A promise: true when it was not cut short by another call
      kloof(cmp)          the line of a comparison: three pictures, two gaps, and under it the gaps from the same start }
-   One <svg>; a zoom only changes numbers in it (requestAnimationFrame, only while it moves). Reduced motion: no zoom, the still picture. */
+   One <svg>. Only the comparison line (kloof) still grows. */
 window.GeledenLijn = (() => {
   const W = 360, H = 210, X0 = 18, X1 = 334, L = X1 - X0, Y = 124, G = Geleden, P = GeledenPrent;
   const K = ['var(--pink)', 'var(--g2)', 'var(--yes)', 'var(--g1)', 'var(--pur)', 'var(--teal)', 'var(--glOud)'];
@@ -61,23 +61,22 @@ window.GeledenLijn = (() => {
     function rust(k) {
       const span = G.STEPS[k], fits = ev.age <= span, n = k === 6 ? 14 : 10; let t = '';
       el.ticks.innerHTML = Array.from({ length: n - 1 }, (_, i) => `<path d="M${f(X1 - L * (i + 1) / n)} ${Y + 3} v8"/>`).join('');
-      t += `<text x="${X0}" y="${k ? Y + 34 : Y - 14}" class="glVer">${G.tekst(span)}</text>`;
+      /* every second tick says how long ago it is (just the number: the end of the line says 'jaar') */
+      for (let i = 2; i < n - 1; i += 2) t += `<text x="${f(X1 - L * i / n)}" y="${Y + 29}" text-anchor="middle" class="glTik">${G.delen(span * i / n)[0]}</text>`;
+      t += `<text x="${X0}" y="${k ? Y + 47 : Y - 14}" class="glVer">${G.tekst(span)}</text>`;
       if (!fits) t += `<path d="M100 26 H124 M107 19 L100 26 L107 33" class="glPijl"/><text x="131" y="31" class="glOver">nog veel langer geleden</text>`;
       if (k) {
         const w = L * G.deel(G.STEPS[k - 1], span), x = X1 - w;
-        t += `<text x="${f(x - 14)}" y="${Y + 57}" text-anchor="end">de lijn van ${G.tekst(G.STEPS[k - 1])}</text><path d="M${f(x - 10)} ${Y + 52} Q${f(X1 - w / 2)} ${Y + 50} ${f(X1 - w / 2)} ${Y + 22}" class="glPijl"/><path d="M${f(X1 - w / 2 - 4)} ${Y + 27} l4 -6 l4 6" class="glPijl"/>`;
+        t += `<text x="${f(x - 14)}" y="${Y + 67}" text-anchor="end">de lijn van ${G.tekst(G.STEPS[k - 1])}</text><path d="M${f(x - 10)} ${Y + 62} Q${f(X1 - w / 2)} ${Y + 60} ${f(X1 - w / 2)} ${Y + 24}" class="glPijl"/><path d="M${f(X1 - w / 2 - 4)} ${Y + 29} l4 -6 l4 6" class="glPijl"/>`;
       }
-      if (span >= 1e8) t += `<text x="318" y="${Y + 80}" text-anchor="end">alle mensen samen: ${span > 1e8 ? 'dunner dan' : 'zo dun als'} een haar</text><path d="M322 ${Y + 75} Q353 ${Y + 68} 338 ${Y + 25}" class="glPijl"/><path d="M336 ${Y + 31} l1 -7 l6 4" class="glPijl"/>`;
+      if (span >= 1e8) t += `<text x="318" y="${Y + 82}" text-anchor="end">alle mensen samen: ${span > 1e8 ? 'dunner dan' : 'zo dun als'} een haar</text><path d="M322 ${Y + 75} Q353 ${Y + 68} 338 ${Y + 25}" class="glPijl"/><path d="M336 ${Y + 31} l1 -7 l6 4" class="glPijl"/>`;
       el.rust.innerHTML = t;
       el.svg.setAttribute('aria-label', `Een tijdlijn van ${G.tekst(span)}. ${ev.e.name}: ${fits ? G.tekst(G.rond(ev.e)) + ' geleden' : 'nog veel langer geleden'}.`);
     }
     async function stap(from, to, next) {
       const me = ++run; if (next) build(next);
-      const b = G.STEPS[to], a = typeof from === 'number' ? from : b; // from: a number of years
-      if (a !== b) { el.rust.innerHTML = ''; el.ticks.innerHTML = '' }
-      const ok = await loop(a === b ? 0 : 700 + 200 * Math.abs(Math.log10(b / a)), t => { api.span = G.tussen(a, b, ease(t)); draw(api.span) }, me);
-      if (!ok) return false;
-      api.span = b; draw(b); rust(to); return true;
+      const b = G.STEPS[to];
+      api.span = b; draw(b); rust(to); return true; // no zoom: the next line simply appears
     }
     async function kloof(c) {
       const me = ++run, { ages, gaps, span, lang } = G.kloof(c), KL = ['var(--g1)', 'var(--g2)'], x = a => X1 - L * a / span;

@@ -29,7 +29,7 @@ const groot=n=>{const [a,b]=G.delen(n);return `<b>${a}</b>${b}`};
 function question(){
   q=R[i];clean=true;show++;line.stop();
   app.classList.remove('klaar');app.classList.toggle('duel',!!q.cmp);
-  $('teller').textContent=`${i+1} van ${G.N}`;$('tijd').hidden=true;$('next').hidden=true;$('stappen').replaceChildren();$('uitleg').textContent='';
+  $('teller').textContent=`${i+1} van ${G.N}`;$('tijd').hidden=true;$('next').hidden=true;$('stappen').replaceChildren();
   const k=$('keuze');k.hidden=false;k.className=q.cmp?'twee':'';
   if(q.cmp){
     const c=q.cmp;$('prent').innerHTML=GeledenPrent.pic(c.pic);$('naam').textContent='';$('vraag').textContent=c.q;
@@ -64,7 +64,7 @@ async function answer(r){
     buttons(n);played.push({e:q.e,age});
     await line.stap(null,0,ev);mark(0);
     for(let k=1;k<n&&me===show;k++){
-      await wait(still()?1100:k===1?900:500); // the first line stays a moment longer: jij, opa en oma
+      await wait(still()?1100:k===1?1800:1400); // the first line stays a moment longer: jij, opa en oma
       if(me!==show)break;
       mark(k);await line.stap(line.span,k);
     }
@@ -81,7 +81,6 @@ function buttons(n){
 }
 function mark(k){
   [...$('stappen').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
-  $('uitleg').textContent=k?`Deze lijn is ${G.STEPS[k]/G.STEPS[k-1]} keer zo lang.`:'Een lijn van 100 jaar.';
 }
 $('next').addEventListener('click',()=>{if($('next').classList.contains('wacht'))return;i++;question()});
 function finish(r){
